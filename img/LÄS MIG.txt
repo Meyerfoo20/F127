@@ -1,0 +1,60 @@
+﻿F1 27 MANAGER – EGNA BILDER
+
+Lägg förarporträtt i mappen  img\forare  och stallogotyper i  img\stall.
+Filnamnet ska vara id:t nedan + .png (eller .jpg / .jpeg / .webp).
+Kvadratiska bilder blir snyggast (t.ex. 256x256). Ladda om spelet efteråt.
+Saknas en bild visas den ritade hjälmen eller emblemet.
+
+FÖRARE (img\forare\...)
+  verstappen.png   – Max Verstappen
+  hadjar.png   – Isack Hadjar
+  norris.png   – Lando Norris
+  piastri.png   – Oscar Piastri
+  leclerc.png   – Charles Leclerc
+  hamilton.png   – Lewis Hamilton
+  russell.png   – George Russell
+  antonelli.png   – Kimi Antonelli
+  alonso.png   – Fernando Alonso
+  stroll.png   – Lance Stroll
+  gasly.png   – Pierre Gasly
+  colapinto.png   – Franco Colapinto
+  albon.png   – Alexander Albon
+  sainz.png   – Carlos Sainz
+  lawson.png   – Liam Lawson
+  lindblad.png   – Arvid Lindblad
+  ocon.png   – Esteban Ocon
+  bearman.png   – Oliver Bearman
+  hulkenberg.png   – Nico Hülkenberg
+  bortoleto.png   – Gabriel Bortoleto
+  perez.png   – Sergio Pérez
+  bottas.png   – Valtteri Bottas
+  tsunoda.png   – Yuki Tsunoda
+  doohan.png   – Jack Doohan
+  zhou.png   – Zhou Guanyu
+  dunne.png   – Alex Dunne
+  crawford.png   – Jak Crawford
+  fornaroli.png   – Leonardo Fornaroli
+  iwasa.png   – Ayumu Iwasa
+  browning.png   – Luke Browning
+  martins.png   – Victor Martins
+  mini.png   – Gabriele Minì
+  beganovic.png   – Dino Beganovic
+  miyata.png   – Ritomo Miyata
+  miami.png   – Miami
+  usa.png   – COTA
+  lasvegas.png   – Las Vegas
+
+STALL (img\stall\...)
+  mercedes.png   – Mercedes-AMG
+  mclaren.png   – McLaren
+  ferrari.png   – Ferrari
+  redbull.png   – Red Bull Racing
+  astonmartin.png   – Aston Martin
+  williams.png   – Williams
+  alpine.png   – Alpine
+  racingbulls.png   – Racing Bulls
+  haas.png   – Haas
+  audi.png   – Audi
+  cadillac.png   – Cadillac
+
+larsen.png  – Alba Larsen
