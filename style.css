@@ -1348,3 +1348,41 @@ table.rm{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;m
 .vac-h{margin:14px 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
 .vac-c{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:6px}
 .vac-c b{display:block}.vac-c small{opacity:.65}
+/* ---------- Kval 4.0 ---------- */
+.q4 .qme{display:flex;flex-direction:column;gap:10px}
+.qm4{display:flex;flex-direction:column;gap:8px}
+.q4-top{display:flex;align-items:center;gap:10px}
+.q4-pos{font:900 22px/1 'Titillium Web',Inter,sans-serif;min-width:46px;text-align:center;padding:6px 0;border-radius:8px;background:rgba(54,194,74,.15);color:#5fe07a}
+.q4-pos.bad{background:rgba(225,6,0,.18);color:#ff5a52}
+.q4-ti{flex:1;display:flex;flex-direction:column}.q4-ti b{font-size:16px;font-variant-numeric:tabular-nums}.q4-ti small{opacity:.65;font-size:11px}
+.q4-badge{font-size:10px;font-weight:800;letter-spacing:.12em;padding:4px 8px;border-radius:5px;background:rgba(54,194,74,.18);color:#5fe07a}.q4-badge.bad{background:#e10600;color:#fff;animation:q4p 1s infinite}
+@keyframes q4p{50%{opacity:.55}}
+.q4-live{background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px;border:1px solid rgba(255,255,255,.06)}
+.q4-live.fly{border-color:rgba(168,85,247,.55);box-shadow:0 0 0 1px rgba(168,85,247,.25) inset}
+.q4-st{display:flex;align-items:center;gap:8px;font-size:12px}.q4-st b{letter-spacing:.06em}
+.q4-live.fly .q4-st b{color:#c99bff}
+.q4-age{opacity:.6;font-size:10px}
+.q4-dl{margin-left:auto;font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}.q4-dl.g{color:#5fe07a}.q4-dl.r{color:#ff5a52}
+.q4-prog{display:block;position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin:7px 0 6px;overflow:hidden}
+.q4-prog b{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#c084fc);transition:width .1s linear}
+.q4-prog.sl b{background:rgba(255,255,255,.35)}
+.q4-prog u{position:absolute;top:0;bottom:0;width:2px;background:#15151d}
+.q4-secs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.q4-s{text-align:center;font-size:12px;font-weight:700;padding:4px 0;border-radius:5px;background:rgba(255,255,255,.05);color:rgba(255,255,255,.35);font-variant-numeric:tabular-nums}
+.q4-s.run{color:#fff;background:rgba(255,255,255,.1);animation:q4p 1s infinite}
+.q4-s.sp{background:#7c3aed;color:#fff}.q4-s.sg{background:#16a34a;color:#fff}.q4-s.sy{background:#ca8a04;color:#111}
+.q4-trf{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:rgba(255,212,0,.12);border:1px solid #ffd400;animation:q4p 1.2s infinite}
+.q4-trf b{color:#ffd400;font-size:12px}.q4-trf div{display:flex;gap:6px}.q4-trf button{flex:1}
+.q4-trf:empty,.qm4>div:empty{display:none}
+.q4-ctl{display:flex;flex-direction:column;gap:5px}
+.q4-r{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:6px}
+.q4-r label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+.q4-r .seg button{padding:5px 4px;font-size:11px}.q4-r .seg small{opacity:.6;margin-left:2px}
+.q4-btn{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:3px}
+.q4-auto{font-size:11px;opacity:.75;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.q4-auto .lnk{background:none;border:0;color:#ff6b63;text-decoration:underline;padding:0;font-size:11px;cursor:pointer;margin-left:auto}
+.q4-radio{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:4px;max-height:210px;overflow:auto}
+.q4-radio li{font-size:12px;display:flex;gap:6px;align-items:baseline;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.04);border-left:3px solid rgba(255,255,255,.2)}
+.q4-radio li small{opacity:.5;font-variant-numeric:tabular-nums}.q4-radio li b{font-size:11px}
+.q4-radio li.good{border-left-color:#7c3aed}.q4-radio li.warn{border-left-color:#ffd400}.q4-radio li.bad{border-left-color:#e10600}
+.q4-radio li:first-child{animation:q4in .4s}@keyframes q4in{from{opacity:0;transform:translateX(-6px)}}

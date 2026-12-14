@@ -1,0 +1,194 @@
+// ================= F1 27 Manager – Kval 4.0: dina bilar körs live sektor för sektor =================
+// Dina förare tas bort ur den förberäknade simuleringen och styrs i realtid:
+// förarläge under varvet, släpvind, trafik med beslut, track limits, flera varv per set, avbryt/boxa, teamradio.
+const Q4_SPEEDS=[1,2,4,8];
+const Q4_MODE=['Säker','Normal','Attack'];
+
+function q4Mine(){ return myTeam().drivers.filter(id=>QLIVE && QLIVE.sim.ids.includes(id)); }
+function q4Lap(){ return track().base/60; }
+function q4Radio(id,txt,kind=''){ if(!QLIVE) return; const L=QLIVE; L.radio=L.radio||[]; L.radio.unshift({t:L.clock,id,txt,kind}); L.radio=L.radio.slice(0,14); }
+function q4Push(ev){ QLIVE.sim.events.push(ev); QLIVE.sim.events.sort((a,b)=>a.t-b.t); }
+function q4Red(now){ return QLIVE.sim.events.some(e=>e.type==='red' && now>=e.t && now<e.t+2.5); }
+function q4Yellow(now,k){ return QLIVE.sim.events.some(e=>e.type==='yellow' && e.sector===k && now>=e.t && now<e.t+0.5); }
+
+// ---------- start: förbered dina förare ----------
+qStart = function(){
+  const q=S.weekend.quali; if(q.session>2) return; qStop(); qInit(); allocInit();
+  const mineAll=myTeam().drivers.filter(id=>!q.out.includes(id));
+  const snap=JSON.stringify({a:mineAll.map(id=>S.weekend.alloc[id]),u:mineAll.map(id=>S.weekend.usedSets[id])});
+  const sim=qSimulate(q.session);
+  const sv=JSON.parse(snap); mineAll.forEach((id,i)=>{ S.weekend.alloc[id]=sv.a[i]; S.weekend.usedSets[id]=sv.u[i]; });   // planens däck dras först när bilen faktiskt kör ut
+  sim.events=sim.events.filter(e=>!mineAll.includes(e.id));
+  QLIVE={sim, clock:0, speed:1, feed:[], radio:[], mr:{}, paused:false};
+  const s=q.session, dur=QDUR[s];
+  mineAll.forEach(id=>{ const p=S.weekend.qplan[id], last=Math.max(2, dur-QTIMING[p.timing].off);
+    const auto=[]; if(+p.runs===2) auto.push({t:Math.max(1.5,last-6.5),tyre:p.t1}); auto.push({t:last,tyre:+p.runs===2?p.t2:p.t1});
+    QLIVE.mr[id]={ph:'gar', mode:+p.risk, after:'box', slip:false, next:auto[0].tyre, auto, sec:[], k:-1, tyre:null, push:0, best:null, pbSec:[1e9,1e9,1e9], laps:0};
+  });
+  q4Radio(null,`${QNAMES[s]} börjar – ${dur} minuter. ${mineAll.length?'Planen är laddad, men du kan ta över när som helst.':''}`);
+  render(); qTick(); QTIMER=setInterval(qTick,100);
+};
+qSpeed = function(s){ if(!QLIVE) return; QLIVE.speed=s; QLIVE.paused=false; q4Ctl(); };
+function qPause(){ if(!QLIVE) return; QLIVE.paused=!QLIVE.paused; q4Ctl(); }
+function q4Ctl(){ const el=document.getElementById('q4ctl'); if(el) el.innerHTML=q4CtlHTML(); }
+function q4CtlHTML(){ const L=QLIVE; return `<button class="${L.paused?'on':''}" onclick="qPause()">${L.paused?'▶':'⏸'}</button>${Q4_SPEEDS.map(s=>`<button class="${!L.paused&&L.speed===s?'on':''}" onclick="qSpeed(${s})">${s}×</button>`).join('')}<button onclick="qSkip()">⏭ Till slut</button>`; }
+qSkip = function(){ if(!QLIVE) return; QLIVE.skip=true; QLIVE.paused=false; };
+
+// ---------- klockan ----------
+function q4End(){ const L=QLIVE; let e=L.sim.dur+2; Object.values(L.mr).forEach(r=>{ if(r.ph==='fly'||r.ph==='cool'||r.ph==='out') e=Math.max(e,(r.t0||L.clock)+q4Lap()+0.4, (r.t1||0)+q4Lap()+0.4); }); return e; }
+function q4Step(dt){ const L=QLIVE; L.clock+=dt; Object.keys(L.mr).forEach(id=>q4Driver(id)); }
+qTick = function(){
+  if(!QLIVE) return qStop(); const L=QLIVE;
+  if(L.skip){ let n=0; while(L.clock<q4End() && n++<5000){ Object.values(L.mr).forEach(r=>{ if(r.trf) r.trfAns='through'; }); q4Step(0.02); } }
+  else if(!L.paused) q4Step(0.03*L.speed);           // 1× ≈ 1,8 kvalminuter per 10 s → Q1 ≈ 60 s
+  qDraw();
+  if(L.clock>=q4End()){ qStop(); const sim=L.sim; QLIVE=null; qApply(sim); render(); toast(`${QNAMES[sim.session]} klart!`); }
+};
+
+// ---------- en av dina förare, ett tick ----------
+function q4Driver(id){
+  const L=QLIVE, r=L.mr[id], now=L.clock, dur=L.sim.dur, lapMin=q4Lap(), d=D(id);
+  // röd flagg: alla in
+  if(q4Red(now) && ['out','fly','cool'].includes(r.ph)){ r.ph='in'; r.t1=now+0.6; r.trf=null; q4Push({t:now+0.6,type:'in',id}); q4Radio(id,'Röd flagg! Varvet är förlorat, kom in.','bad'); return; }
+  if(r.ph==='gar'){
+    if(r.auto.length && now>=r.auto[0].t){
+      if(q4Red(now)) { r.auto[0].t=now+0.4; return; }
+      const a=r.auto.shift(); if(now+Q_OUT>dur){ q4Radio(id,'Vi hann inte ut till den planerade körningen.','bad'); return; }
+      q4Launch(id,a.tyre,true);
+    }
+    return;
+  }
+  if(r.ph==='out' || r.ph==='cool'){ if(now>=r.t1){ if(r.t1>dur+0.001){ r.ph='in'; r.t1=now+0.8; q4Push({t:now+0.8,type:'in',id}); q4Radio(id,'Flaggan gick innan vi kom över linjen. Kom in.','bad'); return; } q4Fly(id); } return; }
+  if(r.ph==='in'){ if(now>=r.t1){ r.ph='gar'; r.next=r.auto.length?r.auto[0].tyre:r.next; } return; }
+  if(r.ph==='fly'){
+    const k=Math.min(2,Math.floor((now-r.t0)/lapMin*3));
+    // trafikbeslut som inte besvarats: kör igenom när sektorn tar slut
+    if(r.trf && (k>r.trf.k || r.trfAns)){ const a=r.trfAns||'through'; const tk=r.trf.k; r.trf=null; r.trfAns=null;
+      if(a==='abort'){ q4Abort(id,'Varvet avbryts – vi kyler däcken och försöker igen.'); return; }
+      const loss=a==='through'?rnd(0.25,0.5):rnd(0.35,0.6); r.sec[tk]+=loss; q4Radio(id,`Trafiken kostade ${loss.toFixed(2)} s i sektor ${tk+1}.`,'warn'); }
+    while(r.k<k){ r.k++; q4Sector(id,r.k); if(r.ph!=='fly') return; }
+    if(now>=r.t0+lapMin) q4Finish(id);
+  }
+}
+function q4Launch(id,key,auto){
+  const L=QLIVE, r=L.mr[id], now=L.clock, d=D(id);
+  const tyre=qUseSet(id,key); r.tyre=tyre; r.push=0; r.ph='out'; r.t1=now+Q_OUT; r.sec=[]; r.k=-1;
+  q4Push({t:now+0.001,type:'out',id,tyre});
+  const outCars=Object.values(qState().st).filter(o=>o.s==='out').length;
+  q4Radio(id,`${auto?'Enligt plan: ':''}ut på ${QTYRE[tyre]?QTYRE[tyre].n.toLowerCase():tyre}. ${outCars>=6?`Tät trafik – ${outCars} bilar på utvarv.`:outCars>=3?`${outCars} bilar ute, håll luckan.`:'Fri bana framför.'}`);
+}
+function q4Fly(id){ const L=QLIVE, r=L.mr[id]; r.ph='fly'; r.t0=L.clock; r.k=-1; r.sec=[]; r.bad=null; q4Push({t:L.clock+0.0005,type:'fly',id}); }
+function q4Sector(id,k){
+  const L=QLIVE, r=L.mr[id], d=D(id), s=L.sim.session, tr=track();
+  const lap=qLap(d,r.tyre,r.mode,[0,24,46][s]+L.clock+q4Lap());
+  let v=lap.sec[k] + r.push*0.26 + (r.tyre==='M'?0:0);
+  if(r.slip && k!==1){ const g=rnd(0.04,0.11)*(0.6+tr.p*0.8); v-=g; }
+  if(q4Yellow(L.clock,k)){ v+=rnd(0.3,0.6); q4Radio(id,`Gul flagg i sektor ${k+1} – vi lyfter.`,'warn'); }
+  if(lap.mistake && lap.mistake.sector===k){
+    if(lap.mistake.type==='crash' || (lap.mistake.loss>1.1 && Math.random()<0.35)){ v+=rnd(2.5,5); r.bad='spin'; q4Radio(id,`${d.name.split(' ').pop()} snurrar i sektor ${k+1}! Varvet är förstört.`,'bad'); }
+    else { v+=lap.mistake.loss; q4Radio(id,`Misstag i sektor ${k+1} – ${lap.mistake.loss.toFixed(2)} s förlorat.`,'warn'); }
+  }
+  r.sec[k]=v;
+  // trafik?
+  const X=qState(), outCars=Object.values(X.st).filter(o=>o.s==='out').length;
+  const p=Math.min(0.3, 0.025+outCars*0.03)*(r.slip?1.6:1)*(k===2?0.7:1);
+  if(!r.bad && !r.trf && Math.random()<p){ const o=Object.keys(X.st).find(x=>X.st[x].s==='out'&&!myTeam().drivers.includes(x)); r.trf={k,who:o}; q4Radio(id,`Trafik i sektor ${k+1}${o?` – ${D(o).name.split(' ').pop()} går långsamt`:''}! Avbryt eller kör igenom?`,'warn'); }
+  // live-jämförelse efter sektorn
+  if(k>0 && !r.bad){ const own=r.pbSec.slice(0,k).reduce((a,b)=>a+b,0); if(own<1e8){ const cur=r.sec.slice(0,k).reduce((a,b)=>a+b,0); const dlt=cur-own; if(dlt>0.35 && k===1) q4Radio(id,`${dlt.toFixed(2)} s långsammare än vårt bästa – överväg att avbryta.`,'warn'); } }
+}
+function q4Finish(id){
+  const L=QLIVE, r=L.mr[id], now=L.clock, lapMin=q4Lap(), d=D(id), s=L.sim.session;
+  if(r.trf){ const a=r.trfAns, tk=r.trf.k; r.trf=null; r.trfAns=null;
+    if(a==='abort'){ q4Abort(id,'Varvet avbryts – vi kyler däcken och försöker igen.'); return; }
+    const loss=rnd(0.25,0.5); r.sec[tk]+=loss; q4Radio(id,`Trafiken kostade ${loss.toFixed(2)} s i sektor ${tk+1}.`,'warn'); }
+  const total=r.sec.reduce((a,b)=>a+b,0); r.laps++;
+  const tlP=[0.03,0.05,0.09][r.mode];
+  let ok=!r.bad; if(ok && Math.random()<tlP){ ok=false; q4Radio(id,`Varvet stryks – track limits i sväng ${ri(1,track().corners||14)}.`,'bad'); }
+  if(ok){ const X=qState(); const before=X.best[id];
+    q4Push({t:now,type:'lap',id,sec:r.sec.slice(),total,tyre:r.tyre});
+    r.sec.forEach((v,i)=>{ if(v<r.pbSec[i]) r.pbSec[i]=v; });
+    const X2=qState(), ord=Object.entries(X2.best).sort((a,b)=>a[1]-b[1]), p=ord.findIndex(x=>x[0]===id)+1;
+    if(!before||total<before){ r.best=total; q4Radio(id,`${fmt(total)} – P${p}! ${p===1?'Snabbast av alla!':s<2&&p>QCUT[s]?'Fortfarande i utslagningszonen.':''}`,p===1?'good':s<2&&p>QCUT[s]?'warn':'good'); }
+    else q4Radio(id,`${fmt(total)} – ingen förbättring (+${(total-before).toFixed(3)}).`,'warn');
+  }
+  r.lastSec=r.sec.slice(); r.lastOk=ok;
+  if(r.after==='again' && now+lapMin*0.8 < L.sim.dur && r.push<2){
+    r.push++; r.ph='cool'; r.t1=now+lapMin*0.8; r.sec=[]; r.k=-1; r.after='box';
+    q4Push({t:now+0.001,type:'out',id,tyre:r.tyre}); q4Radio(id,`Nedkylningsvarv – nytt försök på samma set (${r.push+1}:a varvet, ~${(r.push*0.26).toFixed(2)} s däcktapp).`);
+  } else { r.ph='in'; r.t1=now+1.3; q4Push({t:now+0.001,type:'out',id,tyre:r.tyre},{t:now+1.3,type:'in',id}); }
+}
+function q4Abort(id,msg){ const L=QLIVE, r=L.mr[id], now=L.clock; r.trf=null; r.bad=null; r.sec=[]; r.k=-1;
+  if(r.after==='again' || (now+q4Lap()*0.8<L.sim.dur && r.push<2 && msg)){ r.push++; r.ph='cool'; r.t1=now+q4Lap()*0.8; q4Push({t:now+0.001,type:'out',id,tyre:r.tyre}); q4Radio(id,msg||'Avbryter varvet.'); }
+  else { r.ph='in'; r.t1=now+1.1; q4Push({t:now+0.001,type:'out',id,tyre:r.tyre},{t:now+1.1,type:'in',id}); q4Radio(id,'Avbryter och kommer in.'); }
+}
+
+// ---------- dina knappar ----------
+function q4Set(id,k,v){ const r=QLIVE&&QLIVE.mr[id]; if(!r) return; r[k]=v;
+  if(k==='mode' && r.ph==='fly') q4Radio(id,v===2?'Full attack nu – allt eller inget!':v===0?'Ta det lugnt, säkra varvet.':'Normalt tempo.');
+  qDraw(); }
+qSendOut = function(id){ const L=QLIVE; if(!L) return; const r=L.mr[id]; if(!r) return;
+  if(q4Red(L.clock)) return toast('Röd flagg – vänta tills banan öppnar.');
+  if(r.ph!=='gar') return toast(`${D(id).name.split(' ').pop()} är redan ute.`);
+  if(L.clock+Q_OUT>L.sim.dur) return toast('För sent – flaggan går innan utvarvet är klart.');
+  if(r.next!=='M' && r.next!=='Su' && qSetsLeft(id)<=0){ r.next='Su'; toast('Inga nya soft kvar – begagnade används.'); }
+  q4Launch(id,r.next,false); qDraw(); };
+qBox = function(id){ const L=QLIVE; if(!L) return; const r=L.mr[id]; if(!r||r.ph==='gar'||r.ph==='in') return;
+  r.after='box'; if(r.ph==='fly'){ r.ph='in'; r.t1=L.clock+1.1; r.trf=null; q4Push({t:L.clock+0.001,type:'out',id,tyre:r.tyre},{t:L.clock+1.1,type:'in',id}); q4Radio(id,'Boxar – varvet avbrutet.'); }
+  else { r.ph='in'; r.t1=L.clock+0.6; q4Push({t:L.clock+0.6,type:'in',id}); q4Radio(id,'Boxa, boxa.'); } qDraw(); };
+function q4Abandon(id){ const r=QLIVE&&QLIVE.mr[id]; if(r&&r.ph==='fly') { q4Abort(id,'Varvet avbryts – nedkylning och nytt försök.'); qDraw(); } }
+function q4Traffic(id,a){ const r=QLIVE&&QLIVE.mr[id]; if(r&&r.trf){ r.trfAns=a; qDraw(); } }
+function q4DropAuto(id){ const r=QLIVE&&QLIVE.mr[id]; if(r){ r.auto=[]; q4Radio(id,'Planen struken – du styr själv.'); qDraw(); } }
+
+// ---------- uppritning ----------
+function q4Panel(id,X){
+  const L=QLIVE, r=L.mr[id], s=L.sim.session, now=L.clock, lapMin=q4Lap(), d=D(id);
+  const order=L.sim.ids.slice().sort((a,b)=>(X.best[a]??1e9)-(X.best[b]??1e9)), cut=QCUT[s], p=order.indexOf(id)+1, b=X.best[id];
+  const cutT=s<2?(X.best[order[cut-1]]??null):null, danger=s<2&&(p>cut||!b);
+  // prognos: hur långt ned kan jag trilla om alla andra förbättrar sig?
+  const A=`<div class="q4-top"><div class="q4-pos ${danger?'bad':'ok'}">${b?'P'+p:'–'}</div><div class="q4-ti"><b>${b?fmt(b):'Ingen tid'}</b><small>${s<2?(danger?(b&&cutT?`+${(b-cutT).toFixed(3)} till gränsen`:'Måste sätta en tid'):(cutT&&b?`${(cutT-b).toFixed(3)} s marginal`:'Innanför gränsen')):(p===1?'På pole!':b?`+${(b-X.best[order[0]]).toFixed(3)} till pole`:'')}</small></div><span class="q4-badge ${danger?'bad':'ok'}">${danger?'I FARA':'SÄKER'}</span></div>`;
+  // levande varv
+  const stTxt={gar:'I garaget',out:'Utvarv – värmer däcken',cool:'Nedkylningsvarv',in:'Invarv',fly:'FLYGANDE VARV'}[r.ph];
+  let prog='', secs='', delta='';
+  const showSec=r.ph==='fly'?r.sec:(r.lastSec||[]);
+  secs=[0,1,2].map(k=>{ const v=showSec[k], done=r.ph==='fly'?k<Math.floor((now-r.t0)/lapMin*3):v!=null; if(v==null||!done) return `<span class="q4-s ${r.ph==='fly'&&k===r.k?'run':''}">S${k+1}</span>`;
+    const c=v<=X.bestSec[k]+1e-6?'sp':v<=r.pbSec[k]+1e-6||r.pbSec[k]>1e8?'sg':'sy'; return `<span class="q4-s ${c}">${v.toFixed(3)}</span>`; }).join('');
+  if(r.ph==='fly'){ const f=Math.min(1,(now-r.t0)/lapMin); prog=`<i class="q4-prog"><b style="width:${f*100}%"></b><u style="left:33.3%"></u><u style="left:66.6%"></u></i>`;
+    const kd=Math.min(3,Math.floor((now-r.t0)/lapMin*3)); if(kd>0 && r.best){ const own=r.pbSec.slice(0,kd).reduce((a,c)=>a+c,0), cur=r.sec.slice(0,kd).reduce((a,c)=>a+c,0); const dl=cur-own; delta=`<em class="q4-dl ${dl<0?'g':'r'}">${dl<0?'−':'+'}${Math.abs(dl).toFixed(3)}</em>`; }
+    if(r.bad) delta=`<em class="q4-dl r">FÖRSTÖRT</em>`; }
+  else if(r.ph!=='gar'){ const f=Math.min(1,1-(r.t1-now)/(r.ph==='in'?1.3:r.ph==='cool'?lapMin*0.8:Q_OUT)); prog=`<i class="q4-prog sl"><b style="width:${Math.max(0,f)*100}%"></b></i>`; }
+  const tyreTag=r.tyre&&r.ph!=='gar'?`<i class="tyre sm" style="--cc:${COMPOUNDS[QTYRE[r.tyre]?QTYRE[r.tyre].c:'S'].c}">${QTYRE[r.tyre]?QTYRE[r.tyre].c:'S'}</i>${r.push?`<small class="q4-age">${r.push+1}:a varv</small>`:''}`:'';
+  const B=`<div class="q4-live ${r.ph}"><div class="q4-st">${tyreTag}<b>${stTxt}</b>${delta}</div>${prog}<div class="q4-secs">${secs}</div></div>`;
+  const T=r.trf?`<div class="q4-trf"><b>⚠ Trafik i sektor ${r.trf.k+1}</b><div><button class="sm" onclick="q4Traffic('${id}','abort')">Avbryt varvet</button><button class="sm primary" onclick="q4Traffic('${id}','through')">Kör igenom</button></div></div>`:'';
+  const seg=(k,opts,cur,dis)=>`<div class="seg">${opts.map(([v,t])=>`<button class="${cur===v?'on':''}" ${dis?'disabled':''} onclick="q4Set('${id}','${k}',${typeof v==='string'?`'${v}'`:v})">${t}</button>`).join('')}</div>`;
+  const usedS=(S.weekend.usedSets[id]||{S:[]}).S.length;
+  const red=q4Red(now), canOut=r.ph==='gar'&&now+Q_OUT<=L.sim.dur&&!red;
+  const autoTxt=r.auto.length?`<div class="q4-auto">Plan: ut vid <b>${(()=>{const l=Math.max(0,L.sim.dur-r.auto[0].t);return `${String(Math.floor(l)).padStart(2,'0')}:${String(Math.floor((l%1)*60)).padStart(2,'0')}`;})()}</b> kvar på ${QTYRE[r.auto[0].tyre].n.toLowerCase()}<button class="lnk" onclick="q4DropAuto('${id}')">Stryk planen</button></div>`:'';
+  const C=`<div class="q4-ctl">
+    <div class="q4-r"><label>Däck</label>${seg('next',[['Sn',`Ny S <small>${qSetsLeft(id)}</small>`],['Su',`Beg. S <small>${usedS}</small>`],['M','Medium']],r.next,r.ph!=='gar')}</div>
+    <div class="q4-r"><label>Förarläge</label>${seg('mode',[[0,'Säker'],[1,'Normal'],[2,'Attack']],r.mode)}</div>
+    <div class="q4-r"><label>Efter varvet</label>${seg('after',[['box','Boxa'],['again','Ett varv till']],r.after)}</div>
+    <div class="q4-r"><label>Släpvind</label>${seg('slip',[[false,'Fri bana'],[true,'Sök släpvind']],r.slip)}</div>
+    <div class="q4-btn"><button class="sm ${canOut?'primary':''}" ${canOut?'':'disabled'} onclick="qSendOut('${id}')">Skicka ut</button><button class="sm" ${r.ph==='fly'?'':'disabled'} onclick="q4Abandon('${id}')">Avbryt varvet</button><button class="sm" ${['out','fly','cool'].includes(r.ph)?'':'disabled'} onclick="qBox('${id}')">Boxa</button></div>${autoTxt}</div>`;
+  return [A,B,T,C];
+}
+qDraw = (function(orig){ return function(){
+  orig(); if(!QLIVE) return; const X=qState(), L=QLIVE;
+  myTeam().drivers.forEach(id=>{ const el=document.getElementById('qm4_'+id); if(!el) return;
+    if(!L.mr[id]){ if(!el._o){ el._o=1; el.innerHTML='<div class="qm-st x">Utslagen</div>'; } return; }
+    const parts=q4Panel(id,X); if(el.children.length!==4) el.innerHTML='<div></div><div></div><div></div><div></div>';
+    parts.forEach((h,i)=>{ const c=el.children[i]; if(c._h!==h){ c._h=h; c.innerHTML=h; } }); });
+  const rd=document.getElementById('qradio'); if(rd){ const h=(L.radio||[]).map(m=>{ const l=Math.max(0,L.sim.dur-m.t); return `<li class="${m.kind}"><small>${String(Math.floor(l)).padStart(2,'0')}:${String(Math.floor((l%1)*60)).padStart(2,'0')}</small>${m.id?`<b>${code3(D(m.id))}</b>`:'<b>📻</b>'}${m.txt}</li>`; }).join(''); if(rd._h!==h){ rd._h=h; rd.innerHTML=h; } }
+  // status i tabellen för dina bilar
+  document.querySelectorAll('#qlive .ql.me').forEach(row=>{ const nm=row.querySelector('.qn b'); if(!nm) return; const id=myTeam().drivers.find(x=>code3(D(x))===nm.textContent); const r=id&&L.mr[id]; if(!r) return;
+    const st=row.querySelector('.qst'); if(st) st.innerHTML=r.ph==='fly'?`<span class="qs fly">FLYGANDE S${Math.min(3,r.k+1)}</span>`:r.ph==='cool'?'<span class="qs out">KYLER</span>':{gar:'<span class="qs gar">GARAGE</span>',out:'<span class="qs out">UTVARV</span>',in:'<span class="qs in">INVARV</span>'}[r.ph]; });
+  const ctl=document.getElementById('q4ctl'); if(ctl){ const h=q4CtlHTML(); if(ctl._h!==h){ ctl._h=h; ctl.innerHTML=h; } }
+}; })(qDraw);
+
+qualiScreen = (function(orig){ return function(){
+  let h=orig(); if(!QLIVE || !S.weekend || S.weekend.quali.session>2) return h;
+  myTeam().drivers.forEach(id=>{ h=h.replace(`<div id="qme_${id}"></div>`,`<div id="qm4_${id}" class="qm4"></div>`); });
+  h=h.replace(/<div class="seg qspd wide">[\s\S]*?⏭ Till slut<\/button><\/div>/,`<div class="seg qspd wide" id="q4ctl">${q4CtlHTML()}</div>`);
+  h=h.replace('<h3 class="qfh">Händelser</h3>','<h3 class="qfh">Teamradio</h3><ul id="qradio" class="q4-radio"></ul><h3 class="qfh">Händelser</h3>');
+  h=h.replace('<div class="quali2 live">','<div class="quali2 live q4">');
+  return h;
+}; })(qualiScreen);
