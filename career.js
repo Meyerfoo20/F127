@@ -481,3 +481,17 @@ function vacancySettle(){
 }
 openWeekend = (function(orig){ return function(){ vacancySettle(); return orig(); }; })(openWeekend);
 render = (function(orig){ return function(){ if(vacancySettle()) S._vacShown=0; orig(); }; })(render);
+
+// Förare som byts in mitt i en helg får helgdata (setup, däck) – annars kraschar helgskärmen
+function weekendFixDrivers(){
+  const w=S&&S.weekend; if(!w||!w.setup) return;
+  myTeam().drivers.forEach(id=>{
+    if(!w.setup[id] || !w.setup[id].target){
+      const mate=myTeam().drivers.find(x=>x!==id && w.setup[x] && w.setup[x].target);
+      const base=mate?JSON.parse(JSON.stringify(w.setup[mate])):{target:SETUP_PARAMS.map(()=>ri(10,90)),vals:SETUP_PARAMS.map(()=>50),runs:4+myTeam().fac.sim,fb:null,conf:null,known:SETUP_PARAMS.map(()=>[0,100]),min:0,lr:0,qs:0,plog:[]};
+      w.setup[id]=base;
+    }
+  });
+  if(typeof allocInit==='function') allocInit();
+}
+render = (function(orig){ return function(){ try{ weekendFixDrivers(); }catch(e){} orig(); }; })(render);
