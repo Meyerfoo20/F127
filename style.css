@@ -1386,3 +1386,11 @@ table.rm{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;m
 .q4-radio li small{opacity:.5;font-variant-numeric:tabular-nums}.q4-radio li b{font-size:11px}
 .q4-radio li.good{border-left-color:#7c3aed}.q4-radio li.warn{border-left-color:#ffd400}.q4-radio li.bad{border-left-color:#e10600}
 .q4-radio li:first-child{animation:q4in .4s}@keyframes q4in{from{opacity:0;transform:translateX(-6px)}}
+.q4-proj{font-size:12px;margin-top:6px;opacity:.85}.q4-proj b{font-variant-numeric:tabular-nums}.q4-proj .g{color:#5fe07a}.q4-proj .r{color:#ff5a52}
+.q4-bat{display:grid;grid-template-columns:52px 1fr 36px;align-items:center;gap:6px;margin-top:7px;font-size:10px}
+.q4-bat small{text-transform:uppercase;letter-spacing:.08em;opacity:.55}.q4-bat em{font-style:normal;text-align:right;opacity:.8;font-variant-numeric:tabular-nums}
+.q4-bat i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.q4-bat i b{display:block;height:100%;transition:width .3s}
+.q4-tune{width:100%;margin-top:3px}
+.q4-live.tune{border-color:rgba(255,212,0,.5)}
+.q4-lastmin{margin-bottom:10px;padding:9px 12px;border-radius:10px;background:#e10600;color:#fff;font-weight:800;font-size:12px;letter-spacing:.04em;text-align:center;animation:q4p 1s infinite}
+.speed button{min-width:38px}

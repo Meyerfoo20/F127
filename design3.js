@@ -86,7 +86,7 @@ screens.review = function(){
 };
 
 // ---------------- Riktiga bilbilder (img/bilar/<stall>.png, transparent bakgrund, nosen åt vänster) ----------------
-const CAR_IMG={}; const CAR_NOSE_R=['mclaren','mercedes']; // bilder där nosen pekar åt höger
+const CAR_IMG={}; const CAR_NOSE_R=['mclaren','mercedes','alpine','astonmartin','cadillac','ferrari','haas']; // bilder där nosen pekar åt höger
 TEAMS.forEach(t=>{ const im=new Image(); im.onload=()=>{ CAR_IMG[t.id]=im.src; if(typeof render==='function'){ try{ render(); }catch(e){} } }; im.src=`img/bilar/${t.id}.png`; });
 carSVG = (function(orig){ return function(t,w=260,opts={}){
   if(t && CAR_IMG[t.id]) return `<img class="carimg${CAR_NOSE_R.includes(t.id)?' nr':''}" src="${CAR_IMG[t.id]}" alt="${t.name||''}" style="width:${w}px;height:auto" draggable="false">`;
