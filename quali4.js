@@ -195,6 +195,7 @@ qualiScreen = (function(orig){ return function(){
 
 // ---------- skydd: om starten kraschar visas felet istället för att knappen bara "inte gör något" ----------
 function q4Repair(){
+  if(typeof fixDriverTeams==='function') fixDriverTeams();
   const w=S.weekend; if(!w) return; if(typeof weekendFixDrivers==='function') weekendFixDrivers();
   allocInit(); w.qplan=w.qplan||{};
   myTeam().drivers.forEach(id=>{ const p=w.qplan[id]; if(!p||!QTIMING[p.timing]||!QTYRE[p.t1]||!QTYRE[p.t2]) w.qplan[id]={runs:2,t1:'Su',t2:'Sn',timing:'normal',risk:1}; });

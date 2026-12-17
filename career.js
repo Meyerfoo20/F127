@@ -495,3 +495,14 @@ function weekendFixDrivers(){
   if(typeof allocInit==='function') allocInit();
 }
 render = (function(orig){ return function(){ try{ weekendFixDrivers(); }catch(e){} orig(); }; })(render);
+
+// Reparera förare vars stall inte stämmer med stallens förarlistor (t.ex. efter försäljning)
+function fixDriverTeams(){
+  if(!S||!S.drivers||!S.teams) return; const seat={};
+  Object.values(S.teams).forEach(t=>t.drivers.forEach(id=>seat[id]=t.id));
+  Object.values(S.drivers).forEach(d=>{
+    if(seat[d.id] && d.team!==seat[d.id]) d.team=seat[d.id];
+    else if(!seat[d.id] && d.team && !d.sickOf) d.team=null;
+  });
+}
+render = (function(orig){ return function(){ try{ fixDriverTeams(); }catch(e){} orig(); }; })(render);
