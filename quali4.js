@@ -192,3 +192,19 @@ qualiScreen = (function(orig){ return function(){
   h=h.replace('<div class="quali2 live">','<div class="quali2 live q4">');
   return h;
 }; })(qualiScreen);
+
+// ---------- skydd: om starten kraschar visas felet istället för att knappen bara "inte gör något" ----------
+function q4Repair(){
+  const w=S.weekend; if(!w) return; if(typeof weekendFixDrivers==='function') weekendFixDrivers();
+  allocInit(); w.qplan=w.qplan||{};
+  myTeam().drivers.forEach(id=>{ const p=w.qplan[id]; if(!p||!QTIMING[p.timing]||!QTYRE[p.t1]||!QTYRE[p.t2]) w.qplan[id]={runs:2,t1:'Su',t2:'Sn',timing:'normal',risk:1}; });
+  const q=w.quali; if(q){ q.out=(q.out||[]).filter(id=>D(id)&&D(id).team); q.times=q.times||{}; }
+}
+function q4Fail(where,e){
+  console.error(where,e); QLIVE=null; qStop();
+  uiModal({sub:'FEL I KVALET',title:'Kvalet kunde inte starta',html:`<p>Något i sparfilen stoppade ${where}. Skicka gärna den här texten till Claude:</p><pre style="white-space:pre-wrap;font-size:11px;background:rgba(0,0,0,.35);padding:10px;border-radius:8px;max-height:220px;overflow:auto">${String(e&&e.stack||e).replace(/</g,'&lt;').slice(0,1500)}</pre>`,
+    buttons:[{t:'Simulera passet direkt istället',cls:'primary',fn:()=>{ try{ q4Repair(); runQuali(); }catch(e2){ toast('Det gick inte heller: '+e2.message); } }},{t:'Stäng'}]});
+}
+qStart = (function(orig){ return function(){ try{ q4Repair(); return orig(); }catch(e){ q4Fail('starten av kvalet',e); } }; })(qStart);
+runQuali = (function(orig){ return function(){ try{ q4Repair(); return orig(); }catch(e){ q4Fail('simuleringen av kvalet',e); } }; })(runQuali);
+qTick = (function(orig){ return function(){ try{ return orig(); }catch(e){ q4Fail('kvalet under körning',e); } }; })(qTick);
