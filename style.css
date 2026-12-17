@@ -1394,3 +1394,64 @@ table.rm{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;m
 .q4-live.tune{border-color:rgba(255,212,0,.5)}
 .q4-lastmin{margin-bottom:10px;padding:9px 12px;border-radius:10px;background:#e10600;color:#fff;font-weight:800;font-size:12px;letter-spacing:.04em;text-align:center;animation:q4p 1s infinite}
 .speed button{min-width:38px}
+/* ---------- Kvalvy i racestil ---------- */
+.rgrid.q5{grid-template-columns:minmax(440px,480px) 1fr minmax(360px,400px)}
+.q5-tower{padding:8px 8px 4px}
+.q5-th{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px;gap:8px}
+.q5-sess{display:flex;gap:4px}.q5-sess span{font:800 12px/1 'Titillium Web',Inter,sans-serif;padding:6px 10px;border-radius:6px;background:rgba(255,255,255,.05);color:rgba(255,255,255,.4)}
+.q5-sess span.on{background:var(--red,#e10600);color:#fff}.q5-sess span.done{color:#5fe07a}
+.q5-clock{display:flex;align-items:center;gap:8px}.q5-clock b{font:900 30px/1 'Titillium Web',Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.q5-cut{display:flex;justify-content:space-between;align-items:baseline;padding:6px 8px;margin:0 2px 6px;border-radius:8px;background:rgba(255,212,0,.08);border:1px solid rgba(255,212,0,.25)}
+.q5-cut small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}.q5-cut b{color:#ffd400;font-variant-numeric:tabular-nums}
+.q5-cut:empty{display:none}
+.q5 .qlhead,.q5 .ql{grid-template-columns:20px 4px 22px minmax(44px,1fr) 64px 46px 46px 46px 64px 48px;gap:4px}
+.q5 .qlhead{font-size:9px;padding:0 6px 4px}
+.q5 .qlive{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.q5 .ql{padding:2px 6px;min-height:0;flex:1 1 0;max-height:34px;align-items:center}
+.q5 .ql .qn small{display:none}.q5 .ql .qn b{font-size:13px}
+.q5 .ql .qsec{font-size:10.5px;padding:2px 0}.q5 .ql .qbest{font-size:12.5px}.q5 .ql .qgap{font-size:11px}
+.q5 .ql .qs{font-size:8.5px;padding:2px 4px}
+.q5 .qcut{font-size:9px;padding:1px 0;margin:1px 0}
+.q5-map #qmap{position:absolute;left:0;top:0;width:100%;height:calc(100% - 40px)}
+.q5-evo{background:rgba(8,8,12,.75);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:170px}
+.q5-evo small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.6}.q5-evo div{height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}.q5-evo i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#a3e635)}
+#q4last .q4-lastmin{margin:0}
+.q5-start{display:flex;gap:8px;padding:8px}.q5-start button{white-space:nowrap}
+.q5-tk{font-size:10px;letter-spacing:.14em;background:var(--red,#e10600);color:#fff;padding:3px 8px;border-radius:4px}
+#q5tickt{overflow:hidden;text-overflow:ellipsis}#q5tickt b{opacity:.6;margin-right:6px;font-variant-numeric:tabular-nums}
+.q5-side{gap:8px}
+.q5-side .qme{display:flex;flex-direction:column;gap:8px;flex:none}
+.q5-pan{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-left:3px solid var(--tc)}
+.q5-pan .qm-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.q5-pan .qm-h b{font-size:13px}
+.q5 .qm4{gap:6px}
+.q5 .q4-pos{font-size:17px;min-width:40px;padding:5px 0}.q5 .q4-ti b{font-size:14px}
+.q5 .q4-live{padding:6px 8px}.q5 .q4-prog{margin:5px 0}
+.q5-sr{display:flex;gap:6px;align-items:center}.q5-sr .q4-secs{flex:1}
+.q5-bat{display:flex;align-items:center;gap:4px;font-size:10px;opacity:.85;font-variant-numeric:tabular-nums;min-width:44px}
+.q5-bat i{display:flex;align-items:flex-end;width:9px;height:20px;border:1px solid rgba(255,255,255,.35);border-radius:2px;padding:1px}.q5-bat i b{display:block;width:100%;border-radius:1px}
+.q5 .q4-s{font-size:11px;padding:3px 0}
+.q5-ctl{gap:5px}
+.q5-r2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.q5-r2 label,.q5-sel small{display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;opacity:.5;margin-bottom:2px}
+.q5-r2 .seg{display:flex}.q5-r2 .seg button{flex:1;padding:4px 2px;font-size:10.5px}.q5-r2 .seg small{opacity:.55}
+.q5-r3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.q5-sel select{width:100%;background:rgba(255,255,255,.06);color:inherit;border:1px solid var(--line);border-radius:6px;padding:4px 3px;font-size:10.5px}
+.q5-sel select option{background:#15151d}
+.q5-btn{display:grid;grid-template-columns:1fr 1fr 1fr 46px;gap:5px}.q5-btn button{padding:5px 2px;font-size:11px}
+.q5 .q4-auto{font-size:10.5px}
+.q5-log{flex:1;min-height:0;overflow:auto}
+.q5-log h3{margin:2px 0 6px}
+.q5 .q4-radio{max-height:none}
+.q5-tip{font-size:12px;opacity:.75;line-height:1.5}
+.q5-card{padding:10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-left:3px solid var(--tc);display:flex;flex-direction:column;gap:5px}
+.q5-ch{display:flex;gap:10px;align-items:center;margin-bottom:3px}.q5-ch b{display:block}.q5-ch small{font-size:11px;opacity:.65}
+.q5-pr{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:6px}.q5-pr label{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+.q5-pr .seg{display:flex}.q5-pr .seg button{flex:1;padding:5px 2px;font-size:11px}
+@media(max-width:1300px){.rgrid.q5{grid-template-columns:410px 1fr 340px}.q5 .qlhead,.q5 .ql{grid-template-columns:18px 4px 20px minmax(38px,1fr) 0 42px 42px 42px 60px 44px}.q5 .qst{display:none}}
+.q5 #q4ctl{display:flex;flex-wrap:nowrap}.q5 #q4ctl button{white-space:nowrap;padding:6px 10px}
+.q5 .ql .qs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:inline-block}
+.q5-side{overflow-y:auto;scrollbar-width:thin}
+.q5-evo{max-width:260px}
+@media(max-width:1500px){.rgrid.q5{grid-template-columns:390px 1fr 360px}.q5 .qlhead,.q5 .ql{grid-template-columns:18px 4px 20px minmax(38px,1fr) 0 44px 44px 44px 62px 46px;gap:3px}.q5 .qst,.q5 .qlhead span:nth-child(5){overflow:hidden;visibility:hidden}}
+@media(max-height:820px){.q5-pan .qm-h{margin-bottom:3px}.q5-pan .qm-h svg,.q5-pan .qm-h img,.q5-pan .qm-h .helmet,.q5-pan .qm-h .face{display:none}.q5-pan .qm-h b{font-size:11.5px;letter-spacing:.04em}.q5 .q4-auto{display:none}.q5-pan{padding:6px 8px}.q5 .qm4{gap:4px}.q5-ctl{gap:3px}.q5-r2 .seg button,.q5-btn button{padding:3px 2px}.q5-clock b{font-size:24px}}
+.q5-evo{max-width:220px}

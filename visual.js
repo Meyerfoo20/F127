@@ -226,13 +226,18 @@ function storeGaps(){
   RACE.cars.forEach(c=>{ RACE.curGap[c.id]=c.t-lt; });
 }
 function raceSpeed(ms){
-  clearInterval(TIMER); RACE_MS=ms; if(!RACE) return;
+  // behåll var i varvet bilarna är när hastigheten ändras (förut började varvet om)
+  const running = RACE && RACE.tickMs && TIMER;
+  const fr = !RACE ? 0 : running ? mapFrac() : (RACE.frozen||0);
+  clearInterval(TIMER); clearTimeout(TIMER); TIMER=null; RACE_MS=ms; if(!RACE) return;
   RACE.prevGap=RACE.prevGap||{}; RACE.curGap=RACE.curGap||{};
   if(!Object.keys(RACE.curGap).length){ storeGaps(); RACE.cars.forEach(c=>RACE.prevGap[c.id]=RACE.curGap[c.id]); }
   if(ms>0 && !RACE.done){
-    RACE.tickMs=ms; RACE.tickAt=performance.now() - (RACE.frozen||0)*ms; RACE.frozen=0;
-    TIMER=setInterval(()=>{ snapGaps(); simLap(); storeGaps(); RACE.tickAt=performance.now(); RACE.tickMs=ms; drawRace(); },ms);
-  } else { RACE.frozen = mapFrac(); RACE.tickMs=0; }
+    const f0 = fr>=1 ? 1 : fr;
+    RACE.tickMs=ms; RACE.tickAt=performance.now() - f0*ms; RACE.frozen=0;
+    const step=()=>{ if(!RACE||RACE.done) return; snapGaps(); simLap(); storeGaps(); RACE.tickAt=performance.now(); RACE.tickMs=ms; drawRace(); };
+    TIMER=setTimeout(()=>{ if(!RACE||RACE.done||RACE_MS!==ms) return; step(); if(RACE&&!RACE.done&&!RACE.decision&&RACE_MS===ms) TIMER=setInterval(step,ms); }, Math.max(0,(1-f0)*ms));
+  } else { RACE.frozen = fr; RACE.tickMs=0; }
   document.querySelectorAll('.speed button').forEach((b,i)=>b.classList.toggle('on', SPEEDS[i] && SPEEDS[i][1]===ms));
 }
 function simToEnd(){ clearInterval(TIMER); while(!RACE.done) simLap(); storeGaps(); RACE.cars.forEach(c=>RACE.prevGap[c.id]=RACE.curGap[c.id]); RACE.frozen=1; RACE.tickMs=0; drawRace(); }
@@ -255,6 +260,10 @@ function drawMap(cv){
   const sc=Math.min((W-padX*2)/b1.w,(H-padT-padB)/b1.h), offX=(W-b1.w*sc)/2, offY=padT+((H-padT-padB)-b1.h*sc)/2;
   const pts=tp.map(p=>[offX+(p[0]-b1.a)*sc, offY+(p[1]-b1.c)*sc]), s=1, ox=0, oy=0;
   const P=f=>{ f=((f%1)+1)%1; const x=f*N, i=Math.floor(x)%N, j=(i+1)%N, k=x-Math.floor(x); return [ox+(pts[i][0]+(pts[j][0]-pts[i][0])*k)*s, oy+(pts[i][1]+(pts[j][1]-pts[i][1])*k)*s]; };
+  // depåfil: parallell med start/mål, på insidan
+  const PIT_E=0.94, PIT_X=0.05, PIT_V=0.32;
+  const PL=f=>{ const a=P(f), b=P(f+0.002); const dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1; const side=PIT_SIDE(); return [a[0]-dy/l*16*side, a[1]+dx/l*16*side]; };
+  const PIT_SIDE=()=>{ const [cx,cy]=pts.reduce((m,q)=>[m[0]+q[0]/N,m[1]+q[1]/N],[0,0]); const a=P(0), b=P(0.002); const dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1; const nx=-dy/l, ny=dx/l; return ((cx-a[0])*nx+(cy-a[1])*ny)>0?1:-1; };
   const path=()=>{ ctx.beginPath(); pts.forEach((p,i)=>{ const x=ox+p[0]*s,y=oy+p[1]*s; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.closePath(); };
   const wet=S.weekend.weather.rain;
   ctx.lineJoin='round'; ctx.lineCap='round';
@@ -263,6 +272,10 @@ function drawMap(cv){
   // kerbs/sektorer
   const sec=['#e10600','#00b4ff','#ffd400'];
   for(let k=0;k<3;k++){ ctx.beginPath(); for(let i=Math.floor(k*N/3);i<=Math.floor((k+1)*N/3);i++){ const p=pts[i%N]; const x=ox+p[0]*s,y=oy+p[1]*s; i===Math.floor(k*N/3)?ctx.moveTo(x,y):ctx.lineTo(x,y);} ctx.strokeStyle=RACE.sc||RACE.vsc?'#ffd400':sec[k]; ctx.globalAlpha=.55; ctx.lineWidth=2; ctx.stroke(); ctx.globalAlpha=1; }
+  // rita depåfilen
+  ctx.beginPath(); for(let i=0;i<=40;i++){ const ff=PIT_E+(1+PIT_X-PIT_E)*i/40; const [px,py]=PL(ff); i?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+  ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=5; ctx.stroke(); ctx.setLineDash([3,4]); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1; ctx.stroke(); ctx.setLineDash([]);
+  { const [bx,by]=PL(0); ctx.fillStyle='rgba(255,255,255,.55)'; ctx.font='700 9px Titillium Web,sans-serif'; ctx.textAlign='center'; ctx.fillText('PIT',bx,by-9); }
   // startlinje
   const [sx,sy]=P(0), [sx2,sy2]=P(0.004); const ang=Math.atan2(sy2-sy,sx2-sx);
   ctx.save(); ctx.translate(sx,sy); ctx.rotate(ang+Math.PI/2); for(let i=-5;i<5;i++){ ctx.fillStyle=(i%2)?'#fff':'#000'; ctx.fillRect(i*2.2,-3,2.2,6);} ctx.restore();
@@ -274,10 +287,16 @@ function drawMap(cv){
   const lapT = tr.base + (RACE.sc?38:RACE.vsc?14:0);
   const cars=[...ord].reverse();
   cars.forEach(c=>{
-    const d=D(c.id); const pg=RACE.prevGap||{}, cg=RACE.curGap||{}; const g=(pg[c.id]??0)+((cg[c.id]??0)-(pg[c.id]??0))*e;
-    const pos=(RACE.done?0:f) - g/lapT;
-    const [x,y]=P(pos); const mine=d.team===S.teamId; const col=teamColor(d.team);
+    const d=D(c.id); const pg=RACE.prevGap||{}, cg=RACE.curGap||{};
+    const pitNow = c.pitLap===RACE.lap && !RACE.done, pitPrev = c.pitLap===RACE.lap-1 && !RACE.done;
+    const g = pitNow ? (pg[c.id]??0) : (pg[c.id]??0)+((cg[c.id]??0)-(pg[c.id]??0))*e;
+    const pp=(RACE.done?0:f) - g/lapT;
+    let x,y, inPit=false;
+    if(pitNow && pp>=PIT_E){ inPit=true; const lane=Math.min(1, PIT_E+(pp-PIT_E)*PIT_V); [x,y]=PL(lane); }
+    else if(pitPrev && pp<PIT_X){ inPit=true; const lane = pp < PIT_X-(PIT_X/PIT_V) ? 0 : PIT_X-(PIT_X-pp)*PIT_V; [x,y]=PL(lane); }
+    else [x,y]=P(pp); const mine=d.team===S.teamId; const col=teamColor(d.team);
     if(mine){ const pulse=6+Math.sin(performance.now()/200)*3; ctx.beginPath(); ctx.arc(x,y,10+pulse,0,7); ctx.fillStyle=col+'33'; ctx.fill(); }
+    if(inPit){ ctx.globalAlpha=0.95; ctx.beginPath(); ctx.arc(x,y,(mine?8.5:6.5)+3,0,7); ctx.strokeStyle='#ffd400'; ctx.lineWidth=2; ctx.stroke(); ctx.globalAlpha=1; }
     ctx.beginPath(); ctx.arc(x,y,mine?8.5:6.5,0,7); ctx.fillStyle=col; ctx.fill(); ctx.lineWidth=mine?2.5:1.2; ctx.strokeStyle=mine?'#fff':'rgba(0,0,0,.7)'; ctx.stroke();
     ctx.fillStyle=lum(col)>0.6?'#000':'#fff'; ctx.font=`900 ${mine?8:7}px Titillium Web,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(d.num,x,y+0.5);
     const p=ord.indexOf(c);
