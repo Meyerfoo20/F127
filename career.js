@@ -465,3 +465,19 @@ function vacancyModal(){
 }
 openWeekend = (function(orig){ return function(){ if(S&&S.vacancy){ toast('Fyll den tomma förarplatsen först.'); return vacancyModal(); } return orig(); }; })(openWeekend);
 render = (function(orig){ return function(){ orig(); if(S&&S.vacancy&&!S.weekend&&TAB==='overview'&&!S._vacShown){ S._vacShown=1; setTimeout(()=>{ if(!document.getElementById('uim')) vacancyModal(); },500); } }; })(render);
+
+// Avsluta försäljningen oavsett hur platsen fylldes (reservbyte, värvning m.m.)
+function vacancySettle(){
+  const v=S&&S.vacancy; if(!v) return false; const tm=myTeam(); if(tm.drivers.includes(v.id)) return false;
+  const d=D(v.id), t=T(v.team), out=D(v.swap);
+  if(d.reserveOf){ d.reserveOf=null; if(S.reserve===d.id) S.reserve=null; }
+  if(!t.drivers.includes(d.id)){
+    if(out && t.drivers.includes(out.id)){ t.drivers[t.drivers.indexOf(out.id)]=d.id; out.team=null; out.morale=clamp(out.morale-6,20,100); }
+    else t.drivers[t.drivers.length-1]=d.id;
+  }
+  d.team=t.id; d.contract=Math.max(d.contract||0,S.season+2);
+  news(`✍ ${d.name} är nu klar för ${t.name}.${out&&!out.team?` ${out.name} lämnar ${t.name} och är fri agent.`:''}`);
+  S.vacancy=null; save(); return true;
+}
+openWeekend = (function(orig){ return function(){ vacancySettle(); return orig(); }; })(openWeekend);
+render = (function(orig){ return function(){ if(vacancySettle()) S._vacShown=0; orig(); }; })(render);
