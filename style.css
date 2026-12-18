@@ -1455,3 +1455,24 @@ table.rm{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;m
 @media(max-width:1500px){.rgrid.q5{grid-template-columns:390px 1fr 360px}.q5 .qlhead,.q5 .ql{grid-template-columns:18px 4px 20px minmax(38px,1fr) 0 44px 44px 44px 62px 46px;gap:3px}.q5 .qst,.q5 .qlhead span:nth-child(5){overflow:hidden;visibility:hidden}}
 @media(max-height:820px){.q5-pan .qm-h{margin-bottom:3px}.q5-pan .qm-h svg,.q5-pan .qm-h img,.q5-pan .qm-h .helmet,.q5-pan .qm-h .face{display:none}.q5-pan .qm-h b{font-size:11.5px;letter-spacing:.04em}.q5 .q4-auto{display:none}.q5-pan{padding:6px 8px}.q5 .qm4{gap:4px}.q5-ctl{gap:3px}.q5-r2 .seg button,.q5-btn button{padding:3px 2px}.q5-clock b{font-size:24px}}
 .q5-evo{max-width:220px}
+/* ---------- Teamradio i racet ---------- */
+.rbox{flex:1.3}
+#rradio{list-style:none;margin:0;padding:0;overflow:auto;flex:1;font-size:.82em;display:flex;flex-direction:column;gap:4px}
+.rr{display:flex;gap:6px;align-items:flex-start;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.03);border-left:3px solid var(--tc,#666)}
+.rr small{color:var(--mut);font-weight:700;min-width:22px;padding-top:1px}
+.rr .rr-ic{font-style:normal;font-size:11px;opacity:.8;padding-top:1px}
+.rr span{flex:1;line-height:1.35}.rr b{margin-right:3px}.rr em{font-style:normal;font-size:.85em;opacity:.6;margin-right:4px}
+.rr.eng{background:rgba(255,255,255,.015);opacity:.88}
+.rr.other{opacity:.75}
+.rr.me:not(.eng){background:color-mix(in srgb,var(--tc) 12%,transparent)}
+.rr.good{border-left-color:#36c24a}.rr.bad{border-left-color:#e10600}.rr.warn{border-left-color:#ffd400}
+.rr:first-child{animation:q4in .4s}
+.rr-act{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}.rr-act button{padding:4px 9px;font-size:11px}
+.rr-ch{display:block;margin-top:3px;font-size:10.5px;color:#5fe07a}
+#rbubble{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:6;pointer-events:none;max-width:min(520px,70%)}
+#rbubble .rb{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:14px;background:rgba(10,10,15,.92);border:1px solid var(--line);border-left:4px solid var(--tc);box-shadow:0 10px 30px rgba(0,0,0,.5);animation:rbIn .35s ease}
+#rbubble .rb.good{border-left-color:#36c24a}#rbubble .rb.bad{border-left-color:#e10600}#rbubble .rb.warn{border-left-color:#ffd400}
+#rbubble small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+#rbubble p{margin:3px 0 0;font-size:14px;font-weight:600;font-style:italic;line-height:1.35}
+@keyframes rbIn{from{opacity:0;transform:translateY(-8px)}}
+.rbox{min-height:180px}
