@@ -44,7 +44,11 @@ startProject = (function(orig){ return function(k,ii){
 };})(startProject);
 
 // ---------- Förhandlingsmodell ----------
-const marketValue = d => { const o=overall(d); let v=2.2*Math.exp((o-80)*0.2); if(d.age>=38) v*=0.65; else if(d.age<=21) v*=0.7; if(d.pot && d.age<=24) v*=1+Math.max(0,d.pot-o)*0.045; return Math.max(0.6,v); };
+// Marknadsvärde: betyg (exponentiellt) × mjuk ålderskurva × potential för unga. Ändras kontinuerligt när betyg och ålder ändras.
+const mvAgeF = a => a<=17?0.5 : a<=24 ? 0.5+0.5*Math.pow((a-17)/7,0.8) : a<=30 ? 1 : a<=34 ? 1-0.06*(a-30) : Math.max(0.3, 0.76-0.06*(a-34));
+const marketValue = d => { const o=overall(d), a=d.age||27; let v=2.2*Math.exp((o-80)*0.2)*mvAgeF(a);
+  if(d.pot && a<=25){ const youth=Math.min(1,(26-a)/8); v*=1+Math.max(0,d.pot-o)*0.06*youth; }
+  return Math.max(0.4,+v.toFixed(2)); };
 const prefYears = d => d.age>=40?1 : d.age>=35?2 : d.age<=24?3 : 2;
 function teamAppeal(){ const r=carRank(S.teamId); return {r, a:1-(r-1)/(Object.keys(S.teams).length-1)}; }
 function wantsRole(d, rep){ const mates=myTeam().drivers.filter(x=>x!==d.id && x!==rep).map(D); const best=Math.max(0,...mates.map(overall)); const o=overall(d);

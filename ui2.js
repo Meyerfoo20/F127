@@ -120,7 +120,7 @@ screens.drivers = function(){
   <div class="mktgrid">${all.map(d=>{const mine=d.team===S.teamId;const tc=d.team?teamColor(d.team):'#777';const o=overall(d);return `<div class="mkt ${mine?'mine':''}" style="--tc:${tc}">
     <div class="mk-top">${helmetSVG(d,64)}<div><b>${d.name}</b><small>${d.nat} · ${d.age} år · #${d.num}</small><div class="mk-team">${d.team?teamBadge(T(d.team),18)+T(d.team).name:'<i>Fri agent</i>'}</div></div>${ring(o,100,rateColor(o),54,o)}</div>
     ${attr('Fart',d.pace,tc)}${attr('Race',d.race,tc)}${attr('Däck',d.tyre,tc)}${attr('Regn',d.wet,tc)}
-    <div class="mk-foot"><span>${M(d.salary)}/år${d.team?' · t.o.m. '+d.contract:''}</span>${mine?`<button class="sm" onclick="extend('${d.id}')">Förläng</button>`:`<button class="sm primary" onclick="sign('${d.id}')">Värva</button>`}</div></div>`}).join('')}</div>`;
+    <div class="mk-val"><span>Marknadsvärde</span><b>${M(marketValue(d))}</b>${mvTrend(d)}</div><div class="mk-foot"><span>${d.team?M(d.salary)+'/år · t.o.m. '+d.contract:'Begär '+M(d.salary)+'/år'}</span>${mine?`<button class="sm" onclick="extend('${d.id}')">Förläng</button>`:`<button class="sm primary" onclick="sign('${d.id}')">Värva</button>`}</div></div>`}).join('')}</div>`;
 };
 
 // ---------- Ekonomi ----------
