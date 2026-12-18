@@ -511,6 +511,6 @@ render = (function(orig){ return function(){ try{ fixDriverTeams(); }catch(e){} 
 function mvTrend(d){ if(d.mvLast==null) return ''; const dv=marketValue(d)-d.mvLast; if(Math.abs(dv)<0.05) return '<em class="mvt eq">–</em>';
   return `<em class="mvt ${dv>0?'up':'down'}">${dv>0?'▲':'▼'} ${M(Math.abs(dv))}</em>`; }
 function mvUpdate(){ Object.values(S.drivers).forEach(d=>{ d.mvLast=d.mvNow!=null?d.mvNow:marketValue(d); d.mvNow=marketValue(d);
-  if(!d.team && !d.inAcademy && !d.reserveOf) d.salary=+Math.max(0.5,marketValue(d)*1.1).toFixed(1); }); }
+  if(!d.team && !d.inAcademy && !d.reserveOf) d.salary=+Math.max(0.5,marketValue(d)*0.6).toFixed(1); }); }
 closeWeekend = (function(orig){ return function(){ const r=orig.apply(this,arguments); try{ mvUpdate(); }catch(e){} return r; }; })(closeWeekend);
 finishSeason = (function(orig){ return function(){ const r=orig.apply(this,arguments); try{ mvUpdate(); }catch(e){} return r; }; })(finishSeason);
