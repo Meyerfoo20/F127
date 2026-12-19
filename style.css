@@ -1558,3 +1558,35 @@ table.rm{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;m
 .rgrid:not(.q5) .pitrow button{height:30px;min-height:30px}
 .rgrid:not(.q5) .pw .auto{margin:0}
 .rgrid:not(.q5) .order{height:30px;min-height:30px}
+/* ================= Kvalvy – samma designsystem som racet ================= */
+.rgrid.q5{--btn-h:30px;--btn-r:8px;--btn-bg:rgba(255,255,255,.05);--btn-bd:rgba(255,255,255,.09);--btn-on:#e10600}
+.rgrid.q5 button{height:var(--btn-h);min-height:var(--btn-h);border-radius:var(--btn-r);font:600 12px/1 Inter,system-ui,sans-serif;
+  background:var(--btn-bg);border:1px solid var(--btn-bd);color:#e9ecf2;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;box-shadow:none;text-transform:none;letter-spacing:.01em}
+.rgrid.q5 button:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.rgrid.q5 button:disabled{opacity:.35}
+.rgrid.q5 button.on,.rgrid.q5 button.primary{background:var(--btn-on);border-color:var(--btn-on);color:#fff}
+.rgrid.q5 .seg{display:flex;gap:0;padding:3px;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid var(--btn-bd)}
+.rgrid.q5 .seg button{flex:1;border:0;background:transparent;border-radius:7px;height:26px;min-height:26px;padding:0 4px;font-size:11.5px}
+.rgrid.q5 .seg button.on{background:var(--btn-on)}
+.rgrid.q5 .seg small{opacity:.6;margin-left:3px}
+/* hastighet: samma list som i racet */
+.rgrid.q5 #q4ctl{background:rgba(10,10,16,.85);backdrop-filter:blur(6px);padding:3px}
+.rgrid.q5 #q4ctl button{min-width:48px;flex:none;height:28px;min-height:28px;font-size:12.5px}
+/* rullgardiner */
+.rgrid.q5 .q5-sel select{height:30px;border-radius:8px;background:rgba(0,0,0,.28);border:1px solid var(--btn-bd);color:#e9ecf2;font:600 11.5px Inter,system-ui,sans-serif;padding:0 6px}
+/* knapprad i panelen */
+.rgrid.q5 .q5-btn{grid-template-columns:1fr 1fr 1fr 44px;gap:6px}
+.rgrid.q5 .q5-btn button{width:100%}
+.rgrid.q5 .q4-trf button{height:30px}
+/* kompaktare paneler så att radion syns */
+.rgrid.q5 .q5-pan{padding:10px 12px}.rgrid.q5 .qm4{gap:6px}.rgrid.q5 .q5-ctl{gap:6px}
+.rgrid.q5 .q4-live{padding:7px 9px}
+.rgrid.q5 .q4-auto{font-size:11px}
+.rgrid.q5 .q5-side{overflow-y:auto}
+.rgrid.q5 .q5-log{min-height:170px;flex:1 0 auto}
+/* statusetikett i tornet får plats */
+.rgrid.q5 .qlhead,.rgrid.q5 .ql{grid-template-columns:20px 4px 22px minmax(40px,1fr) 82px 46px 46px 46px 64px 46px}
+.rgrid.q5 .ql .qs{white-space:nowrap}
+/* planläge före start */
+.rgrid.q5 .q5-start button{height:38px;min-height:38px;font-size:13px;padding:0 16px}
+.rgrid.q5 .q5-start button.primary{box-shadow:0 6px 18px rgba(225,6,0,.35)}
