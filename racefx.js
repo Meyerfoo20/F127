@@ -58,7 +58,7 @@ qApply = (function(orig){ return function(sim){
   return r;
 }; })(qApply);
 function fxParcFerme(){
-  if(!S||!S.weekend||!S.weekend.quali) return; const q=S.weekend.quali;
+  if(!S||!S.weekend||!S.weekend.quali||RACE||S.weekend.stage!=='quali'||document.getElementById('uim')) return; const q=S.weekend.quali;
   const top=Object.keys(q.times).filter(id=>q.times[id]&&q.times[id][2]&&q.times[id][2]<900).sort((a,b)=>q.times[a][2]-q.times[b][2]).slice(0,3);
   if(!top.length) return; const pole=D(top[0]), minePole=pole.team===S.teamId;
   const quote=(d,i)=>{ const mine=d.team===S.teamId;
