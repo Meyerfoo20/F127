@@ -40,13 +40,51 @@ q5Screen = function(){
 function h24QTab(id,t){ (H24.qtab=H24.qtab||{})[id]=t; const el=document.querySelector(`.qm[data-id="${id}"]`); if(!el) return;
   el.classList.remove('qt0','qt1'); el.classList.add('qt'+t); el.querySelectorAll('.h24-tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===t)); }
 
+// q4Push tog bara emot första händelsen (invarvets 'in' föll bort) – ta emot alla
+q4Push = function(...evs){ evs.forEach(e=>QLIVE.sim.events.push(e)); QLIVE.sim.events.sort((a,b)=>a.t-b.t); };
+// var befinner sig bilen? Utvarv startar i boxen och går genom depåfilen, invarv svänger in vid depåinfarten
+// och kör till boxen. Avbrutna varv och nedkylningsvarv fortsätter från där bilen faktiskt är.
+function qCarPos(id,X){
+  const o=X.st[id]; if(!o||!QLIVE||o.s==='garage') return null; if(QLIVE.mr&&QLIVE.mr[id]&&['gar','tune'].includes(QLIVE.mr[id].ph)) return null;
+  const now=QLIVE.clock, lapMin=track().base/60, laneMin=lapMin*PIT_LEN*2.6;
+  const evs=QLIVE.sim.events.filter(e=>e.id===id&&['out','fly','lap','in','abort','crash'].includes(e.type));
+  let li=-1; evs.forEach((e,i)=>{ if(e.t<=now) li=i; }); if(li<0) return null; const ev=evs[li];
+  const flyBefore=t=>{ for(let i=li;i>=0;i--) if(evs[i].type==='fly'&&evs[i].t<=t) return evs[i]; return null; };
+  const posAt=t=>{ const fl=flyBefore(t); if(!fl) return 0; const v=(((t-fl.t)/lapMin)%1+1)%1; return v>0.985?0:v; };
+  if(o.s==='fly'||ev.type==='fly') return {f:(now-ev.t)/lapMin};
+  if(ev.type==='crash') return {f:posAt(ev.t), stop:true};
+  // var var bilen när det här segmentet började, och vart är den på väg?
+  const prev=evs[li-1], fromBox=ev.type==='out' && (!prev||prev.type==='in'||prev.type==='abort');
+  const nxt=evs.slice(li+1).find(e=>e.type==='fly'||e.type==='in');
+  const mr=QLIVE.mr&&QLIVE.mr[id];
+  let goal, tEnd;
+  if(nxt){ goal=nxt.type; tEnd=nxt.t; }
+  else if(mr&&(mr.ph==='cool'||mr.ph==='out')){ goal='fly'; tEnd=mr.t1; }
+  else if(mr&&mr.ph==='in'){ goal='in'; tEnd=mr.t1; }
+  else { goal=ev.type==='out'?'fly':'in'; tEnd=ev.t+Q_OUT; }
+  // ny körning beställd men bilen väntar fortfarande i boxen på sin lucka
+  if(mr&&mr.ph==='out'&&QLIVE.sim.events.some(e=>e.id===id&&e.type==='out'&&e.t>now)) return {f:1,pit:true};
+  const T=Math.max(0.05,tEnd-ev.t), tau=Math.min(T,now-ev.t);
+  if(fromBox){
+    const tl=Math.min(T*0.4, laneMin*PIT_X/PIT_LEN);
+    if(tau<tl) return {f:1+PIT_X*tau/tl, pit:true};
+    return {f:PIT_X+(1-PIT_X)*(tau-tl)/(T-tl)};
+  }
+  const p0=ev.type==='lap'?0:posAt(ev.t);
+  if(goal==='fly'){ let dist=1-p0; if(dist<0.2) dist+=1; return {f:p0+dist*tau/T}; }
+  // in i depån: bana fram till infarten, sedan depåfilen till boxen
+  let tgt=PIT_E; if(p0>PIT_E-0.03) tgt+=1;
+  const te=Math.min(T*0.4, laneMin*(1-PIT_E)/PIT_LEN), tt=T-te;
+  if(tau<tt) return {f:p0+(tgt-p0)*tau/tt};
+  return {f:tgt+(1-PIT_E)*(tau-tt)/te, pit:true};
+}
 qMapDraw = function(X){
   const cv=document.getElementById('qmap'); if(!cv) return; h24BindDrag(cv);
   const W=cv.clientWidth, H=cv.clientHeight; const cars=[];
   const yel=[0,1,2].map(k=>!!(X&&QLIVE&&QLIVE.sim.events.some(e=>e.type==='yellow'&&e.sector===k&&QLIVE.clock>=e.t&&QLIVE.clock<e.t+0.5)));
   if(X&&QLIVE){ const order=QLIVE.sim.ids.slice().sort((a,b)=>(X.best[a]??1e9)-(X.best[b]??1e9));
-    QLIVE.sim.ids.forEach(id=>{ const f=qCarFrac(id,X); if(f==null) return; const d=D(id), fly=X.st[id].s==='fly', mine=d.team===S.teamId;
-      cars.push({id, f, col:teamColor(d.team), mine, dim:!fly&&!mine, pos:X.best[id]?order.indexOf(id)+1:null, label:code3(d), tag:fly}); }); }
+    QLIVE.sim.ids.forEach(id=>{ const q=qCarPos(id,X); if(!q) return; const f=q.f; const d=D(id), fly=X.st[id].s==='fly', mine=d.team===S.teamId;
+      cars.push({id, f, pit:!!q.pit, ring:q.pit?'#ffd400':null, col:teamColor(d.team), mine, dim:!fly&&!mine, pos:X.best[id]?order.indexOf(id)+1:null, label:code3(d), tag:fly}); }); }
   const sectors=yel.map((y,k)=>y?'#ffd400':['#e10600','#00b4ff','#ffd400'][k]);
   if(H24.follow && !cars.some(c=>c.id===H24.follow)) H24.fc=null;
   H24.info=id=>{ if(!X||!QLIVE) return ''; const d=D(id), b=X.best[id], st=(X.st[id]||{}).s, order=QLIVE.sim.ids.slice().sort((a,c)=>(X.best[a]??1e9)-(X.best[c]??1e9));

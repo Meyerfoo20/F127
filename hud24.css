@@ -334,3 +334,21 @@ body.h24mode{--hp:rgba(9,9,14,.84);--hl:rgba(255,255,255,.09)}
 .dfm .uim-acts button{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
 .dfm .uim-acts button small{font-weight:400;opacity:.75}
 @media(max-width:1100px){.sl{grid-template-columns:1fr}}
+
+/* ---- race: tidtagningstornet i full höjd med förarbilder (som i kvalet) ---- */
+.h24:not(.h24q){--tw:300px}
+.h24:not(.h24q) .tower{bottom:10px}
+.h24:not(.h24q) .h24-dock{left:calc(var(--tw) + 22px)}
+.h24 #ctrl .pw{width:min(520px,calc((100% - 590px)/2))}
+.h24:not(.h24q) .h24-mid{width:min(560px,calc(100% - 2*min(520px,calc((100% - 590px)/2)) - 40px))}
+.h24 .tw-row{max-height:46px;grid-template-columns:22px 3px 26px minmax(0,1fr) 26px 58px 40px}
+.h24 .tw-face{display:flex;align-items:center;justify-content:center;width:26px;height:26px}
+.h24 .tw-face svg,.h24 .tw-face img{width:24px;height:24px;display:block}
+/* smalare skärmar: förarkorten tar hela docken, hastighetsreglaget flyter ovanför */
+@media(max-width:1750px){
+  .h24 #ctrl .pw{width:calc((100% - 12px)/2)}
+  .h24:not(.h24q) .h24-mid{bottom:calc(100% + 40px);width:min(560px,calc(100% - 20px))}
+  .h24 #ctrl .order{top:-32px}
+  .h24:not(.h24q) #rbubble{bottom:calc(var(--dock) + 150px)}
+}
+@media(max-width:1500px){.h24:not(.h24q){--tw:262px}.h24 .tw-row{grid-template-columns:20px 3px 22px minmax(0,1fr) 22px 50px 36px;font-size:12px}.h24 .tw-face svg,.h24 .tw-face img{width:20px;height:20px}}

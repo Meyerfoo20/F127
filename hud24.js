@@ -98,7 +98,12 @@ function h24Cam(W,H,area,fol){
 }
 function h24At(C,f){ f=((f%1)+1)%1; const x=f*C.N, i=Math.floor(x)%C.N, j=(i+1)%C.N, t=x-Math.floor(x), A=C.world[i], B=C.world[j];
   return { x:A[0]+(B[0]-A[0])*t, y:A[1]+(B[1]-A[1])*t, dx:B[0]-A[0], dy:B[1]-A[1], n:C.nrm[i] }; }
-function h24PitAt(C,f){ const q=h24At(C,f); return {...q, x:q.x+q.n[0]*C.hw*2.7*C.side, y:q.y+q.n[1]*C.hw*2.7*C.side}; }
+// depåfilen: infart vid PIT_E, boxarna vid mållinjen (f=1/0), utfart vid PIT_X. Sidoförskjutningen tonas mjukt in och ut.
+const PIT_E=0.94, PIT_X=0.05, PIT_LEN=1-PIT_E+PIT_X;
+function h24PitS(f){ f=((f%1)+1)%1; return f>=PIT_E? f-PIT_E : f<=PIT_X? f+1-PIT_E : null; }
+function h24PitW(f){ const s=h24PitS(f); if(s==null) return 0; const r=0.02, sm=t=>{ t=Math.max(0,Math.min(1,t)); return t*t*(3-2*t); }; return sm(s/r)*sm((PIT_LEN-s)/r); }
+function h24PitAt(C,f){ const off=ff=>{ const q=h24At(C,ff), w=h24PitW(ff)*C.hw*2.7*C.side; return [q.x+q.n[0]*w, q.y+q.n[1]*w, q]; };
+  const a=off(f), b=off(f+0.002); return {...a[2], x:a[0], y:a[1], dx:b[0]-a[0], dy:b[1]-a[1]}; }
 
 function h24Scene(cv, opt){
   const {ctx,W,H}=h24Size(cv); if(W<50||H<50) return null;
@@ -140,8 +145,10 @@ function h24Scene(cv, opt){
       ctx.strokeStyle=col[(i*2+h)%col.length]; ctx.lineWidth=Math.max(1.4,C.hw*(k.out?0.42:0.34)*a[2]); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); } } }); }
   ctx.lineCap='round';
   // depåfil
-  ctx.beginPath(); for(let i=0;i<=50;i++){ const q=h24PitAt(C,0.94+0.11*i/50); const p=P(q.x,q.y); i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }
+  ctx.beginPath(); for(let i=0;i<=60;i++){ const q=h24PitAt(C,PIT_E+PIT_LEN*i/60); const p=P(q.x,q.y); i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }
   ctx.strokeStyle='#26262e'; ctx.lineWidth=C.hw*1.2*P(h24PitAt(C,0).x,h24PitAt(C,0).y)[2]; ctx.stroke(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1; ctx.stroke(); ctx.setLineDash([]);
+  for(let i=0;i<10;i++){ const q=h24PitAt(C,PIT_E+0.035+i*0.0045), o=C.hw*0.55*C.side, a=P(q.x+q.n[0]*o,q.y+q.n[1]*o), b=P(q.x+q.n[0]*o*1.9,q.y+q.n[1]*o*1.9);
+    ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
   { const q=h24PitAt(C,0.985), p=P(q.x+q.n[0]*C.hw*1.6*C.side,q.y+q.n[1]*C.hw*1.6*C.side); ctx.font='800 10px Titillium Web,sans-serif'; ctx.textAlign='center'; ctx.fillStyle='rgba(255,255,255,.55)'; ctx.fillText('PIT',p[0],p[1]); }
   // start/mål – rutig linje
   { const q=h24At(C,0); for(let j=-4;j<4;j++){ for(let r=0;r<2;r++){ const o1=j/4*C.hw*1.1, o2=(j+1)/4*C.hw*1.1, l=Math.hypot(q.dx,q.dy)||1, tx=q.dx/l*C.hw*0.28, ty=q.dy/l*C.hw*0.28;
@@ -248,8 +255,8 @@ function h24CamUI(){
 function h24Area(W,H){
   const ui=document.querySelector('.h24'); if(!ui) return [0,0,W,H];
   const r0=ui.getBoundingClientRect(), R=sel=>{ const e=ui.querySelector(sel); return e?e.getBoundingClientRect():null; };
-  const t=R('.tower'), rr=R('.h24-right'), d=R('.h24-dock'), top=R('.h24-top');
-  const L=t?t.right-r0.left+14:0, Rt=rr?rr.left-r0.left-14:W, T=top?top.bottom-r0.top+6:0, B=d?d.top-r0.top+30:H;
+  const t=R('.tower'), rr=R('.h24-right'), d=R('.h24-dock'), top=R('.h24-top'), mid=R('.h24:not(.h24q) .h24-mid');
+  const L=t?t.right-r0.left+14:0, Rt=rr?rr.left-r0.left-14:W, T=top?top.bottom-r0.top+6:0, B=d?Math.min(d.top,mid&&mid.height?mid.top:1e9)-r0.top+30:H;
   return [L,T,Math.max(L+200,Rt),Math.max(T+200,B)].map(Math.round);
 }
 
@@ -313,7 +320,7 @@ drawRace = function(){
     else { const v=GAPMODE==='int'?int:gap; g = gap>tr.base?`+${Math.floor(gap/tr.base)} V`:(GAPMODE==='int'&&int<1?`<b class="drs">+${v.toFixed(1)}</b>`:'+'+v.toFixed(1)); }
     const mv=c.gridPos-i;
     return `<div class="tw-row ${mine?'me':''} ${c.out?'dim':''} ${changed[c.id]||''} ${H24.follow===c.id?'fol':''}" data-id="${c.id}" title="Klicka för att följa bilen" style="--tc:${teamColor(d.team)}">
-      <span class="tw-pos ${i<3&&!c.out?'p'+(i+1):''}">${i+1}</span><i class="tw-bar"></i>
+      <span class="tw-pos ${i<3&&!c.out?'p'+(i+1):''}">${i+1}</span><i class="tw-bar"></i><span class="tw-face">${helmetSVG(d,24)}</span>
       <span class="tw-name"><b>${code3(d)}</b>${c.ersMode===3&&!c.out&&!RACE.sc&&!RACE.vsc?'<em class="ot">OT</em>':''}${RACE.fastest.id===c.id?'<em class="fl">FL</em>':''}${c.pitNext?'<em class="pitn">PIT</em>':''}${c.penT>0&&!c.out?`<em class="penb" title="Straff – avtjänas vid nästa depåstopp eller läggs på sluttiden">+${c.penT}s</em>`:''}</span>
       <span class="tw-mv ${mv>0?'up':mv<0?'down':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):''}</span>
       <span class="tw-gap">${g}</span>
@@ -393,13 +400,28 @@ function h24Tab(id,t){ (H24.tab=H24.tab||{})[id]=t; const el=document.querySelec
 function h24RaceCars(){
   const tr=track(), f=mapFrac(), e=f*f*(3-2*f);
   const ord=RACE.cars.filter(c=>!c.out).sort((a,b)=>a.t-b.t);
-  const lapT=tr.base+(RACE.sc?38:RACE.vsc?14:0), PIT_E=0.94, PIT_X=0.05, PIT_V=0.32;
+  const lapT=tr.base; H24.pitLoss=H24.pitLoss||{};   // fast skala: annars hoppar alla bilar när SC kommer ut eller går in
   return ord.map((c,p)=>{ const d=D(c.id), pg=RACE.prevGap||{}, cg=RACE.curGap||{};
-    const pitNow=c.pitLap===RACE.lap&&!RACE.done, pitPrev=c.pitLap===RACE.lap-1&&!RACE.done;
-    const g=pitNow?(pg[c.id]??0):(pg[c.id]??0)+((cg[c.id]??0)-(pg[c.id]??0))*e;
-    let pp=(RACE.done?0:f)-g/lapT, pit=false;
-    if(pitNow&&pp>=PIT_E){ pit=true; pp=Math.min(1,PIT_E+(pp-PIT_E)*PIT_V); }
-    else if(pitPrev&&pp<PIT_X){ pit=true; pp = pp<PIT_X-(PIT_X/PIT_V)?0:PIT_X-(PIT_X-pp)*PIT_V; }
+    const pk=RACE.done||c.pitLap==null?-1:RACE.lap-c.pitLap, pitNow=pk===0;   // pk = varv sedan depåvarvet (bilar långt bak kan vara kvar i depåfilen ett varv till)
+    const g0=pg[c.id]??0, g1=cg[c.id]??g0; let pp, pit=false;
+    if(pk>=0&&pk<=2){
+      // x = var bilen skulle vara utan stopp (räknat från början av depåvarvet). Förlusten läggs i depåfilen,
+      // så positionen är kontinuerlig både när bilen svänger in och när den kör ut igen.
+      const key=c.id+':'+c.pitLap, rec=(RACE.pitLog||[]).find(r=>r.id===c.id&&r.lap===c.pitLap);
+      const realU=(rec?rec.lane+rec.stat+(rec.stack||0)+(rec.served||0):tr.pit+2.5)/lapT;
+      if(pitNow) H24.pitLoss[key]={u:(g1-g0)/lapT, xs:-g0/lapT};
+      const st=H24.pitLoss[key]||{u:realU,xs:-g0/lapT}, lossU=st.u;
+      const x0=pitNow? f-g0/lapT : pk+f-(g0+(g1-g0)*e)/lapT+lossU;
+      // gapförändringen (mot ledaren) är inte exakt depåförlusten – skillnaden smetas ut före infarten
+      const D=lossU-realU, x=x0-D*clamp((x0-st.xs)/Math.max(0.05,PIT_E-0.02-st.xs),0,1);
+      const stU=Math.min(realU*0.6,(rec?rec.stat+(rec.stack||0)+(rec.served||0):2.5)/lapT);
+      const mv=(PIT_LEN+realU-stU)/PIT_LEN, d1=(1-PIT_E)*mv;
+      if(x<PIT_E) pp=x;
+      else if(x<PIT_E+d1){ pp=PIT_E+(x-PIT_E)/mv; pit=true; }
+      else if(x<PIT_E+d1+stU){ pp=1; pit=true; }
+      else if(x<PIT_E+PIT_LEN+realU){ pp=1+(x-PIT_E-d1-stU)/mv; pit=true; }
+      else pp=x-realU;
+    } else pp=(RACE.done?0:f)-(g0+(g1-g0)*e)/lapT;
     const mine=d.team===S.teamId;
     return { id:c.id, f:pp, pit, col:teamColor(d.team), mine, pos:p+1, label:code3(d), tag:p<3, ring:pit?'#ffd400':null }; });
 }
