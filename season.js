@@ -15,9 +15,9 @@ function buildReview(){
   const cor=constructorOrder(), dor=driverOrder(), me=myTeam();
   const pos=cor.findIndex(t=>t.id===S.teamId)+1, carRank=carRankOf(S.teamId), perf=carRank-pos;
   const grade = perf>=3?'A+':perf>=2?'A':perf>=1?'B':perf===0?'C':perf===-1?'D':perf===-2?'E':'F';
-  const dnf=d=>d.results.filter(p=>p>22).length;
-  const avgFin=d=>{ const f=d.results.filter(p=>p&&p<=22); return f.length?f.reduce((a,b)=>a+b,0)/f.length:99; };
-  const dots = dor.map(d=>{ const exp=carRankOf(d.team)*2-0.5; const f=d.results.filter(p=>p&&p<=22); return {d, score: f.length? f.reduce((s,p)=>s+(exp-p),0)/f.length : -99}; }).sort((a,b)=>b.score-a.score)[0];
+  const dnf=d=>d.results.filter(p=>p>=90).length;
+  const avgFin=d=>{ const f=d.results.filter(p=>p&&p<90); return f.length?f.reduce((a,b)=>a+b,0)/f.length:99; };
+  const dots = dor.map(d=>{ const exp=carRankOf(d.team)*2-0.5; const f=d.results.filter(p=>p&&p<90); return {d, score: f.length? f.reduce((s,p)=>s+(exp-p),0)/f.length : -99}; }).sort((a,b)=>b.score-a.score)[0];
   const by=k=>[...dor].sort((a,b)=>b[k]-a[k])[0];
   const rookies=dor.filter(d=>d.age<=23).sort((a,b)=>b.points-a.points);
   const awards=[
@@ -84,9 +84,9 @@ screens.review = function(){
     <section class="card rv-me" style="--tc:${me.color}"><h2>Din säsong – ${me.name}</h2>
       <div class="rv-grade"><div class="gr" style="--gc:${gc}">${R.grade}</div><div><b>Styrelsens betyg</b><p>${verdict}</p><small>Bilen var rankad #${R.carRank} – ni slutade P${R.pos} bland konstruktörerna.</small></div></div>
       <div class="kpis rv-k">${kpi('Konstruktör','P'+R.pos,me.points+' poäng')}${kpi('Vinster',myD.reduce((s,d)=>s+d.wins,0))}${kpi('Pallplatser',myD.reduce((s,d)=>s+d.podiums,0))}${kpi('Poles',myD.reduce((s,d)=>s+d.poles,0))}${kpi('Prispengar race',M(R.income))}${kpi('Slutpris',M(R.prize),'betalas ut nu')}</div>
-      <div class="rv-drv">${myD.map(d=>{ const f=d.results.filter(p=>p&&p<=22); const best=f.length?Math.min(...f):null; const avg=f.length?(f.reduce((a,b)=>a+b,0)/f.length).toFixed(1):'–';
+      <div class="rv-drv">${myD.map(d=>{ const f=d.results.filter(p=>p&&p<90); const best=f.length?Math.min(...f):null; const avg=f.length?(f.reduce((a,b)=>a+b,0)/f.length).toFixed(1):'–';
         return `<div class="rvd">${helmetSVG(d,64)}<div><b>${d.name}</b><small>P${dor.indexOf(d)+1} i VM · ${d.points} p · ${d.wins} vinster · bästa P${best||'–'} · snitt P${avg}</small>
-          <div class="rv-strip">${TRACKS.map((t,i)=>{const p=d.results[i];return `<i class="${p===1?'s1':p<=3?'s3':p<=10?'s10':p>22?'sx':''}" title="${t.country}: ${p?(p>22?'DNF':'P'+p):'–'}">${p?(p>22?'×':p):''}</i>`}).join('')}</div></div></div>`}).join('')}</div>
+          <div class="rv-strip">${TRACKS.map((t,i)=>{const p=d.results[i];return `<i class="${p===1?'s1':p<=3?'s3':p<=10?'s10':p>=90?'sx':''}" title="${t.country}: ${p?(p>=90?'DNF':'P'+p):'–'}">${p?(p>=90?'×':p):''}</i>`}).join('')}</div></div></div>`}).join('')}</div>
     </section>
     <section class="card"><h2>Utmärkelser</h2><div class="awards">${R.awards.map(a=>{const d=D(a.d);return `<div class="aw" style="--tc:${teamColor(d.team)}"><span class="aw-ic">${a.ic}</span>${helmetSVG(d,40)}<div><small>${a.t}</small><b>${d.name}</b><em>${a.v}</em></div></div>`}).join('')}</div></section>
     <section class="card rv-wide"><h2>Poängutveckling – topp 5 + dina förare</h2>${pointsChart()}</section>

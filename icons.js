@@ -74,7 +74,7 @@ const EMO = {
  '🚀':['up','#5cf096'],'📈':['up','#5cf096'],'📉':['down','#ff6b61'],'💶':['euro','#5cf096'],'💰':['euro','#ffc83d'],'👋':['exit'],'⬆':['upc','#5cf096'],
  '🏗':['factory'],'🏭':['factory'],'🏎':['car'],'☀':['sun','#ffc83d'],'🌧':['rain','#6fb3ff'],'🌦':['rain','#6fb3ff'],'⛈':['storm','#9aa8ff'],'💧':['drop','#6fb3ff'],'💦':['drop','#6fb3ff'],
  '🌤':['cloudsun','#ffd36e'],'⛅':['cloudsun','#ffd36e'],'🌬':['wind'],'🌀':['wind'],'📰':['news'],'🎉':['spark','#ffc83d'],'🍾':['spark','#ffc83d'],'⭐':['star','#ffc83d'],
- '🎙':['mic'],'🤒':['thermo','#ff8a80'],'💾':['save'],'📂':['folder'],'🎬':['play'],'🗑':['trash','#ff8a80'],'🤝':['userplus'],'🧑':['user'],'💼':['brief'],
+ '🎙':['mic'],'🤒':['thermo','#ff8a80'],'🤕':['alert','#ff5a4f'],'💾':['save'],'📂':['folder'],'🎬':['play'],'🗑':['trash','#ff8a80'],'🤝':['userplus'],'🧑':['user'],'💼':['brief'],
  '🔊':['sound'],'❌':['xcirc','#ff6b61'],'⚔':['swords'],'🌱':['sprout','#5cf096'],'📍':['pin'],'🖐':['stop','#ffb020'],'🛰':['satellite'],'🎲':['dice'],'📐':['ruler'],
  '💻':['monitor'],'🎮':['gamepad'],'⚙':['cog'],'🎯':['target'],'🛞':['tyre'],'💡':['bulb','#ffd36e'],'🏳':['flag','#fff'],'🚩':['flag','#ff5a4f'],
  '🟨':['square','#ffd400'],'🟩':['square','#36c24a'],'🟣':['dot','#b14cff'],'🟡':['dot','#ffd400'],'☰':['menu']

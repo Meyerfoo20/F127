@@ -67,18 +67,13 @@ function fxParcFerme(){
       :pick(['P3 är okej. Starten blir viktig.','Vi saknade lite grepp, men racet är i morgon.','Jag är nöjd med varvet, mer fanns inte.']); };
   uiModal({sub:'PARC FERMÉ',title:minePole?`🏆 POLE POSITION – ${pole.name}!`:`Pole för ${pole.name}`,cls:'fxpf'+(minePole?' mine':''),
     html:`${minePole?'<div class="fx-conf">'+Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;animation-delay:${Math.random()*1.5}s;background:${['#e10600','#ffd400','#fff',myTeam().color][i%4]}"></i>`).join('')+'</div>':''}
-    <div class="fx-top3">${top.map((id,i)=>{ const d=D(id); return `<div class="fx-p p${i+1} ${d.team===S.teamId?'me':''}" style="--tc:${teamColor(d.team)}"><span class="fx-pos">P${i+1}</span>${faceHTML(d,84)}<b>${d.name}</b><small>${T(d.team).name}</small><em>${fmt(q.times[id][2])}${i?` <u>+${(q.times[id][2]-q.times[top[0]][2]).toFixed(3)}</u>`:''}</em><p>${qq(quote(d,i))}</p></div>`; }).join('')}</div>`,
+    <div class="fx-top3">${top.map((id,i)=>{ const d=D(id); return `<div class="fx-p p${i+1} ${d.team===S.teamId?'me':''}" style="--tc:${teamColor(d.team)}"><span class="fx-pos">P${i+1}</span>${helmetSVG(d,84)}<b>${d.name}</b><small>${T(d.team).name}</small><em>${fmt(q.times[id][2])}${i?` <u>+${(q.times[id][2]-q.times[top[0]][2]).toFixed(3)}</u>`:''}</em><p>${qq(quote(d,i))}</p></div>`; }).join('')}</div>`,
     buttons:[{t:'Vidare',cls:'primary'}]});
 }
 
 /* ===================== RACE ===================== */
 // 11 + 14: skador och stewards (ligger innanför radio-lagret så att radion reagerar på besluten)
-simLap = (function(orig){ return function(){
-  if(!RACE) return orig();
-  const pen={}, tlw={}; RACE.cars.forEach(c=>{ pen[c.id]=c.penT||0; tlw[c.id]=c.tlw||0; });
-  const logBefore=RACE.log.length;
-  const r=orig.apply(this,arguments);
-  if(!RACE) return r;
+lapHook(()=>{ const pen={}, tlw={}; RACE.cars.forEach(c=>{ pen[c.id]=c.penT||0; tlw[c.id]=c.tlw||0; }); return {pen,tlw,logBefore:RACE.log.length}; }, ({pen,tlw,logBefore})=>{
   RACE.inv=RACE.inv||[];
   const ord=RACE.cars.filter(c=>!c.out).sort((a,b)=>a.t-b.t);
   // stewards: kollisioner och osäkra utsläpp utreds istället för att dömas direkt
@@ -95,14 +90,9 @@ simLap = (function(orig){ return function(){
   RACE.inv.filter(v=>!v.done && RACE.lap>=v.decide).forEach(fxDecide);
   // skador i närkamper
   if(!RACE.sc && !RACE.vsc) for(let i=1;i<ord.length;i++){ const a=ord[i-1], b=ord[i]; if(b.t-a.t<0.5 && Math.random()<(b.mode===0?0.006:0.0035)) fxDamage(b,a,false); }
-  // skadans effekt och reparation i depån
-  RACE.cars.forEach(c=>{ if(c.out||!c.dmg) return;
-    if(c.pitLap===RACE.lap){ c.t+=4.2; rlog(`🔧 ${D(c.id).name} får ny framvinge (+4 s i depån).`); if(D(c.id).team===S.teamId&&typeof rRadio==='function') rRadio(c.id,'Ny nos på. Balansen ska vara tillbaka nu.',{who:'eng',kind:'good'}); c.dmg=0; c.repair=false; return; }
-    c.t+=c.dmg;
-    if(D(c.id).team!==S.teamId && c.dmg>0.5 && !c.pitNext) c.pitNext=COMPOUNDS[c.tyre].dry?(RACE.laps-RACE.lap<20?'M':'H'):c.tyre;
-  });
-  return r;
-}; })(simLap);
+  // skadans effekt på varvtiden och nosbytet i depån sköts i motor.js
+  RACE.cars.forEach(c=>{ if(!c.out && c.dmg>0.5 && D(c.id).team!==S.teamId && !c.pitNext && RACE.laps-RACE.lap>3) c.pitNext=COMPOUNDS[c.tyre].dry?(RACE.laps-RACE.lap<20?'M':'H'):c.tyre; });
+},'pre');
 
 function fxDamage(c,other,contact){
   if(c.out||c.dmg) return; const d=D(c.id), o=other?D(other.id):null;
@@ -150,7 +140,7 @@ drawRace = (function(orig){ return function(){
   const all=[...RACE.cars].sort((a,b)=>(a.out?1:0)-(b.out?1:0)||a.t-b.t);
   document.querySelectorAll('#lbt .tw-row').forEach((row,i)=>{ const c=all[i]; if(!c) return; const nm=row.querySelector('.tw-name'); if(!nm) return;
     nm.querySelectorAll('.fxb').forEach(e=>e.remove());
-    if(c.dmg&&!c.out) nm.insertAdjacentHTML('beforeend','<em class="fxb dmg" title="Skadad framvinge">SKADA</em>');
+    if(c.dmg&&!c.out) nm.insertAdjacentHTML('beforeend',`<em class="fxb dmg" title="Skadad framvinge">${innerWidth<1500?'!':'SKADA'}</em>`);
     if((RACE.inv||[]).some(v=>v.id===c.id&&!v.done)) nm.insertAdjacentHTML('beforeend','<em class="fxb inv" title="Under utredning">🔎</em>'); });
 }; })(drawRace);
 
@@ -159,7 +149,7 @@ finishRace = (function(orig){ return function(){
   if(RACE) (RACE.inv||[]).filter(v=>!v.done).forEach(fxDecide);
   const facts=RACE?fxFacts():null;
   orig();
-  if(facts) setTimeout(()=>fxInterviews(facts),1800);
+  if(facts) { const R=RACE; setTimeout(()=>{ if(RACE===R&&!REPLAY) fxInterviews(facts); },1800); }
 }; })(finishRace);
 
 /* ===================== 16: INTERVJUER OCH PRESS ===================== */
@@ -184,7 +174,7 @@ function fxInterviews(f){
     if(x.pen) qs.push([`Du fick ${x.pen} s straff. Rättvist?`, pick(['Jag har inte sett reprisen än, men det kändes hårt.','Jag tar det på mig. Det var för mycket den gången.'])]);
     if(x.dmg) qs.push(['Du skadade framvingen. Hur mycket kostade det?','Mycket. Bilen var svår att köra efter kontakten.']);
     if(x.fl) qs.push(['Du satte snabbaste varvet – en bonuspoäng?','Det visar att tempot finns där. Det är positivt inför nästa race.']);
-    return `<div class="fx-iv" style="--tc:${teamColor(d.team)}"><div class="fx-ivh">${faceHTML(d,64)}<div><b>${d.name}</b><small>${x.out?'Utgick':'P'+x.pos} · startade P${x.grid}</small></div></div>${qs.slice(0,3).map(([q,a])=>`<p class="fx-q">${q}</p><p class="fx-a">${qq(a)}</p>`).join('')}</div>`; };
+    return `<div class="fx-iv" style="--tc:${teamColor(d.team)}"><div class="fx-ivh">${helmetSVG(d,64)}<div><b>${d.name}</b><small>${x.out?'Utgick':'P'+x.pos} · startade P${x.grid}</small></div></div>${qs.slice(0,3).map(([q,a])=>`<p class="fx-q">${q}</p><p class="fx-a">${qq(a)}</p>`).join('')}</div>`; };
   // pressrubriker
   const H=[]; const tm=myTeam();
   if(f.win) H.push(f.win.team===S.teamId?`${f.win.name} vinner i ${f.track.name} – ${tm.name} firar`:`${f.win.name} tar segern i ${f.track.country}`);

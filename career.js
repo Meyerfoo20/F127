@@ -23,7 +23,7 @@ function devAfterRace(){
     const o=overall(d), g=d.pot-o, mine=d.team===S.teamId; d.dev=d.dev||{};
     const res=d.results[S.round-1]; const good=res&&res<=10;
     if(d.age<=28 && g>0){
-      let p=(0.10+g*0.035)*(d.morale/75)*(good?1.15:1)*(d.devBoost>0?1.8:1);
+      let p=(0.10+g*0.035)*(d.age<=22?1.12:1)*(d.morale/75)*(good?1.15:1)*(d.devBoost>0?1.8:1);
       if(mine) p*=0.9+tm.fac.sim*0.05+(S.staff.eng.r-70)/200;
       if(Math.random()<p){ const k=STATS.filter(x=>d[x]<99).sort((a,b)=>d[a]-d[b]+rnd(-3,3))[0]; if(k){ d[k]++; d.dev[k]=(d.dev[k]||0)+1; if(mine) news(`📈 ${d.name} utvecklas: ${STATN[k].toLowerCase()} +1 (nu ${d[k]}).`); } }
     } else if(d.age>=34 && Math.random()<0.025*(d.age-33)){ const k=pick(STATS); d[k]=Math.max(60,d[k]-1); d.dev[k]=(d.dev[k]||0)-1; if(mine) news(`📉 ${d.name} tappar lite: ${STATN[k].toLowerCase()} −1.`); }
@@ -163,9 +163,6 @@ closeWeekend = (function(orig){ return function(){
   careerInit();
   let ctx=null; try{ ctx=pressCtx(); }catch(e){ console.warn(e); }
   const fansBonus=Math.max(0,(S.media.fans-50)*0.006);
-  // styrelsen reagerar på resultat mot förväntan
-  try{ const exp=carRank(S.teamId)*2, best=Math.min(...myTeam().drivers.map(id=>{ const i=RACE.result.indexOf(id); return i<RACE.finishers?i+1:25; }));
-    S.media.board=clamp(S.media.board+(best<=exp-2?2:best<=exp+2?0:-2),0,100); }catch(e){}
   orig();
   S.money+=fansBonus;
   try{ devAfterRace(); academyAfterRace(); }catch(e){ console.warn(e); }
@@ -180,8 +177,8 @@ function resultMatrix(){
   const code=t=>({australia:'AUS',china:'CHN',japan:'JPN',bahrain:'BHR',saudi:'KSA',miami:'MIA',imola:'EMI',monaco:'MON',spain:'ESP',canada:'CAN',austria:'AUT',britain:'GBR',belgium:'BEL',hungary:'HUN',netherlands:'NED',italy:'ITA',baku:'AZE',azerbaijan:'AZE',singapore:'SIN',usa:'USA',austin:'USA',mexico:'MEX',brazil:'BRA',vegas:'LVG',lasvegas:'LVG',qatar:'QAT',abudhabi:'ABU',madrid:'MAD'}[t.id]||t.id.slice(0,3).toUpperCase());
   const cell=(d,i)=>{ if(i>=done) return `<td class="rm-f"></td>`; const p=d.results[i], s=(d.sres||[])[i];
     if(!p) return `<td class="rm-n">–</td>`;
-    const cls=p>22?'dnf':p===1?'g':p===2?'s':p===3?'b':p<=10?'pt':'np';
-    return `<td class="rm-${cls}" title="${TRACKS[i].country}: ${p>22?'Bröt':'P'+p}${s&&s<99?` · sprint P${s}`:''}"><span>${p>22?'DNF':p}</span>${s&&s<=8?`<sup>${s}</sup>`:''}</td>`; };
+    const cls=p>=90?'dnf':p===1?'g':p===2?'s':p===3?'b':p<=10?'pt':'np';
+    return `<td class="rm-${cls}" title="${TRACKS[i].country}: ${p>=90?'Bröt':'P'+p}${s&&s<99?` · sprint P${s}`:''}"><span>${p>=90?'DNF':p}</span>${s&&s<=8?`<sup>${s}</sup>`:''}</td>`; };
   return `<section class="card rm-card"><div class="rm-head"><h2>Resultatmatris</h2>
      <div class="rm-leg"><span class="rm-g">1</span>Vinst<span class="rm-s">2</span><span class="rm-b">3</span>Pall<span class="rm-pt">P</span>Poäng<span class="rm-np">P</span>Utan poäng<span class="rm-dnf">DNF</span>Bröt<span class="rm-sp">sup</span>Sprint topp 8</div></div>
    <div class="rm-scroll"><table class="rm"><thead><tr><th class="rm-pos">P</th><th class="rm-drv">Förare</th>${TRACKS.map((t,i)=>`<th class="${i===done?'next':i>done?'fut':''}" title="${t.country} GP"><b class="rm-cd">${code(t)}</b><small class="rm-rn">${i+1}</small>${SPRINTS.includes(t.id)?'<i>S</i>':''}</th>`).join('')}<th class="rm-pts">Poäng</th></tr></thead>
@@ -260,7 +257,7 @@ pressCtx = function(){
 };
 
 // ---------------------------------------------------------------- Förarmarknad → juniorakademi (unga förare under 83)
-const acEligible = d => !d.team && !d.inAcademy && !d.reserveOf && d.age<24 && overall(d)<83;   // bara förare utan kontrakt
+const acEligible = d => !d.team && !d.sickOf && !d.inAcademy && !d.reserveOf && d.age<24 && overall(d)<83;   // bara förare utan kontrakt
 function toAcademyCost(d){ return +(buyout(d) + marketValue(d)*0.6).toFixed(1); }
 function toAcademy(id){
   careerInit(); const d=D(id), A=S.academy, cost=toAcademyCost(d), from=d.team?T(d.team):null;
@@ -337,7 +334,7 @@ closeWeekend = (function(orig){ return function(){
     d.team=S.teamId; r.team=null; r.reserveOf=S.teamId; S.reserve=r.id;
     // bra inhopp = utvecklingsboost
     const pos=r.results[S.round-1], exp=carRank(S.teamId)*2, mate=myTeam().drivers.find(x=>x!==sk.out), mp=mate?D(mate).results[S.round-1]:99;
-    if(pos && pos<=22 && (pos<=exp || pos<mp)){ const big=pos<=3||(pos<=exp-3&&pos<mp); const n=big?2:1;
+    if(pos && pos<90 && (pos<=exp || pos<mp)){ const big=pos<=3||(pos<=exp-3&&pos<mp); const n=big?2:1;
       for(let i=0;i<n;i++){ const k=STATS.filter(x=>r[x]<99).sort((a,b)=>r[a]-r[b]+rnd(-2,2))[0]; if(k){ r[k]++; r.dev=r.dev||{}; r.dev[k]=(r.dev[k]||0)+1; } }
       r.devBoost=(r.devBoost||0)+(big?6:4); r.morale=clamp(r.morale+10,20,100); r.pot=Math.min(99,r.pot+(big?1:0));
       news(`🚀 Starkt inhopp av ${r.name} (P${pos})! Utvecklingsboost${big?' och höjd potential':''}.`); toast(`${r.name} imponerade – utvecklingsboost!`); }
@@ -385,7 +382,7 @@ driverOrder = function(){
 function bidChance(d){
   const o=overall(d), myR=carRankOf(S.teamId);
   let p=0.035; if(o>=88) p+=0.03; if(d.contract<=S.season) p+=0.04; if(d.morale<50) p+=0.03;
-  const res=(d.results||[]).filter(x=>x&&x<=22); if(res.length>=3){ const avg=res.reduce((a,b)=>a+b,0)/res.length; if(avg<myR*2-2) p+=0.04; }   // överpresterar
+  const res=(d.results||[]).filter(x=>x&&x<90); if(res.length>=3){ const avg=res.reduce((a,b)=>a+b,0)/res.length; if(avg<myR*2-2) p+=0.04; }   // överpresterar
   return p;
 }
 function makeBids(){

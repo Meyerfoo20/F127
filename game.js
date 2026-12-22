@@ -5,7 +5,7 @@ const ri = (a,b) => Math.floor(rnd(a,b+1));
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const pick = arr => arr[Math.floor(Math.random()*arr.length)];
 const gauss = () => { let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
-const M = v => '€' + v.toFixed(1) + 'M';
+const M = v => (v<=-0.05?'−':'') + '€' + Math.abs(v).toFixed(1) + 'M';
 const fmt = t => { const m=Math.floor(t/60), s=t-m*60; return m+':'+(s<10?'0':'')+s.toFixed(3); };
 const POINTS = [25,18,15,12,10,8,6,4,2,1];
 const SPRINT_POINTS = [8,7,6,5,4,3,2,1];
@@ -109,7 +109,7 @@ const screens = {
     <section class="card"><h2>Nästa race</h2>${S.round<24?`<div class="big">${tr.name}</div><p>${tr.country} · ${tr.laps} varv · ${SPRINTS.includes(tr.id)?'<b class="tag">SPRINTHELG</b>':'Ordinarie helg'}</p>
       <p>Banprofil: Aero ${Math.round(tr.a*100)}% · Motor ${Math.round(tr.p*100)}% · Mekaniskt grepp ${Math.round(tr.m*100)}%</p>
       <p>Omkörningar: ${tr.ovt>0.9?'Lätt':tr.ovt>0.5?'Medel':'Svårt'} · Däckslitage: ${tr.wear>1.15?'Högt':tr.wear<0.95?'Lågt':'Medel'} · Regnrisk ${Math.round(tr.rain*100)}%</p>
-      <p>Din bils prestanda här: <b>${carPerf(tm,tr).toFixed(1)}</b> (rank ${Object.values(S.teams).sort((a,b)=>carPerf(b,tr)-carPerf(a,tr)).findIndex(t=>t.id===S.teamId)+1} av 11)</p>
+      <p>Din bils prestanda här: <b>${carPerf(tm,tr).toFixed(1)}</b> (rank ${Object.values(S.teams).sort((a,b)=>carPerf(b,tr)-carPerf(a,tr)).findIndex(t=>t.id===S.teamId)+1} av ${Object.keys(S.teams).length})</p>
       <button class="primary" onclick="openWeekend()">Starta tävlingshelgen</button>`:'<p>Säsongen är slut.</p><button class="primary" onclick="endSeason()">Avsluta säsongen</button>'}</section>
     <section class="card"><h2>Dina förare</h2>${ds.map(d=>`<div class="drow"><div><b>#${d.num} ${d.name}</b> <small>${d.nat} · ${d.age} år</small><br><small>Poäng ${d.points} · Vinster ${d.wins} · Pallplatser ${d.podiums} · Moral ${d.morale}</small></div><div class="ovr">${overall(d)}</div></div>`).join('')}</section>
     <section class="card"><h2>Bilen</h2>
@@ -129,7 +129,7 @@ const screens = {
     <section class="card"><h2>Konstruktörsmästerskapet</h2><table><tr><th>P</th><th>Stall</th><th>Poäng</th><th>ATR</th></tr>
     ${cor.map((t,i)=>`<tr class="${t.id===S.teamId?'me':''}"><td>${i+1}</td><td><span class="chip" style="--tc:${t.color}">${t.name}</span></td><td><b>${t.points}</b></td><td>${Math.round(ATR[i]*100)}%</td></tr>`).join('')}</table>
     <h2 style="margin-top:18px">Resultatmatris</h2><div class="scroll"><table class="matrix"><tr><th>Förare</th>${TRACKS.slice(0,Math.max(S.round,1)).map(t=>`<th>${t.id.slice(0,3).toUpperCase()}</th>`).join('')}</tr>
-    ${dor.slice(0,22).map(d=>`<tr><td>${d.name.split(' ').slice(-1)}</td>${TRACKS.slice(0,Math.max(S.round,1)).map((t,i)=>{const p=d.results[i];return `<td class="${p===1?'p1':p<=3?'pod':p<=10?'pts':''}">${p?(p>22?'DNF':p):''}</td>`}).join('')}</tr>`).join('')}</table></div></section></div>`;
+    ${dor.slice(0,22).map(d=>`<tr><td>${d.name.split(' ').slice(-1)}</td>${TRACKS.slice(0,Math.max(S.round,1)).map((t,i)=>{const p=d.results[i];return `<td class="${p===1?'p1':p<=3?'pod':p<=10?'pts':''}">${p?(p>=90?'DNF':p):''}</td>`}).join('')}</tr>`).join('')}</table></div></section></div>`;
   },
   car(){
     const tm=myTeam(); const pos=constructorOrder().findIndex(t=>t.id===S.teamId);
@@ -392,9 +392,6 @@ function startRace(){
   render(); raceSpeed(300);
 }
 function rlog(t){ RACE.log.unshift(`<li><small>V${RACE.lap}</small> ${t}</li>`); }
-function raceSpeed(ms){ clearInterval(TIMER); if(ms>0 && !RACE.done) TIMER=setInterval(()=>{ simLap(); drawRace(); },ms); }
-function simToEnd(){ clearInterval(TIMER); while(!RACE.done) simLap(); drawRace(); }
-
 function lapTimeFor(c, tr){
   const d=D(c.id), t=T(d.team), w=S.weekend.weather.rain;
   const comp=COMPOUNDS[c.tyre];
@@ -410,92 +407,9 @@ function lapTimeFor(c, tr){
   if(c.age===0 && c.pits>0) lap += 1.0; // utvarv på kalla däck
   return lap;
 }
-function simLap(){
-  if(!RACE || RACE.done) return;
-  const tr=track(); const w=S.weekend.weather;
-  RACE.lap++;
-  // väder
-  if(typeof raceWeatherAt==='function' && raceWeatherAt(RACE.lap)!=null){ // väder enligt helgens prognos (verkligt utfall)
-    const now=raceWeatherAt(RACE.lap), ahead=raceWeatherAt(Math.min(RACE.lap+5,RACE.laps));
-    w.rain = clamp(now + gauss()*0.015, 0, 1); w.trend = (ahead-now)/5;
-  } else {
-    w.rain = clamp(w.rain + w.trend + gauss()*0.01, 0, 1);
-    if(Math.random()<0.03) w.trend = Math.random()<tr.rain? rnd(0.005,0.04) : rnd(-0.04,-0.005);
-    if(w.rain===0 && w.trend<0) w.trend=0;
-  }
-  const running = RACE.cars.filter(c=>!c.out).sort((a,b)=>a.t-b.t);
-  if(!running.length){ finishRace(); return; }
-  const leaderT = running[0].t;
-  running.forEach((c,idx)=>{
-    const d=D(c.id); const tm=T(d.team);
-    aiDecide(c, idx, running);
-    let lap = lapTimeFor(c,tr);
-    // smutsig luft
-    if(idx>0 && c.t-running[idx-1].t<1.0){ lap+=0.12+(1.1-tr.ovt)*0.22; c.wear+=0.15+(1.1-tr.ovt)*0.35; }
-    if(RACE.sc) lap = tr.base+38; else if(RACE.vsc) lap = Math.max(lap, tr.base+14);
-    // pit
-    if(c.pitNext){
-      const crew = d.team===S.teamId ? S.staff.pit.r : tm.crew;
-      let stat = 2.0 + (100-crew)*0.025 + Math.abs(gauss())*0.25;
-      if(Math.random()<0.06*(1.3-crew/100)) { const add=rnd(1.5,7); stat+=add; if(d.team===S.teamId||add>4) rlog(`Långsamt stopp för ${d.name} (${stat.toFixed(1)} s).`); }
-      let served=0; if(c.penT>0){ served=c.penT; c.penServed=(c.penServed||0)+served; c.penT=0; stat+=served; }
-      lap += (RACE.sc?tr.pit*0.45:RACE.vsc?tr.pit*0.6:tr.pit) + stat;
-      if(served && (d.team===S.teamId||RACE.cars.indexOf(c)<10)) rlog(`⚖️ ${d.name} avtjänar ${served} s straff i depån – står stilla ${stat.toFixed(1)} s.`);
-      c.tyre=c.pitNext; c.wear=(typeof takeSet==='function'?takeSet(c.id,c.tyre):0); c.age=-1; c.pits++; c.pitLap=RACE.lap; if(!c.used.includes(c.tyre)) c.used.push(c.tyre);
-      if(d.team===S.teamId) rlog(`🔧 ${d.name} depå → ${COMPOUNDS[c.tyre].n} (${stat.toFixed(1)} s${served?` inkl. ${served} s straff`:''})`);
-      c.pitNext=null;
-    }
-    c.t += lap; c.last=lap; c.age++;
-    if(!RACE.sc && !RACE.vsc && lap<c.best){ c.best=lap; if(lap<RACE.fastest.t){ RACE.fastest={t:lap,id:c.id}; } }
-    // slitage
-    const tyreSkill = 1.25 - d.tyre/200;
-    c.wear += COMPOUNDS[c.tyre].wear * tr.wear * tyreSkill * [1.35,1,0.7][c.mode] * (RACE.sc?0.3:1) * (COMPOUNDS[c.tyre].dry && w.rain>0.2?1.5:1) * (!COMPOUNDS[c.tyre].dry && w.rain<0.15?1.8:1);
-    // incidenter
-    const crashP = 0.0007*(1+w.rain*4)*[1.6,1,0.7][c.mode]*(c.wear>90?3:1)*(1.3-d.race/100*0.6);
-    const mechP = (100-tm.car.rel)*0.00006;
-    if(!RACE.sc && Math.random()<crashP){ c.out='Krasch'; rlog(`💥 ${d.name} kraschar!`); if(Math.random()<0.6){ RACE.sc=ri(3,5); RACE.scNew=true; rlog('🟨 SAFETY CAR'); } else { RACE.vsc=2; rlog('🟨 Virtuell safety car'); } }
-    else if(Math.random()<mechP){ c.out=pick(['Motor','Hydraulik','Växellåda','ERS','Bromsar']); rlog(`⚠️ ${d.name} bryter – ${c.out.toLowerCase()}.`); if(Math.random()<0.25) RACE.vsc=2; }
-  });
-  // omkörningar – banberoende (Monaco nästan omöjligt, Baku/Bahrain lätt)
-  const prevList = running.filter(c=>!c.out);
-  const res=[];
-  for(const c of prevList){
-    let pos=res.length;
-    while(pos>0 && c.t < res[pos-1].t){
-      const b=res[pos-1];
-      if(attemptPass(c,b,tr)){ pos--; if(b.pitLap!==RACE.lap && !(b.pits>0 && b.age<=1)){ RACE.passes=(RACE.passes||0)+1; c.stuck=0;
-        if(pos<10 && (D(c.id).team===S.teamId||D(b.id).team===S.teamId||pos<3)) rlog(`${D(c.id).name} kör om ${D(b.id).name} om P${pos+1}${tr.ovt<0.35?' – en sällsynt omkörning här!':''}`); } }
-      else { c.t = b.t + rnd(0.18,0.45); c.stuck=(c.stuck||0)+1;
-        if(D(c.id).team===S.teamId && c.stuck%6===5) rlog(`📻 ${D(c.id).name}: "Jag kommer inte förbi ${D(b.id).name.split(' ').slice(-1)}!"`);
-        break; }
-    }
-    res.splice(pos,0,c);
-  }
-  if(RACE.sc){
-    if(RACE.scNew){ RACE.scNew=false; }            // precis utlöst – fältet har inte hunnit samlas än
-    else {
-      const o=RACE.cars.filter(c=>!c.out).sort((a,b)=>a.t-b.t);
-      o.forEach((c,i)=>{ if(i>0){ const target=o[0].t+i*0.7; if(c.t>target) c.t = target + (c.t-target)*0.35; } });   // samlas gradvis
-      RACE.sc--; if(!RACE.sc) rlog('🟩 Safety car går in – racing igen!');
-    }
-  } else if(RACE.vsc){ RACE.vsc--; if(!RACE.vsc) rlog('🟩 VSC avslutad.'); }
-  if(RACE.lap>=RACE.laps) finishRace();
-}
-function attemptPass(a,b,tr){
-  if(b.pitLap===RACE.lap) return true;            // bilen framför är i depån
-  if(RACE.sc) return false;                          // ingen omkörning under safety car
-  const ovt=tr.ovt;
-  const eff = b.t - a.t;                             // fartöverskott detta varv
-  const boost = 0.12 + 0.25*ovt;                     // overtake-läge inom 1 s
-  const tyreAdv = (b.wear - a.wear)*0.005;           // fräschare däck hjälper
-  const need = 0.12 + Math.pow(1-Math.min(ovt,1),1.5)*3.2; // Monaco ≈ 3.2, Singapore ≈ 2.3, Silverstone ≈ 0.5, Bahrain ≈ 0.12
-  const skill = (D(a.id).race - D(b.id).race)*0.012;
-  const thr = need*0.55;                             // fartövertag som krävs innan det ens går att försöka
-  let p = clamp((eff+boost+tyreAdv-thr)/(need*0.7),0,1)*(0.25+0.65*ovt) + (eff+boost>thr?skill:0);
-  p = Math.max(p, 0.0008 + 0.015*ovt*ovt);           // försvararen kan göra misstag
-  if(S.weekend.weather.rain>0.3) p *= 1.25;          // regn öppnar för fler chanser
-  return Math.random() < clamp(p,0,0.9);
-}
+// Själva racet simuleras segment för segment i motor.js. Lager som vill göra något per varv registrerar sig här:
+const LAPHOOKS=[];                                                       // [före varvet, efter varvet, 'pre' = körs före målgång på sista varvet]
+function lapHook(pre,post,when){ LAPHOOKS.push({pre,post,when}); }
 function aiDecide(c, idx, running){
   const d=D(c.id); const w=S.weekend.weather.rain; const left=RACE.laps-RACE.lap;
   if(d.team===S.teamId && !autoPlayer[c.id]) { // spelaren – bara varningar
@@ -579,7 +493,7 @@ function closeWeekend(){
   S.money += income - sal - up - repair; S.spent += sal*0.4 + repair;
   news(`${tr.country} GP: ${D(RACE.result[0]).name} vann. Ditt stall tog ${myPts} p. Intäkter ${M(income)}, kostnader ${M(sal+up+repair)}.`);
   if(repair) news(`Krasch – reparationer för ${M(repair)}.`);
-  tickProjects();
+  garTick();
   // ny personal på marknaden ibland
   if(Math.random()<0.3){ const k=pick(['td','aero','eng','pit']); const s=genStaff({td:'Teknisk chef',aero:'Aerochef',eng:'Tävlingsingenjör',pit:'Pitcrew-chef'}[k], ri(65,94)); s.k=k; S.staffPool[ri(0,S.staffPool.length-1)]=s; }
   if(S.money<0) news('⚠️ Kassan är negativ! Styrelsen är orolig – sälj inte bort framtiden.');
@@ -598,7 +512,8 @@ function endSeason(){
   S.money += prize;
   // ny säsong
   S.season++; S.round=0; S.spent=0; S.results=[]; S.weekend=null; S.projects=[];
-  Object.values(S.teams).forEach(t=>{ t.points=0; ['aero','power','mech'].forEach(k=>t.car[k]=+(t.car[k]*0.7+88*0.3+rnd(-1,1.5)).toFixed(2)); if(t.id!==S.teamId){ t.fac.design=clamp(t.fac.design+(Math.random()<0.3?1:0),1,5); } });
+  Object.values(S.teams).forEach(t=>{ t.points=0; if(t.id!==S.teamId){ t.fac.design=clamp(t.fac.design+(Math.random()<0.3?1:0),1,5); } });
+  carSeasonRoll();
   Object.values(S.drivers).forEach(d=>{
     d.age++; d.points=0; d.wins=0; d.podiums=0; d.poles=0; d.results=[];
     const ch = d.age<24?ri(1,3):d.age<29?ri(0,2):d.age<34?ri(-1,1):ri(-3,0);

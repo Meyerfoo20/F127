@@ -209,13 +209,11 @@ function wxNeed(c){
   if(t==='I' && w<0.12 && left>3) return nextDry();
   return null;
 }
-simLap = (function(orig){ return function(){
-  if(!RACE) return orig();
-  const before = RACE.sc||RACE.vsc; orig();
+lapHook(()=>RACE.sc||RACE.vsc, before=>{
   RACE.cars.forEach(c=>{ if(c.pitLap===RACE.lap && c._hl!==RACE.lap){ (c.hist=c.hist||[]).push({lap:RACE.lap,c:c.tyre}); c._hl=RACE.lap; } });
   if(!TIMER || RACE.done || RACE.fastSim) return;
   const now = RACE.sc||RACE.vsc;
-  if(!before && now && pauseOn('sc')) return pauseFor('sc',{});
+  if(!before && now && !RACE._scAsked && pauseOn('sc')) return pauseFor('sc',{});
   const mine = myTeam().drivers.map(id=>RACE.cars.find(c=>c.id===id)).filter(c=>c && !c.out);
   // väderskifte – fel däck för förhållandena
   if(pauseOn('wx')){
@@ -227,7 +225,7 @@ simLap = (function(orig){ return function(){
     const hit = mine.filter(c=>{ if(!autoPlayer[c.id] || c.pitNext) return false; const p=S.weekend.plan[c.id]; const n=p&&p.stops.find(s=>!s.done); if(!n || n.lap!==RACE.lap+1 || n.asked) return false; n.asked=true; return true; });
     if(hit.length) return pauseFor('pit',{ids:hit.map(c=>c.id)});
   }
-}; })(simLap);
+});
 simToEnd = (function(orig){ return function(){ if(RACE) RACE.fastSim=true; document.getElementById('scban')?.remove(); orig(); }; })(simToEnd);
 raceSpeed = (function(orig){ return function(ms){ if(ms>0) document.getElementById('scban')?.remove(); orig(ms); }; })(raceSpeed);
 
@@ -316,48 +314,13 @@ function replanModal(mz,ids){
   mz.appendChild(el);
 }
 
-// AI-stall följer max-stint-regeln + straff för den som bryter den
-aiDecide = (function(orig){ return function(c,idx,running){
-  const tr=track(), d=D(c.id), left=RACE.laps-RACE.lap;
-  if(tr.maxStint && !c.pitNext && COMPOUNDS[c.tyre].dry && c.age>=tr.maxStint-1 && left>2 && (d.team!==S.teamId)){ c.pitNext = left<=18?'S':left<=34?'M':'H'; if(c.pitNext===c.tyre && !c.used.some(t=>t!==c.tyre)) c.pitNext=c.tyre==='M'?'H':'M'; return; }
-  return orig(c,idx,running);
-}; })(aiDecide);
-simLap = (function(orig){ return function(){ orig(); if(RACE) RACE.cars.forEach(c=>{ if(COMPOUNDS[c.tyre].dry) c.maxAge=Math.max(c.maxAge||0,c.age); }); }; })(simLap);
+// Straff för den som bryter max-stint-regeln (AI-strategerna finns i motor.js)
+lapHook(null, ()=>RACE.cars.forEach(c=>{ if(COMPOUNDS[c.tyre].dry) c.maxAge=Math.max(c.maxAge||0,c.age); }),'pre');
 finishRace = (function(orig){ return function(){
   const ms=track().maxStint;
   if(ms) RACE.cars.forEach(c=>{ if(!c.out && (c.maxAge||0)>ms+1){ c.t+=20; rlog(`⚖️ ${D(c.id).name}: 20 s straff – körde ${c.maxAge} varv på ett set (max ${ms}).`); } });
   orig();
 }; })(finishRace);
-
-// ---------- AI-stallen planerar sina strategier som riktiga stall ----------
-startRace = (function(orig){ return function(){
-  orig(); if(!RACE) return;
-  const w=S.weekend.weather.rain, base=bestStops(), L=RACE.laps;
-  RACE.cars.forEach((c,i)=>{ if(D(c.id).team===S.teamId || w>0.2) return;
-    let n=base; const tr=track(); const border = Math.abs((tyreLife('M')+tyreLife('H'))/L - 1.05) < 0.12;
-    if(border && Math.random()<0.45) n = base===1?2:1;                 // gränsbanor: stallen delar sig
-    if(tr.maxStint) n=Math.max(n, Math.ceil(L/tr.maxStint)-1);
-    const p=presetPlan(n);
-    if(n===1 && Math.random()<0.35) { p.start = i<10?'M':'H'; p.stops[0].c = p.start==='H'?'M':'H'; if(p.start==='H') p.stops[0].lap=clamp(L-tyreLife('M')+ri(0,6),8,L-8); }
-    p.stops.forEach(s=>s.lap=clamp(s.lap+ri(-3,3),3,L-3));
-    c.aiPlan=p; c.tyre=p.start; c.used=[p.start];
-  });
-}; })(startRace);
-aiDecide = (function(orig){ return function(c,idx,running){
-  const d=D(c.id);
-  if(d.team===S.teamId || !c.aiPlan) return orig(c,idx,running);
-  const w=S.weekend.weather.rain, dry=COMPOUNDS[c.tyre].dry, left=RACE.laps-RACE.lap;
-  if(w>0.22 || !dry) return orig(c,idx,running);                   // vädret: vanlig AI-logik
-  if(c.pitNext) return;
-  const next=c.aiPlan.stops.find(s=>!s.done), ms=track().maxStint;
-  c.mode = c.wear>65?2:(idx>0 && c.t-running[idx-1].t<1.2 && c.wear<50?0:1);
-  if(ms && c.age>=ms-1 && left>2){ c.pitNext = next?next.c:(left<20?'S':'M'); if(next) next.done=true; return; }
-  if(next){
-    if(RACE.sc && next.lap-RACE.lap<=7 && left>5){ c.pitNext=next.c; next.done=true; return; }
-    if(RACE.lap>=next.lap){ c.pitNext=next.c; next.done=true; return; }
-  }
-  if(c.wear>88 && left>4){ c.pitNext = left<=18?'S':left<=34?'M':'H'; if(next) next.done=true; }
-}; })(aiDecide);
 
 function scToggle(id){ const c=RACE.cars.find(x=>x.id===id); if(!c||c.out) return; if(c.pitNext){ c.pitNext=null; c.replan=null; } else pitOrder(id,scSuggest(id)); decisionModal(); }
 

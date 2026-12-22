@@ -24,7 +24,7 @@ function midSeasonMarket(){
   if(S.round<4 || S.round>19 || Math.random()>0.05) return;
   const cands=[];
   Object.values(S.teams).filter(isAI).forEach(t=>{
-    const [a,b]=t.drivers.map(D); if(!a||!b) return;
+    const [a,b]=t.drivers.map(D); if(!a||!b||a.vikarie||b.vikarie) return;
     const [good,bad]= a.points>=b.points?[a,b]:[b,a];
     if(good.points-bad.points>=35 && overall(bad)<=overall(good)-2 && !LOCKED[bad.id]) cands.push({t,bad});
   });
@@ -61,7 +61,7 @@ function sillySeason(lastPts){
       const team=d.team?T(d.team):null;
       news(`👋 ${d.name} avslutar karriären efter ${d.age-17} år i racing.`);
       if(team){
-        const rep=freeAgents().filter(x=>x.id!==d.id).sort((x,y)=>score(y)-score(x))[0] || makeRookie();
+        const rep=freeAgents().filter(x=>x.id!==d.id && x.age<40).sort((x,y)=>score(y)-score(x))[0] || makeRookie();
         seatSwap(team.id,d.id,rep.id); rep.team=team.id; newContract(rep,team.id); moved.add(rep.id);
         logMove(moves,'retire',rep,null,team.id,d,`✍️ ${team.name} ersätter ${d.name} med ${rep.name}.`);
       }

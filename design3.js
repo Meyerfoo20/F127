@@ -12,7 +12,7 @@ function startDetail(t){
   return `<section class="sd" id="st-detail">
     <div class="sd-head">${teamBadge(t,72)}<div><small>${t.pu}-motor · bil rankad #${r} av ${TEAMS.length}</small><h2>${t.name}</h2>
       <div class="sd-tags"><span style="--c:${dc}">${tier}</span><span style="--c:${dc}">Svårighet: ${diff}</span></div></div><div class="sd-ovr">${carOv0(t).toFixed(0)}<i>BIL</i></div></div>
-    <div class="sd-car">${carSVG(t,560)}</div>
+    <div class="sd-car">${carSVG(t,560,{vy:'34'})}</div>
     <div class="sd-grid"><div class="sd-drv">${drv}</div>
       <div class="sd-stats">${bar('Aerodynamik',c.aero)}${bar('Motor',c.power)}${bar('Mekaniskt grepp',c.mech)}${bar('Tillförlitlighet',c.rel)}
         <div class="sd-kv"><div><span>Budget</span><b>${M(t.cash)}</b></div><div><span>Anläggningar</span><b class="stars">${'★'.repeat(t.fac)}<i>${'★'.repeat(5-t.fac)}</i></b></div><div><span>Styrelsens mål</span><b>${expectTxt(r)}</b></div></div></div></div>
@@ -42,7 +42,7 @@ screens.review = function(){
   const podium=dor.slice(0,3), cpod=cor.slice(0,3);
   const offer=(t,stay)=>{ const r=carRankOf(t.id), cash=stay?S.money+R.prize:t.cash+15, [tier,diff,dc]=teamTier(r);
     return `<div class="of2 ${stay?'stay':''}" style="--tc:${t.color}"><div class="of2-h">${teamBadge(t,46)}<div><small>${stay?'Ditt nuvarande stall':'Jobberbjudande'}</small><b>${t.name}</b></div><span class="of2-r">#${r}<i>bil</i></span></div>
-      <div class="of2-car">${carSVG(t,320)}</div>
+      <div class="of2-car">${carSVG(t,320,{vy:'34'})}</div>
       <div class="of2-d">${t.drivers.map(D).map(d=>`<div>${helmetSVG(d,40)}<span><b>${d.name.split(' ').slice(-1)}</b><small>${overall(d)} OVR</small></span></div>`).join('')}</div>
       <div class="of2-k"><div><span>Budget</span><b>${M(cash)}</b></div><div><span>Svårighet</span><b style="color:${dc}">${diff}</b></div><div class="w"><span>Styrelsens mål</span><b>${expectTxt(r)}</b></div></div>
       <button class="${stay?'of2-stay':'of2-go'}" onclick="finishSeason('${t.id}')">${stay?`Stanna kvar i ${t.name}`:`Skriv på för ${t.name}`}${icon(stay?'check':'pen')}</button></div>`; };
@@ -53,7 +53,7 @@ screens.review = function(){
      <div class="rv2-txt"><small>Världsmästare ${R.season}</small><h1>${champ.name}</h1>
        <p>${T(champ.team).name} · ${champ.nat}</p>
        <div class="rv2-chips"><span><b>${champ.points}</b>poäng</span><span><b>${champ.wins}</b>vinster</span><span><b>${champ.podiums}</b>pallar</span><span><b>${champ.poles}</b>poles</span></div></div>
-     <div class="rv2-ct" style="--tc:${champT.color}"><small>Konstruktörsmästare</small>${teamBadge(champT,64)}<b>${champT.name}</b><em>${champT.points} poäng</em><div class="rv2-ctcar">${carSVG(champT,260)}</div></div>
+     <div class="rv2-ct" style="--tc:${champT.color}"><small>Konstruktörsmästare</small>${teamBadge(champT,64)}<b>${champT.name}</b><em>${champT.points} poäng</em><div class="rv2-ctcar">${carSVG(champT,260,{vy:'34'})}</div></div>
    </section>
 
    <section class="rv2-me" style="--tc:${me.color}">
@@ -63,10 +63,10 @@ screens.review = function(){
    </section>
 
    <div class="rv2-grid">
-     <section class="card"><h2>Dina förare</h2>${myD.map(d=>{ const f=d.results.filter(p=>p&&p<=22), best=f.length?Math.min(...f):null, avg=f.length?(f.reduce((a,b)=>a+b,0)/f.length).toFixed(1):'–';
+     <section class="card"><h2>Dina förare</h2>${myD.map(d=>{ const f=d.results.filter(p=>p&&p<90), best=f.length?Math.min(...f):null, avg=f.length?(f.reduce((a,b)=>a+b,0)/f.length).toFixed(1):'–';
        return `<div class="rv2-d">${helmetSVG(d,72)}<div class="rv2-db"><div class="rv2-dh"><b>${d.name}</b><span>P${dor.indexOf(d)+1} i VM</span></div>
          <div class="rv2-dk"><span><b>${d.points}</b>poäng</span><span><b>${d.wins}</b>vinster</span><span><b>${best?'P'+best:'–'}</b>bästa</span><span><b>${avg}</b>snitt</span></div>
-         <div class="rv2-strip">${TRACKS.map((t,i)=>{ const p=d.results[i]; return `<i class="${!p?'n':p===1?'g':p<=3?'p':p<=10?'pt':p>22?'x':'o'}" title="${t.country}: ${p?(p>22?'DNF':'P'+p):'–'}">${p?(p>22?'×':p):''}</i>`; }).join('')}</div></div></div>`; }).join('')}</section>
+         <div class="rv2-strip">${TRACKS.map((t,i)=>{ const p=d.results[i]; return `<i class="${!p?'n':p===1?'g':p<=3?'p':p<=10?'pt':p>=90?'x':'o'}" title="${t.country}: ${p?(p>=90?'DNF':'P'+p):'–'}">${p?(p>=90?'×':p):''}</i>`; }).join('')}</div></div></div>`; }).join('')}</section>
      <section class="card"><h2>Utmärkelser</h2><div class="rv2-aw">${R.awards.map(a=>{ const d=D(a.d); return `<div class="rv2-a" style="--tc:${teamColor(d.team)}"><span class="rv2-ai">${icon(AW[a.t]||'star',AWC[a.t])}</span>${helmetSVG(d,42)}<div><small>${a.t}</small><b>${d.name}</b><em>${a.v}</em></div></div>`; }).join('')}</div></section>
    </div>
 
@@ -85,10 +85,13 @@ screens.review = function(){
   </div>`;
 };
 
-// ---------------- Riktiga bilbilder (img/bilar/<stall>.png, transparent bakgrund, nosen åt vänster) ----------------
-const CAR_IMG={}; const CAR_NOSE_R=['mclaren','mercedes','alpine','astonmartin','cadillac','ferrari','haas']; // bilder där nosen pekar åt höger
-TEAMS.forEach(t=>{ const im=new Image(); im.onload=()=>{ CAR_IMG[t.id]=im.src; if(typeof render==='function'){ try{ render(); }catch(e){} } }; im.src=`img/bilar/${t.id}.png`; });
+// ---------------- 2026 års bilar (img/bilar26/<stall>.webp från sidan, <stall>_34.webp snett framifrån; saknas de används img/bilar) ----------------
+const CAR_IMG={}, CAR_34={}; const CAR_NOSE_R=[]; let _carT=0; // CAR_NOSE_R: bilder där nosen pekar åt höger
+const _carKlar=()=>{ clearTimeout(_carT); _carT=setTimeout(()=>{ if(typeof render==='function'){ try{ render(); }catch(e){} } },60); };
+TEAMS.forEach(t=>{ const L=(src,ok,no)=>{ const im=new Image(); im.onload=()=>{ ok(src); _carKlar(); }; im.onerror=()=>no&&no(); im.src=src; };
+  L(`img/bilar26/${t.id}.webp`,x=>CAR_IMG[t.id]=x,()=>L(`img/bilar/${t.id}.png`,x=>{ CAR_IMG[t.id]=x; if(!['redbull'].includes(t.id)) CAR_NOSE_R.push(t.id); })); L(`img/bilar26/${t.id}_34.webp`,x=>CAR_34[t.id]=x); });
 carSVG = (function(orig){ return function(t,w=260,opts={}){
+  if(t && opts.vy==='34' && CAR_34[t.id]) return `<img class="carimg car34" src="${CAR_34[t.id]}" alt="${t.name||''}" style="width:${w}px;height:auto" draggable="false">`;
   if(t && CAR_IMG[t.id]) return `<img class="carimg${CAR_NOSE_R.includes(t.id)?' nr':''}" src="${CAR_IMG[t.id]}" alt="${t.name||''}" style="width:${w}px;height:auto" draggable="false">`;
   return orig(t,w,opts);
 }; })(carSVG);

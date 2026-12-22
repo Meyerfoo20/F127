@@ -54,7 +54,7 @@ screens.overview = function(){
      <div class="hq-info"><small>Runda ${S.round+1} av 24 · Nästa race</small><h1>${tr.country}<br>Grand Prix</h1><p>${tr.name} · ${tr.laps} varv${SPRINTS.includes(tr.id)?' · <span class="tag">SPRINT</span>':''}</p>
        <div class="hq-chips"><span><i>Aero</i>${Math.round(tr.a*100)}%</span><span><i>Motor</i>${Math.round(tr.p*100)}%</span><span><i>Grepp</i>${Math.round(tr.m*100)}%</span><span class="ovchip"><i>Omkörning</i>${ovtMeter(tr.ovt)}</span><span><i>Slitage</i>${degTxt(tr)}</span><span><i>Regn</i>${Math.round(tr.rain*100)}%</span></div>
        ${tyreInfoHTML(tr)}<button class="primary big glow" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':'Starta tävlingshelgen'} ▶</button></div>
-     <div class="hq-map">${trackSVG(tr.id,260,tm.color)}<div class="hq-rank">Din bil här: <b>#${trRank}</b> av 11</div></div>
+     <div class="hq-map">${trackSVG(tr.id,260,tm.color)}<div class="hq-rank">Din bil här: <b>#${trRank}</b> av ${Object.keys(S.teams).length}</div></div>
    </section>`:`<section class="hq-hero"><div class="hq-info"><h1>Säsongen är slut</h1><button class="primary big glow" onclick="endSeason()">Avsluta säsongen ▶</button></div></section>`}
    <div class="kpis">${kpi('Konstruktör','P'+pos,tm.points+' poäng')}${kpi('Bästa förare','P'+(dor.findIndex(d=>d.team===S.teamId)+1),dor.find(d=>d.team===S.teamId).name)}${kpi('Bil','#'+carRank,'betyg '+carOverall(tm).toFixed(1))}${kpi('Kassa',M(S.money),'',S.money<0?'neg':'')}
      <div class="kpi ringk">${ring(S.spent,COST_CAP,S.spent>COST_CAP*0.9?'#e10600':tm.color,70,Math.round(S.spent/COST_CAP*100)+'%')}<div><small>Kostnadstak</small><span>${M(S.spent)} / ${M(COST_CAP)}</span></div></div></div>
@@ -65,7 +65,7 @@ screens.overview = function(){
        <div class="dc-foot"><span>Moral ${pctBar(d.morale,100,d.morale>70?'#36c24a':d.morale>45?'#ffd400':'#e10600')}</span><span>Kontrakt t.o.m. <b>${d.contract}</b></span></div></div>`}).join('')}</div></section>
      <section class="card"><h2>Bilen</h2><div class="hq-car">${radarSVG(tm)}</div>
        ${['aero','power','mech','rel'].map(k=>{const r=Object.values(S.teams).sort((a,b)=>b.car[k]-a.car[k]).findIndex(t=>t.id===S.teamId)+1;return `<div class="stat"><span>${{aero:'Aerodynamik',power:'Motor/ERS',mech:'Mekaniskt',rel:'Tillförlitlighet'}[k]}</span>${bar(tm.car[k]-70,30,tm.color)}<b>${tm.car[k].toFixed(1)}</b><small>#${r}</small></div>`}).join('')}
-       <div class="projmini">${S.projects.length?S.projects.map(p=>`<div><span>🔧 ${PARTS.find(x=>x.k===p.k).n}</span><small>${p.left} race kvar</small></div>`).join(''):'<small>Inga utvecklingsprojekt – <a onclick="go(\'car\')">starta ett</a></small>'}</div></section>
+       ${garMini()}</section>
      <section class="card"><h2>Mästerskapet</h2><div class="mini-st">${dor.slice(0,6).map((d,i)=>`<div class="ms-row ${d.team===S.teamId?'me':''}" style="--tc:${teamColor(d.team)}"><b>${i+1}</b>${helmetSVG(d,28)}<span>${d.name}</span><em>${d.points}</em></div>`).join('')}</div>
        <h2 style="margin-top:14px">Konstruktörer</h2><div class="mini-st">${cor.slice(0,5).map((t,i)=>`<div class="ms-row ${t.id===S.teamId?'me':''}" style="--tc:${t.color}"><b>${i+1}</b>${teamBadge(t,26)}<span>${t.name}</span><em>${t.points}</em></div>`).join('')}</div>
        <button class="sm wide" onclick="go('standings')">Hela ställningen →</button></section>
@@ -80,7 +80,7 @@ screens.car = function(){
   const maxProj = tm.fac.factory>=3?3:2;
   const field=Object.values(S.teams).sort((a,b)=>carOverall(b)-carOverall(a));
   const statName={aero:'Aerodynamik',power:'Motor',mech:'Mekaniskt',rel:'Tillförlitlighet'};
-  return `<section class="hero carhero" style="--tc:${tm.color}"><div>${teamBadge(tm,64)}<h1>${tm.name}</h1><p class="sub">Bilbetyg ${carOverall(tm).toFixed(2)} · rank ${field.findIndex(t=>t.id===S.teamId)+1} av 11</p>
+  return `<section class="hero carhero" style="--tc:${tm.color}"><div>${teamBadge(tm,64)}<h1>${tm.name}</h1><p class="sub">Bilbetyg ${carOverall(tm).toFixed(2)} · rank ${field.findIndex(t=>t.id===S.teamId)+1} av ${Object.keys(S.teams).length}</p>
      <div class="carkpi">${kpi('ATR-tid',Math.round(ATR[pos]*100)+'%','vindtunnel')}${kpi('Projekt',S.projects.length+'/'+maxProj,'parallellt')}${kpi('Budget kvar',M(COST_CAP-S.spent),'under taket')}</div></div>
      <div class="bigcar">${carSVG(tm,520)}</div><div>${radarSVG(tm)}<p class="small center">Streckat = fältets snitt</p></div></section>
    ${S.projects.length?`<section class="card mt"><h2>I produktion</h2><div class="prodgrid">${S.projects.map(p=>{const part=PARTS.find(x=>x.k===p.k);const tot=buildRaces(p.i);return `<div class="prod">${ring(tot-p.left,tot,tm.color,64,p.left,'race')}<div><b>${part.n}</b><small>${INTENSITY[p.i].n} uppgradering · ${statName[part.stat]}</small><span>Förväntat <b class="pos">+${p.exp.toFixed(2)}</b></span></div></div>`}).join('')}</div></section>`:''}
@@ -127,14 +127,14 @@ screens.drivers = function(){
 screens.finance = function(){
   const tm=myTeam(); const sal=tm.drivers.reduce((s,id)=>s+D(id).salary,0); const st=Object.values(S.staff).reduce((s,x)=>s+staffSalary(x.r),0);
   const up=Object.values(tm.fac).reduce((a,b)=>a+b,0)*0.08;
-  const inc=tm.sponsor, exp=sal/24+st/24+up; const net=inc-exp;
-  const rows=[['Sponsorintäkt',inc,'#36c24a'],['Förarlöner',-sal/24,'#e10600'],['Personallöner',-st/24,'#ff8a3d'],['Underhåll',-up,'#ffd400']];
+  const ops=opsCost(tm), inc=tm.sponsor, exp=sal/24+st/24+up+ops; const net=inc-exp;
+  const rows=[['Sponsorintäkt',inc,'#36c24a'],['Förarlöner',-sal/24,'#e10600'],['Personallöner',-st/24,'#ff8a3d'],['Underhåll',-up,'#ffd400'],['Drift och resor',-ops,'#3d9bff']];
   const mx=Math.max(...rows.map(r=>Math.abs(r[1])));
   return `<div class="pagehead"><h1>Ekonomi</h1></div>
   <div class="kpis">${kpi('Kassa',M(S.money),'',S.money<0?'neg':'')}${kpi('Netto per race',(net>=0?'+':'')+M(net),'före prispengar',net<0?'neg':'')}${kpi('Förarlöner/år',M(sal))}${kpi('Personal/år',M(st))}
    <div class="kpi ringk">${ring(S.spent,COST_CAP,S.spent>COST_CAP*0.9?'#e10600':tm.color,70,Math.round(S.spent/COST_CAP*100)+'%')}<div><small>Kostnadstak</small><span>${M(S.spent)} / ${M(COST_CAP)}</span></div></div></div>
   <div class="grid2"><section class="card"><h2>Per race</h2><div class="flow">${rows.map(([n,v,c])=>`<div class="fl-r"><span>${n}</span><div class="fl-b"><i style="width:${Math.abs(v)/mx*100}%;background:${c}"></i></div><b class="${v<0?'neg':'pos'}">${v>=0?'+':''}${M(v)}</b></div>`).join('')}</div>
-   <p class="small">Resultatbonus: €0.06M per poäng. Prispengar vid säsongsslut: P1 ≈ €108M … P11 ≈ €28M. Överskrids kostnadstaket blir det böter.</p></section>
+   <p class="small">Dessutom €0,06M per poäng, prispengar och sponsorbonus. Efter säsongen tar ägaren ut en del av kassan över €40M, så pengar som inte används gör ingen nytta.</p></section>
    <section class="card"><h2>Historik</h2>${S.history.length?`<div class="mini-st">${S.history.map(h=>`<div class="ms-row"><b>${h.s}</b><span>P${h.pos} konstruktör · ${h.pts} p</span><em>🏆 ${h.champ}</em></div>`).join('')}</div>`:'<p class="sub">Ingen historik ännu – kör din första säsong!</p>'}</section></div>`;
 };
 

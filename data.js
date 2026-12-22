@@ -24,9 +24,9 @@ const TEAMS = [
 
 // pace = kvalfart, race = racecraft/konsekvens, tyre = däckhantering, wet = regnkörning
 const DRIVERS = [
-  ['verstappen','Max Verstappen','NED',1,30,96,95,92,97,55],
+  ['verstappen','Max Verstappen','NED',3,30,96,95,92,97,55],
   ['hadjar','Isack Hadjar','FRA',6,23,85,82,80,80,4],
-  ['norris','Lando Norris','GBR',4,27,94,90,90,88,40],
+  ['norris','Lando Norris','GBR',1,27,94,90,90,88,40],
   ['piastri','Oscar Piastri','AUS',81,26,93,91,91,86,30],
   ['leclerc','Charles Leclerc','MON',16,30,94,89,87,88,35],
   ['hamilton','Lewis Hamilton','GBR',44,42,89,91,92,94,45],
@@ -115,6 +115,6 @@ const FACILITIES = [
   {k:'pit',n:'Pitstop-träning',d:'Snabbare och säkrare pitstopp.'}
 ];
 // Aerodynamic Testing Restrictions – multiplikator per mästerskapsplacering (1:a -> 11:e)
-const ATR = [0.70,0.75,0.80,0.85,0.90,0.95,1.00,1.05,1.10,1.15,1.15];
+const ATR = [0.70,0.75,0.80,0.85,0.90,0.95,1.00,1.05,1.10,1.15,1.15,1.15];
 const FIRST = ['Anna','Marco','James','Pierre','Hannah','Toto','Laura','Kenji','Elena','David','Sofia','Matteo','Rob','Claire','Andreas','Jonathan','Nina','Paul','Erik','Giulia'];
 const LAST = ['Becker','Rossi','Allison','Dubois','Schmidt','Tanaka','Lambiase','Wheatley','Costa','Fry','Marshall','Lindqvist','Hughes','Bianchi','Novak','Morgan','Seidl','Ferreira','Walsh','Nyström'];

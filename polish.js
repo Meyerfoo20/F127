@@ -36,7 +36,7 @@ document.addEventListener('pointerdown',e=>{ const b=e.target.closest('button');
 // ---------- Prestanda: bankartan ritas bara när något rör sig ----------
 mapLoop = function(){
   const cv=document.getElementById('map'); if(!cv || !RACE){ MAPLOOP=0; return; }
-  const moving = !document.hidden && !RACE.done && (RACE.tickMs>0 || (S.weekend && S.weekend.weather.rain>0.05));
+  const moving = !document.hidden && (REPLAY || !RACE.done) && (REPLAY || RACE.tickMs>0 || (S.weekend && S.weekend.weather.rain>0.05));
   const now=performance.now();
   if(moving){ if(now-(cv._last||0)>=33){ drawMap(cv); cv._last=now; } cv._still=0; }   // max ~30 fps
   else if((cv._still||0)<3){ drawMap(cv); cv._still=(cv._still||0)+1; }                  // några bilder efter paus, sedan vila

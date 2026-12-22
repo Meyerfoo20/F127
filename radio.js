@@ -20,7 +20,7 @@ const R_ACT={
   save(m){ setMode(m.id,2); rRadio(m.id,'Negativt, spara däcken. Vi behöver dem i slutet.',{who:'eng'}); },
   defend(m){ setMode(m.id,0); rRadio(m.id,'Försvara positionen, full batteri på rakorna.',{who:'eng'}); },
   letgo(m){ setMode(m.id,2); rRadio(m.id,'Släpp honom inte för lätt, men tänk på däcken. Vår kamp är inte mot honom.',{who:'eng'}); },
-  swap(m){ const a=RACE.cars.find(x=>x.id===m.mate), b=RACE.cars.find(x=>x.id===m.id); if(a&&b&&!a.out&&!b.out&&a.t<b.t){ const t=a.t; a.t=b.t+0.35; b.t=t; D(a.id).morale=clamp(D(a.id).morale-5,20,100); D(b.id).morale=clamp(D(b.id).morale+3,20,100);
+  swap(m){ const a=RACE.cars.find(x=>x.id===m.mate), b=RACE.cars.find(x=>x.id===m.id); if(a&&b&&!a.out&&!b.out&&a.t<b.t){ const t=a.t; a.t=b.t+0.35; b.t=t; if(typeof syncWp==='function'){ syncWp(a); syncWp(b); } D(a.id).morale=clamp(D(a.id).morale-5,20,100); D(b.id).morale=clamp(D(b.id).morale+3,20,100);
       rRadio(a.id,`${surname(D(b.id))} är snabbare, vi byter plats. Släpp förbi honom i nästa sväng.`,{who:'eng'}); rRadio(a.id,pick(['…uppfattat. Men vi pratar om det här efteråt.','Seriöst? Okej… okej.','Jag förstår. Men ge mig tillbaka platsen om han inte drar iväg.']),{kind:'bad'}); storeGaps(); } },
   race(m){ const b=D(m.id); b.morale=clamp(b.morale-2,20,100); rRadio(m.id,'Ni får köra, men inga risker mot varandra. Rena racing.',{who:'eng'}); },
   calm(m){ const d=D(m.id); d.morale=clamp(d.morale+2,20,100); rRadio(m.id,'Vi har sett det, vi tar det med stewarderna. Fokusera på racet.',{who:'eng'}); },
@@ -105,14 +105,8 @@ function rAfterLap(snap){
     rRadio(c.id,p===1?pick(['VI VANN!!! JAAA! Tack allihop, vilken bil!','Vinst! Det här är för hela teamet!']):p<=3?pick([`P${p}, pallen! Underbart jobbat, killar!`,'Pallen! Tack för bilen idag!']):p<=10?pick([`P${p}, poäng i dag. Bra strategi.`,`Bra jobbat, P${p}. Vi tar det.`]):pick([`P${p}… inte vår dag. Vi kommer tillbaka.`,'Tufft race. Vi måste förstå tempot.']),{kind:p<=3?'good':p<=10?'':'bad'}); }); }
 }
 
-simLap = (function(orig){ return function(){
-  if(!RACE) return orig();
-  const ord=rOrder(), snap={_sc:!!(RACE.sc||RACE.vsc)};
-  RACE.cars.forEach(c=>{ snap[c.id]={pos:ord.findIndex(x=>x.id===c.id)+1, out:c.out, penT:c.penT||0}; });
-  const r=orig.apply(this,arguments);
-  try{ rAfterLap(snap); }catch(e){ console.error('radio',e); }
-  return r;
-}; })(simLap);
+lapHook(()=>{ const ord=rOrder(), snap={_sc:!!(RACE.sc||RACE.vsc)}; RACE.cars.forEach(c=>{ snap[c.id]={pos:ord.findIndex(x=>x.id===c.id)+1, out:c.out, penT:c.penT||0}; }); return snap; },
+  snap=>{ try{ rAfterLap(snap); }catch(e){ console.error('radio',e); } });
 
 // ---------- uppritning: radiolista + pratbubbla på kartan ----------
 function rLine(m){ const d=D(m.id), col=teamColor(d.team), who=m.who==='eng'?`<em>Ingenjör → ${code3(d)}</em>`:`<b style="color:${col}">${code3(d)}</b>`;

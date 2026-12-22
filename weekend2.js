@@ -113,16 +113,12 @@ function puWeekendAI(){
   Object.values(S.drivers).filter(d=>d.team&&d.team!==S.teamId).forEach(d=>{ const p=puOf(d.id); Object.keys(PU).forEach(k=>{ const over=p[k].n>=PU[k].lim; if((!over && (p[k].w>84 || (p[k].w>70 && Math.random()<0.05))) || (over && p[k].w>93)) puFit(d.id,k,true); }); });
 }
 // slitage, haverier och straff per varv
-simLap = (function(orig){ return function(){
-  if(!RACE||RACE.done) return orig();
-  const before=new Set(RACE.cars.filter(c=>!c.out).map(c=>c.id));
-  orig();
-  if(!RACE) return;
+lapHook(()=>new Set(RACE.cars.filter(c=>!c.out).map(c=>c.id)), before=>{
   const tr=track(), L=RACE.laps;
   RACE.cars.forEach(c=>{
     if(c.out || !before.has(c.id)) return; const d=D(c.id), mine=d.team===S.teamId, p=puOf(c.id), tm=T(d.team);
     const f=[1.25,1,0.85][c.mode]??1;
-    Object.keys(PU).forEach(k=>{ p[k].w=Math.min(100,p[k].w+100/(PU[k].life*track().laps)*f*(RACE.sc?0.4:1)); });
+    Object.keys(PU).forEach(k=>{ p[k].w=Math.min(100,p[k].w+100/(PU[k].life*track().laps)*f*(RACE.sc?0.4:1)*(mine&&hasTech('k2')?0.88:1)); });
     if(RACE.done) return;
     // haveri – ökar kraftigt med slitage
     for(const k of Object.keys(PU)){ const w=p[k].w; const pf=0.00002+0.0013*Math.pow(Math.max(0,(w-68)/32),2)*(1.35-tm.car.rel/100);
@@ -137,7 +133,7 @@ simLap = (function(orig){ return function(){
     // kollision vid attack
     if(c.mode===0 && Math.random()<0.0009){ c.penT=(c.penT||0)+10; rlog(`⚖️ ${d.name}: 10 s straff – orsakade en kollision.`); }
   });
-}; })(simLap);
+},'pre');
 finishRace = (function(orig){ return function(){
   if(RACE) RACE.cars.forEach(c=>{ if(c.penT && !c.out){ c.t+=c.penT; } });
   // sprintpoängen delas redan ut i sprinten
@@ -170,7 +166,7 @@ function sqRun(){
     l+=rain*7+rain*(100-d.wet)*0.04+gauss()*0.18+(100-d.morale)*0.002; if(Math.random()<0.03) l+=rnd(0.5,2); return l; };
   let alive=ds.map(d=>d.id), res={}, out=[];
   [0,1,2].forEach(seg=>{ const times=alive.map(id=>[id,lap(D(id),seg)]).sort((a,b)=>a[1]-b[1]); times.forEach(([id,t])=>{ (res[id]=res[id]||[])[seg]=t; });
-    if(seg<2){ const cut=seg===0?16:11; out=times.slice(cut).map(x=>x[0]).reverse().concat(out); alive=times.slice(0,cut).map(x=>x[0]); } else alive=times.map(x=>x[0]); });
+    if(seg<2){ const cut=seg===0?QCUT[0]:10; out=times.slice(cut).map(x=>x[0]).reverse().concat(out); alive=times.slice(0,cut).map(x=>x[0]); } else alive=times.map(x=>x[0]); });
   w.sq={res, grid:alive.concat(out)}; w.sGrid=w.sq.grid; save(); render();
 }
 function squaliScreen(){
@@ -180,7 +176,7 @@ function squaliScreen(){
     <button class="primary big glow" onclick="sqRun()">🚦 Kör sprintkvalet</button></section></div>`;
   const g=w.sq.grid, best=Math.min(...g.map(id=>Math.min(...w.sq.res[id].filter(x=>x))));
   return `<div class="spr-res"><section class="card"><h2>Resultat sprintkval</h2><div class="sq-tbl">${g.map((id,i)=>{ const d=D(id), r=w.sq.res[id], last=r[r.length-1];
-    return `<div class="sq-r ${d.team===S.teamId?'me':''} ${i===10||i===15?'cut':''}" style="--tc:${teamColor(d.team)}"><b>${i+1}</b>${helmetSVG(d,30)}<span>${d.name}</span><em>${['SQ1','SQ2','SQ3'][r.length-1]}</em><code>${fmt(last)}</code><small>${i?'+'+(last-best).toFixed(3):'POLE'}</small></div>`; }).join('')}</div></section>
+    return `<div class="sq-r ${d.team===S.teamId?'me':''} ${i===10||i===QCUT[0]?'cut':''}" style="--tc:${teamColor(d.team)}"><b>${i+1}</b>${helmetSVG(d,30)}<span>${d.name}</span><em>${['SQ1','SQ2','SQ3'][r.length-1]}</em><code>${fmt(last)}</code><small>${i?'+'+(last-best).toFixed(3):'POLE'}</small></div>`; }).join('')}</div></section>
     <section class="card spr-side"><small>SPRINTPOLE</small>${helmetSVG(D(g[0]),110)}<h3>${D(g[0]).name}</h3>
       <div class="mygrid">${tm.drivers.map(id=>`<div>${helmetSVG(D(id),36)}<span>${D(id).name.split(' ').slice(-1)}</span><b>P${g.indexOf(id)+1}</b></div>`).join('')}</div>
       <button class="primary big glow wide" onclick="S.weekend.stage='sprint';S.weekend.spr=null;save();render()">Till sprinten ▶</button></section></div>`;
@@ -269,14 +265,13 @@ aiDecide = (function(orig){ return function(c,idx,running){
   c.pitNext=null; RACE.log.splice(0, RACE.log.length-logN);           // ta bort strategens radiomeddelande
   if((c.wxNext||0)<=RACE.lap){ (RACE.wxQ=RACE.wxQ||[]).includes(c.id) || RACE.wxQ.push(c.id); }
 }; })(aiDecide);
-simLap = (function(orig){ return function(){
-  orig();
+lapHook(null, ()=>{
   if(!RACE || RACE.done || RACE.fastSim || RACE.decision || !RACE.wxQ || !RACE.wxQ.length) { if(RACE&&RACE.wxQ&&RACE.decision) RACE.wxQ=[]; return; }
   const ids=RACE.wxQ.filter(id=>{ const c=RACE.cars.find(x=>x.id===id); return c && !c.out && !c.pitNext; }); RACE.wxQ=[];
   if(!ids.length) return;
   ids.forEach(id=>{ const c=RACE.cars.find(x=>x.id===id); c.wxNext=RACE.lap+4; const n=wxNeed(c); if(n) c.wxAsk=c.tyre+'>'+n; });
   pauseFor('wx',{ids});
-}; })(simLap);
+});
 
 // ---------------------------------------------------------------- Pausfrågor: alltid PÅ vid varje nytt race, kan stängas av under racet
 startRace = (function(orig){ return function(){ S.settings=S.settings||{}; ['sc','wx','pit'].forEach(k=>delete S.settings['pause_'+k]); orig(); }; })(startRace);
@@ -296,7 +291,4 @@ startRace = (function(orig){ return function(){
   if(typeof storeGaps==='function'){ try{ storeGaps(); RACE.cars.forEach(c=>{ RACE.prevGap&&(RACE.prevGap[c.id]=RACE.curGap[c.id]); }); }catch(e){} }
   try{ drawRace(); }catch(e){}
 }; })(startRace);
-simLap = (function(orig){ return function(){
-  if(RACE && RACE._startPending){ RACE._startPending=false; RACE.cars.forEach(c=>{ c.t+=c.startN||0; c.startN=0; }); }
-  return orig();
-}; })(simLap);
+// (startvariationen läggs på i motor.js när ljusen släcks)

@@ -99,7 +99,7 @@ function h24Cam(W,H,area,fol){
 function h24At(C,f){ f=((f%1)+1)%1; const x=f*C.N, i=Math.floor(x)%C.N, j=(i+1)%C.N, t=x-Math.floor(x), A=C.world[i], B=C.world[j];
   return { x:A[0]+(B[0]-A[0])*t, y:A[1]+(B[1]-A[1])*t, dx:B[0]-A[0], dy:B[1]-A[1], n:C.nrm[i] }; }
 // depåfilen: infart vid PIT_E, boxarna vid mållinjen (f=1/0), utfart vid PIT_X. Sidoförskjutningen tonas mjukt in och ut.
-const PIT_E=0.94, PIT_X=0.05, PIT_LEN=1-PIT_E+PIT_X;
+const PIT_E=23/24, PIT_X=1/24, PIT_LEN=1-PIT_E+PIT_X;
 function h24PitS(f){ f=((f%1)+1)%1; return f>=PIT_E? f-PIT_E : f<=PIT_X? f+1-PIT_E : null; }
 function h24PitW(f){ const s=h24PitS(f); if(s==null) return 0; const r=0.02, sm=t=>{ t=Math.max(0,Math.min(1,t)); return t*t*(3-2*t); }; return sm(s/r)*sm((PIT_LEN-s)/r); }
 function h24PitAt(C,f){ const off=ff=>{ const q=h24At(C,ff), w=h24PitW(ff)*C.hw*2.7*C.side; return [q.x+q.n[0]*w, q.y+q.n[1]*w, q]; };
@@ -147,7 +147,7 @@ function h24Scene(cv, opt){
   // depåfil
   ctx.beginPath(); for(let i=0;i<=60;i++){ const q=h24PitAt(C,PIT_E+PIT_LEN*i/60); const p=P(q.x,q.y); i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }
   ctx.strokeStyle='#26262e'; ctx.lineWidth=C.hw*1.2*P(h24PitAt(C,0).x,h24PitAt(C,0).y)[2]; ctx.stroke(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1; ctx.stroke(); ctx.setLineDash([]);
-  for(let i=0;i<10;i++){ const q=h24PitAt(C,PIT_E+0.035+i*0.0045), o=C.hw*0.55*C.side, a=P(q.x+q.n[0]*o,q.y+q.n[1]*o), b=P(q.x+q.n[0]*o*1.9,q.y+q.n[1]*o*1.9);
+  for(let i=0;i<10;i++){ const q=h24PitAt(C,PIT_E+0.028+i*0.003), o=C.hw*0.55*C.side, a=P(q.x+q.n[0]*o,q.y+q.n[1]*o), b=P(q.x+q.n[0]*o*1.9,q.y+q.n[1]*o*1.9);
     ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
   { const q=h24PitAt(C,0.985), p=P(q.x+q.n[0]*C.hw*1.6*C.side,q.y+q.n[1]*C.hw*1.6*C.side); ctx.font='800 10px Titillium Web,sans-serif'; ctx.textAlign='center'; ctx.fillStyle='rgba(255,255,255,.55)'; ctx.fillText('PIT',p[0],p[1]); }
   // start/mål – rutig linje
@@ -312,9 +312,8 @@ drawRace = function(){
   $('#flag').innerHTML=RACE.sc?'<span class="flag y">SAFETY CAR</span>':RACE.vsc?'<span class="flag y">VIRTUELL SC</span>':RACE.done?'<span class="flag c">MÅLGÅNG</span>':'<span class="flag g">GRÖN FLAGG</span>';
   $('#wx').innerHTML=`${typeof wxIcon==='function'?wxIcon(w*100):''} ${weatherTxt(w)} · ${Math.round(w*100)}%`+(S.weekend.weather.trend>0.008?' <b class="up-w">↑ regn</b>':S.weekend.weather.trend<-0.008?' <b class="dn-w">↓ torkar</b>':'');
   const ord=[...RACE.cars].sort((a,b)=>(a.out?1:0)-(b.out?1:0)||a.t-b.t); const lead=ord[0];
-  RACE.prevPos=RACE.prevPos||{}; const changed={};
-  ord.forEach((c,i)=>{ const p=RACE.prevPos[c.id]; if(p!=null && p!==i && RACE.lastDrawLap!==RACE.lap) changed[c.id]=p>i?'gain':'loss'; });
-  if(RACE.lastDrawLap!==RACE.lap){ ord.forEach((c,i)=>RACE.prevPos[c.id]=i); RACE.lastDrawLap=RACE.lap; }
+  RACE.prevPos=RACE.prevPos||{}; RACE.chg=RACE.chg||{}; const tnow=performance.now(), changed={};
+  ord.forEach((c,i)=>{ const p=RACE.prevPos[c.id]; if(p!=null && p!==i && RACE.lap>0) RACE.chg[c.id]={d:p>i?'gain':'loss',at:tnow}; RACE.prevPos[c.id]=i; const g=RACE.chg[c.id]; if(g && tnow-g.at<2600) changed[c.id]=g.d; });
   $('#lbt').innerHTML=ord.map((c,i)=>{ const d=D(c.id); const gap=c.t-lead.t; const int=i?c.t-ord[i-1].t:0; const mine=d.team===S.teamId;
     let g; if(c.out) g='<span class="out">DNF</span>'; else if(i===0) g='<span class="lead">LEDARE</span>';
     else { const v=GAPMODE==='int'?int:gap; g = gap>tr.base?`+${Math.floor(gap/tr.base)} V`:(GAPMODE==='int'&&int<1?`<b class="drs">+${v.toFixed(1)}</b>`:'+'+v.toFixed(1)); }
@@ -346,7 +345,7 @@ drawRace = function(){
       <div class="pw-tyre"><i class="tyre lg" style="--cc:${COMPOUNDS[c.tyre].c}">${c.tyre}</i><small>${c.age} v</small></div></div>
     ${h24Tabs(id,tb,['Däck & strategi','Körstil & depå','ERS & bränsle'],'h24Tab')}
     <div class="h24-car">${h24TyreCar(c,col)}</div>
-    <div class="h24-kv"><span><small>Senaste</small><b>${c.last?fmt(c.last):'–'}</b></span><span><small>Bästa</small><b>${c.best?fmt(c.best):'–'}</b></span><span><small>ERS</small><b>${Math.round(c.ers??100)}%</b></span><span><small>Bränsle</small><b class="${fuelDelta(c)<0.15?'neg':''}">${fuelDelta(c)>=0?'+':''}${fuelDelta(c).toFixed(1)}</b></span></div>
+    <div class="h24-kv"><span><small>Senaste</small><b>${c.last?fmt(c.last):'–'}</b></span><span><small>Bästa</small><b>${c.best<900?fmt(c.best):'–'}</b></span><span><small>ERS</small><b>${Math.round(c.ers??100)}%</b></span><span><small>Bränsle</small><b class="${fuelDelta(c)<0.15?'neg':''}">${fuelDelta(c)>=0?'+':''}${fuelDelta(c).toFixed(1)}</b></span></div>
     <div class="pw-wear"><small>Däck</small><div class="wear lg"><i style="width:${wl}%;background:${c.wear>75?'#e10600':c.wear>50?'#ffd400':'#36c24a'}"></i></div><b>${wl}%</b></div>
     <div class="h24-lbl">Körstil</div>
     <div class="seg full mode">${['Attack','Normal','Spara'].map((n,i)=>`<button class="m${i} ${c.mode===i?'on':''}" onclick="setMode('${id}',${i})">${n}</button>`).join('')}</div>
@@ -396,34 +395,11 @@ function h24Tabs(id,cur,names,fn){ return `<div class="h24-tabs">${names.map((n,
 function h24Tab(id,t){ (H24.tab=H24.tab||{})[id]=t; const el=document.querySelector(`#ctrl .pw[data-id="${id}"]`); if(!el) return;
   el.classList.remove('t0','t1','t2'); el.classList.add('t'+t); el.querySelectorAll('.h24-tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===t)); }
 
-// bilpositioner för scenen (samma logik som den gamla kartan, inkl. depåfil)
+// bilpositioner för scenen: läses direkt ur bilarnas tidslinjer i motor.js
 function h24RaceCars(){
-  const tr=track(), f=mapFrac(), e=f*f*(3-2*f);
-  const ord=RACE.cars.filter(c=>!c.out).sort((a,b)=>a.t-b.t);
-  const lapT=tr.base; H24.pitLoss=H24.pitLoss||{};   // fast skala: annars hoppar alla bilar när SC kommer ut eller går in
-  return ord.map((c,p)=>{ const d=D(c.id), pg=RACE.prevGap||{}, cg=RACE.curGap||{};
-    const pk=RACE.done||c.pitLap==null?-1:RACE.lap-c.pitLap, pitNow=pk===0;   // pk = varv sedan depåvarvet (bilar långt bak kan vara kvar i depåfilen ett varv till)
-    const g0=pg[c.id]??0, g1=cg[c.id]??g0; let pp, pit=false;
-    if(pk>=0&&pk<=2){
-      // x = var bilen skulle vara utan stopp (räknat från början av depåvarvet). Förlusten läggs i depåfilen,
-      // så positionen är kontinuerlig både när bilen svänger in och när den kör ut igen.
-      const key=c.id+':'+c.pitLap, rec=(RACE.pitLog||[]).find(r=>r.id===c.id&&r.lap===c.pitLap);
-      const realU=(rec?rec.lane+rec.stat+(rec.stack||0)+(rec.served||0):tr.pit+2.5)/lapT;
-      if(pitNow) H24.pitLoss[key]={u:(g1-g0)/lapT, xs:-g0/lapT};
-      const st=H24.pitLoss[key]||{u:realU,xs:-g0/lapT}, lossU=st.u;
-      const x0=pitNow? f-g0/lapT : pk+f-(g0+(g1-g0)*e)/lapT+lossU;
-      // gapförändringen (mot ledaren) är inte exakt depåförlusten – skillnaden smetas ut före infarten
-      const D=lossU-realU, x=x0-D*clamp((x0-st.xs)/Math.max(0.05,PIT_E-0.02-st.xs),0,1);
-      const stU=Math.min(realU*0.6,(rec?rec.stat+(rec.stack||0)+(rec.served||0):2.5)/lapT);
-      const mv=(PIT_LEN+realU-stU)/PIT_LEN, d1=(1-PIT_E)*mv;
-      if(x<PIT_E) pp=x;
-      else if(x<PIT_E+d1){ pp=PIT_E+(x-PIT_E)/mv; pit=true; }
-      else if(x<PIT_E+d1+stU){ pp=1; pit=true; }
-      else if(x<PIT_E+PIT_LEN+realU){ pp=1+(x-PIT_E-d1-stU)/mv; pit=true; }
-      else pp=x-realU;
-    } else pp=(RACE.done?0:f)-(g0+(g1-g0)*e)/lapT;
-    const mine=d.team===S.teamId;
-    return { id:c.id, f:pp, pit, col:teamColor(d.team), mine, pos:p+1, label:code3(d), tag:p<3, ring:pit?'#ffd400':null }; });
+  const now=raceClock(), live=!REPLAY, ord=RACE.cars.filter(c=>!c.out||(REPLAY&&c.outT>now)).map(c=>({c,w:wpAt(c,now)})).sort((a,b)=>b.w.p-a.w.p||a.c.t-b.c.t);
+  return ord.map(({c,w},p)=>{ const d=D(c.id), mine=d.team===S.teamId, duel=live&&RACE.lap>1&&RACE.duels&&RACE.duels.some(x=>x.n>8&&(x.a===c.id||x.b===c.id)&&(x.pos<4||D(x.a).team===S.teamId||D(x.b).team===S.teamId));
+    return { id:c.id, f:w.p, pit:w.pit, col:teamColor(d.team), mine, pos:p+1, label:code3(d), tag:p<3||duel, ring:w.pit?'#ffd400':duel?'#ffffff':null }; });
 }
 drawMap = function(cv){
   if(!RACE) return;
@@ -434,7 +410,7 @@ drawMap = function(cv){
   h24Scene(cv,{cars, follow:H24.follow, wet:S.weekend.weather.rain, warn:RACE.sc||RACE.vsc, tc:myTeam().color, area:h24Area(W,H)});
   if(H24.tipId){ const el=document.getElementById('h24tip'); const h=h24RaceInfo(H24.tipId); if(el&&el._h!==h){ el._h=h; el.innerHTML=h; } }
   h24Mini(document.getElementById('h24mini'), cars.map(c=>c.id===H24.follow?{...c,mine:true}:c), {warn:RACE.sc||RACE.vsc});
-  const lb=document.getElementById('lapbar'); if(lb) lb.style.width=((RACE.lap-1+(RACE.done?1:mapFrac()))/RACE.laps*100)+'%';
+  const lb=document.getElementById('lapbar'); if(lb) lb.style.width=((RACE.lap-1+(RACE.done?1:lapFrac()))/RACE.laps*100)+'%';
 };
 
 // helskärmsläge utan sidomeny under race och livekval

@@ -109,7 +109,7 @@ function trackSVG(id, size=160, color='#fff'){
 // ---------- Radardiagram för bilen ----------
 function radarSVG(team){
   const keys=['aero','power','mech','rel'], lbl=['Aero','Motor','Mekaniskt','Tillförl.'];
-  const avg={}; keys.forEach(k=>avg[k]=Object.values(S.teams).reduce((s,t)=>s+t.car[k],0)/11);
+  const avg={}; keys.forEach(k=>avg[k]=Object.values(S.teams).reduce((s,t)=>s+t.car[k],0)/Object.keys(S.teams).length);
   const P=(v,i)=>{ const a=-Math.PI/2+i*Math.PI/2; const rr=clamp((v-74)/24,0,1)*90; return [130+Math.cos(a)*rr,115+Math.sin(a)*rr]; };
   const poly=o=>keys.map((k,i)=>P(o[k],i).join(',')).join(' ');
   return `<svg width="260" height="230" viewBox="0 0 260 230">${[0.25,0.5,0.75,1].map(f=>`<polygon points="${keys.map((k,i)=>P(74+24*f,i).join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,.1)"/>`).join('')}
@@ -174,7 +174,7 @@ screens.standings = function(){
     <section class="card"><h2>Konstruktörsmästerskapet</h2><table><tr><th>P</th><th>Stall</th><th>Poäng</th><th>ATR</th></tr>
     ${cor.map((t,i)=>`<tr class="${t.id===S.teamId?'me':''}"><td class="pos">${i+1}</td><td>${teamChip(t)}</td><td class="ptscell"><b>${t.points}</b>${pctBar(t.points,ctop,t.color)}</td><td>${Math.round(ATR[i]*100)}%</td></tr>`).join('')}</table>
     <h2 style="margin-top:18px">Resultatmatris</h2><div class="scroll"><table class="matrix"><tr><th>Förare</th>${TRACKS.slice(0,Math.max(S.round,1)).map(t=>`<th>${t.id.slice(0,3).toUpperCase()}</th>`).join('')}</tr>
-    ${dor.map(d=>`<tr><td style="text-align:left">${code3(d)}</td>${TRACKS.slice(0,Math.max(S.round,1)).map((t,i)=>{const p=d.results[i];return `<td class="${p===1?'p1':p<=3?'pod':p<=10?'pts':p>22?'dnf':''}">${p?(p>22?'DNF':p):''}</td>`}).join('')}</tr>`).join('')}</table></div></section></div>`;
+    ${dor.map(d=>`<tr><td style="text-align:left">${code3(d)}</td>${TRACKS.slice(0,Math.max(S.round,1)).map((t,i)=>{const p=d.results[i];return `<td class="${p===1?'p1':p<=3?'pod':p<=10?'pts':p>=90?'dnf':''}">${p?(p>=90?'DNF':p):''}</td>`}).join('')}</tr>`).join('')}</table></div></section></div>`;
 };
 
 // ---------- Bil ----------
@@ -225,86 +225,14 @@ function storeGaps(){
   const run=RACE.cars.filter(c=>!c.out).sort((a,b)=>a.t-b.t); const lt=run.length?run[0].t:0;
   RACE.cars.forEach(c=>{ RACE.curGap[c.id]=c.t-lt; });
 }
-function raceSpeed(ms){
-  // behåll var i varvet bilarna är när hastigheten ändras (förut började varvet om)
-  const running = RACE && RACE.tickMs && TIMER;
-  const fr = !RACE ? 0 : running ? mapFrac() : (RACE.frozen||0);
-  clearInterval(TIMER); clearTimeout(TIMER); TIMER=null; RACE_MS=ms; if(!RACE) return;
-  RACE.prevGap=RACE.prevGap||{}; RACE.curGap=RACE.curGap||{};
-  if(!Object.keys(RACE.curGap).length){ storeGaps(); RACE.cars.forEach(c=>RACE.prevGap[c.id]=RACE.curGap[c.id]); }
-  if(ms>0 && !RACE.done){
-    const f0 = fr>=1 ? 1 : fr;
-    RACE.tickMs=ms; RACE.tickAt=performance.now() - f0*ms; RACE.frozen=0;
-    const step=()=>{ if(!RACE||RACE.done) return; snapGaps(); simLap(); storeGaps(); RACE.tickAt=performance.now(); RACE.tickMs=ms; drawRace(); };
-    TIMER=setTimeout(()=>{ if(!RACE||RACE.done||RACE_MS!==ms) return; step(); if(RACE&&!RACE.done&&!RACE.decision&&RACE_MS===ms) TIMER=setInterval(step,ms); }, Math.max(0,(1-f0)*ms));
-  } else { RACE.frozen = fr; RACE.tickMs=0; }
-  document.querySelectorAll('.speed button').forEach((b,i)=>b.classList.toggle('on', SPEEDS[i] && SPEEDS[i][1]===ms));
-}
-function simToEnd(){ clearInterval(TIMER); while(!RACE.done) simLap(); storeGaps(); RACE.cars.forEach(c=>RACE.prevGap[c.id]=RACE.curGap[c.id]); RACE.frozen=1; RACE.tickMs=0; drawRace(); }
+function raceSpeed(ms){ raceSpeedCore(ms); }                               // kärnan finns i motor.js
+function simToEnd(){ clearInterval(TIMER); TIMER=null; while(RACE&&!RACE.done) simLap(); RACE.tickMs=0; drawRace(); }
 const _startRace = startRace;
 startRace = function(){ RACE_MS=3200; _startRace(); raceSpeed(3200); };
-function mapFrac(){ if(!RACE) return 0; if(RACE.done) return 1; if(!RACE.tickMs) return RACE.frozen??1; return clamp((performance.now()-RACE.tickAt)/RACE.tickMs,0,1); }
 
 // ---------- Race: bankarta (canvas) ----------
 function mapLoop(){ const cv=document.getElementById('map'); if(!cv||!RACE){ MAPLOOP=0; return; } drawMap(cv); MAPLOOP=requestAnimationFrame(mapLoop); }
-function drawMap(cv){
-  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
-  if(cv.width!==W*dpr||cv.height!==H*dpr){ cv.width=W*dpr; cv.height=H*dpr; }
-  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-  const tr=track(), raw=trackShape(tr.id), N=raw.length;
-  // passa in den riktiga banan i kartytan (vrid långa banor 90° om ytan är bred)
-  const bb=ps=>{ let a=1e9,b=-1e9,c=1e9,d=-1e9; ps.forEach(p=>{ a=Math.min(a,p[0]); b=Math.max(b,p[0]); c=Math.min(c,p[1]); d=Math.max(d,p[1]); }); return {a,b,c,d,w:b-a,h:d-c}; };
-  const b0=bb(raw), rot = b0.h > b0.w*1.35 && W > H*1.15;
-  const tp = rot ? raw.map(p=>[p[1],1-p[0]]) : raw; const b1=bb(tp);
-  const padX=44, padT=Math.min(110,H*0.14), padB=Math.min(110,H*0.14);
-  const sc=Math.min((W-padX*2)/b1.w,(H-padT-padB)/b1.h), offX=(W-b1.w*sc)/2, offY=padT+((H-padT-padB)-b1.h*sc)/2;
-  const pts=tp.map(p=>[offX+(p[0]-b1.a)*sc, offY+(p[1]-b1.c)*sc]), s=1, ox=0, oy=0;
-  const P=f=>{ f=((f%1)+1)%1; const x=f*N, i=Math.floor(x)%N, j=(i+1)%N, k=x-Math.floor(x); return [ox+(pts[i][0]+(pts[j][0]-pts[i][0])*k)*s, oy+(pts[i][1]+(pts[j][1]-pts[i][1])*k)*s]; };
-  // depåfil: parallell med start/mål, på insidan
-  const PIT_E=0.94, PIT_X=0.05, PIT_V=0.32;
-  const PL=f=>{ const a=P(f), b=P(f+0.002); const dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1; const side=PIT_SIDE(); return [a[0]-dy/l*16*side, a[1]+dx/l*16*side]; };
-  const PIT_SIDE=()=>{ const [cx,cy]=pts.reduce((m,q)=>[m[0]+q[0]/N,m[1]+q[1]/N],[0,0]); const a=P(0), b=P(0.002); const dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1; const nx=-dy/l, ny=dx/l; return ((cx-a[0])*nx+(cy-a[1])*ny)>0?1:-1; };
-  const path=()=>{ ctx.beginPath(); pts.forEach((p,i)=>{ const x=ox+p[0]*s,y=oy+p[1]*s; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.closePath(); };
-  const wet=S.weekend.weather.rain;
-  ctx.lineJoin='round'; ctx.lineCap='round';
-  path(); ctx.strokeStyle='rgba(255,255,255,.05)'; ctx.lineWidth=34; ctx.stroke();
-  path(); ctx.strokeStyle=wet>0.2?'#1b2430':'#24242e'; ctx.lineWidth=20; ctx.stroke();
-  // kerbs/sektorer
-  const sec=['#e10600','#00b4ff','#ffd400'];
-  for(let k=0;k<3;k++){ ctx.beginPath(); for(let i=Math.floor(k*N/3);i<=Math.floor((k+1)*N/3);i++){ const p=pts[i%N]; const x=ox+p[0]*s,y=oy+p[1]*s; i===Math.floor(k*N/3)?ctx.moveTo(x,y):ctx.lineTo(x,y);} ctx.strokeStyle=RACE.sc||RACE.vsc?'#ffd400':sec[k]; ctx.globalAlpha=.55; ctx.lineWidth=2; ctx.stroke(); ctx.globalAlpha=1; }
-  // rita depåfilen
-  ctx.beginPath(); for(let i=0;i<=40;i++){ const ff=PIT_E+(1+PIT_X-PIT_E)*i/40; const [px,py]=PL(ff); i?ctx.lineTo(px,py):ctx.moveTo(px,py); }
-  ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=5; ctx.stroke(); ctx.setLineDash([3,4]); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1; ctx.stroke(); ctx.setLineDash([]);
-  { const [bx,by]=PL(0); ctx.fillStyle='rgba(255,255,255,.55)'; ctx.font='700 9px Titillium Web,sans-serif'; ctx.textAlign='center'; ctx.fillText('PIT',bx,by-9); }
-  // startlinje
-  const [sx,sy]=P(0), [sx2,sy2]=P(0.004); const ang=Math.atan2(sy2-sy,sx2-sx);
-  ctx.save(); ctx.translate(sx,sy); ctx.rotate(ang+Math.PI/2); for(let i=-5;i<5;i++){ ctx.fillStyle=(i%2)?'#fff':'#000'; ctx.fillRect(i*2.2,-3,2.2,6);} ctx.restore();
-  // regn
-  if(wet>0.05){ ctx.strokeStyle=`rgba(150,190,255,${0.15+wet*0.3})`; ctx.lineWidth=1; const t=performance.now()/8; for(let i=0;i<wet*140;i++){ const x=(i*97.3+t*0.4)%W, y=(i*53.7+t*2)%H; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-3,y+10); ctx.stroke(); } }
-  // bilar
-  const f=mapFrac(), e=f*f*(3-2*f);
-  const ord=RACE.cars.filter(c=>!c.out).sort((a,b)=>a.t-b.t);
-  const lapT = tr.base + (RACE.sc?38:RACE.vsc?14:0);
-  const cars=[...ord].reverse();
-  cars.forEach(c=>{
-    const d=D(c.id); const pg=RACE.prevGap||{}, cg=RACE.curGap||{};
-    const pitNow = c.pitLap===RACE.lap && !RACE.done, pitPrev = c.pitLap===RACE.lap-1 && !RACE.done;
-    const g = pitNow ? (pg[c.id]??0) : (pg[c.id]??0)+((cg[c.id]??0)-(pg[c.id]??0))*e;
-    const pp=(RACE.done?0:f) - g/lapT;
-    let x,y, inPit=false;
-    if(pitNow && pp>=PIT_E){ inPit=true; const lane=Math.min(1, PIT_E+(pp-PIT_E)*PIT_V); [x,y]=PL(lane); }
-    else if(pitPrev && pp<PIT_X){ inPit=true; const lane = pp < PIT_X-(PIT_X/PIT_V) ? 0 : PIT_X-(PIT_X-pp)*PIT_V; [x,y]=PL(lane); }
-    else [x,y]=P(pp); const mine=d.team===S.teamId; const col=teamColor(d.team);
-    if(mine){ const pulse=6+Math.sin(performance.now()/200)*3; ctx.beginPath(); ctx.arc(x,y,10+pulse,0,7); ctx.fillStyle=col+'33'; ctx.fill(); }
-    if(inPit){ ctx.globalAlpha=0.95; ctx.beginPath(); ctx.arc(x,y,(mine?8.5:6.5)+3,0,7); ctx.strokeStyle='#ffd400'; ctx.lineWidth=2; ctx.stroke(); ctx.globalAlpha=1; }
-    ctx.beginPath(); ctx.arc(x,y,mine?8.5:6.5,0,7); ctx.fillStyle=col; ctx.fill(); ctx.lineWidth=mine?2.5:1.2; ctx.strokeStyle=mine?'#fff':'rgba(0,0,0,.7)'; ctx.stroke();
-    ctx.fillStyle=lum(col)>0.6?'#000':'#fff'; ctx.font=`900 ${mine?8:7}px Titillium Web,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(d.num,x,y+0.5);
-    const p=ord.indexOf(c);
-    if(mine||p<3){ const label=`P${p+1} ${code3(d)}`; ctx.font='700 11px Titillium Web,sans-serif'; const w=ctx.measureText(label).width+10;
-      ctx.fillStyle='rgba(10,10,15,.85)'; ctx.fillRect(x+11,y-20,w,16); ctx.fillStyle=col; ctx.fillRect(x+11,y-20,3,16); ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(label,x+17,y-12); }
-  });
-  const lb=document.getElementById('lapbar'); if(lb) lb.style.width=((RACE.lap-1+ (RACE.done?1:f))/RACE.laps*100)+'%';
-}
+function drawMap(cv){}                                               // ritas av hud24.js
 
 // ---------- Race: tavla & kontroller ----------
 function drawRace(){
