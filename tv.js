@@ -55,11 +55,12 @@ const TVL={
   fl:e=>[`Snabbaste varvet går till ${nm(e.a)}.`], lastlap:()=>{ const o=RACE.cars.filter(c=>!c.out).sort((a,b)=>a.t-b.t); return o[1]&&o[1].t-o[0].t<1.5?[`Sista varvet, och det skiljer nästan ingenting mellan ${nm(o[0].id)} och ${nm(o[1].id)}!`]:[`Sista varvet. ${nm(o[0].id)} kan nästan se målflaggan.`]; },
   win:e=>[`${nm(e.a)} vinner ${track().country}s ${spTitel()==="Sprint"?"sprint":"Grand Prix"}! Vilken körning!`,`Målflagg! Segern går till ${nm(e.a)} och ${tm_(e.a)}!`]
 };
+TVL.forsok=e=>e.vid?[`${nm(e.a)} bromsar för sent! Det kostade tid.`,`${nm(e.a)} försöker, men skjuter förbi kurvan.`]:[`${nm(e.a)} försöker på ${nm(e.b)}, men det räcker inte!`,`${nm(e.b)} håller emot. Snyggt försvar!`,`Nosen är där, men ${nm(e.a)} får backa ur.`];
 const TVX={ duel:['Han måste spara batteri till nästa raka, annars går det inte.','Problemet är den smutsiga luften. Framdäcken överhettas direkt.','Jag hade väntat ett varv till. Däcken håller inte för två försök.'], sc:['För alla som inte har stoppat är det här en gåva.','Nu avgörs racet på depåmuren.'], crash:['Han tappade bakvagnen mitt i kurvan. Då finns inget att göra.','Det viktigaste är att föraren kliver ur själv.'], passLead:['Det var däcken. Han hade mycket mer grepp ut ur kurvan.','Helt rätt läge, och inget tvekande.'], pit:['Intressant val. Det tyder på att de siktar på att köra till mål.'] };
 function tvEvent(e){
   if(!RACE||RACE.fastSim) return; const R=RACE, mine=[e.a,e.b].some(x=>x&&D(x).team===S.teamId), top=e.pos&&e.pos<=6; let k=e.type, pri=0;
   if(k==='pass'){ if(R.lap===1&&e.pos>3) return; if(e.pos===1){ k='passLead'; pri=2; tvCheer(.2,3); } else if(mine){ k='passMine'; pri=1; tvCheer(.1,1.6); } else if(!top||Math.random()<.45) return; }
-  if(k==='pit'){ if(mine){ tvPitGun(); pri=1; } else if(R.cars.find(c=>c.id===e.a).rank>3) return; }
+  if(k==='forsok'&&!mine&&Math.random()<.5) return; if(k==='pit'){ if(mine){ tvPitGun(); pri=1; } else if(R.cars.find(c=>c.id===e.a).rank>3) return; }
   if(k==='dnf'&&!mine&&R.cars.find(c=>c.id===e.a).rank>9) return; if(k==='duel'&&!mine&&Math.random()<.35) return; if(k==='fl'&&!mine&&Math.random()<.7) return;
   if(['crash','sc','win','start','lastlap','contact','green'].includes(k)) pri=2; if(k==='crash'){ tvBurst(300,.9,.6,0,.6); tvBurst(1800,.5,.3); } if(k==='win'){ tvCheer(.32,7); }
   const L=TVL[k]; if(L){ const o=L(e); tvSay(o[Math.floor(Math.random()*o.length)],{pri,keep:pri>1?5600:4400}); if(TVX[k]&&Math.random()<.55){ const tk=R.lap; setTimeout(()=>{ if(RACE===R&&R.lap-tk<2&&!RACE.done) tvSay(pick(TVX[k]),{who:'e',keep:4800}); },5200); } }

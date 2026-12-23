@@ -403,7 +403,7 @@ function lapTimeFor(c, tr){
   else if(c.tyre==='I'){ lap += 1.2 + (w<0.2?(0.2-w)*18:0) + (w>0.65?(w-0.65)*14:0); }
   else { lap += 2.2 + (w<0.55?(0.55-w)*12:0); }
   lap += [-0.35,0,0.45][c.mode] ?? 0;
-  lap += gauss()*(0.12+(100-d.race)*0.01) + (100-d.morale)*0.002;
+  c.slump=gauss()*(0.12+(100-d.race)*0.01); lap += c.slump + (100-d.morale)*0.002;   // slumpen sparas, så att närkamperna kan räkna på den verkliga farten
   if(c.age===0 && c.pits>0) lap += 1.0; // utvarv på kalla däck
   return lap;
 }

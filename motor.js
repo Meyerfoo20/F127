@@ -70,7 +70,7 @@ function lapBegin(){
     if(mine) aiDecide(c,idx,run); else stratAI(c,idx,run);
     if(c.ers==null){ c.ers=100; c.ersMode=1; c.fuelMode=1; c.fuel=R.laps-R.lap+1; c.eAuto=true; }
     if(!mine||c.eAuto) energyAI(c,idx,run);
-    const m=c.mode; c.mode=1; c.lapT=lapTimeFor(c,tr)+(c.dmg||0); c.mode=m; c.lapT0=c.t; c.mw=0;
+    const m=c.mode; c.mode=1; c.lapT=lapTimeFor(c,tr)+(c.dmg||0); c.mode=m; c.ren=c.lapT-(c.slump||0); c.lapT0=c.t; c.mw=0;
     const A=mine&&S.gar?carAttrs(slotOf(c.id)):tm.at; if(A){ const v=I.type.map(t=>t==='S'?A.top*.7+A.acc*.3:t==='F'?A.high*.6+A.mid*.4:A.low*.7+A.brk*.3), mean=v.reduce((s,x,i)=>s+x*I.w[i],0); c.sa=v.map((x,i)=>-(x-mean)*CAR_K*S_PER_PT*I.w[i]*1.6); }
     // öden på varvet: krasch eller tekniskt fel
     const crashP=.0007*(1+w.rain*4)*[1.6,1,.7][c.mode]*(c.wear>90?3:1)*(1.3-d.race/100*.6)*(forstaV()?4:1)*(typeof hasTrait==='function'&&hasTrait(d,'rut')?.75:1), mechP=(100-tm.car.rel)*.00006*(mine?diffRelMul():1)*(c.ersMode===3?1.15:1);
@@ -105,7 +105,7 @@ function advance(j){
     else {
       let s=c.lapT*w+(c.sa?c.sa[j]:0)+gauss()*.018+([-.35,0,.45][c.mode]??0)/NSEG+ersFuel(c,j,ty);
       const ah=i>0?run[i-1]:null, gap=ah&&!ah.out?t0.get(c)-t0.get(ah):9;
-      if(gap<1.4&&!ah.pitSeg){ const k=1-gap/1.4; if(ty==='S'){ s-=.045*k; } else { s+=(.016+(1.1-tr.ovt)*.026)*k; c.wear+=(.08+(1.1-tr.ovt)*.2)/NSEG*k; } }
+      if(gap<1.4&&!ah.pitSeg){ const k=1-gap/1.4; if(ty==='S'){ s-=(.045+.05*clamp((ah.ren??ah.lapT)-(c.ren??c.lapT),0,1.2)*Math.min(1,tr.ovt+.35))*k; } else { s+=(.016+(1.1-tr.ovt)*.026)*k; c.wear+=(.08+(1.1-tr.ovt)*.2)/NSEG*k; } }
       autoTac(c,run[i-1],run[i+1],j,t0,wet); if(c.tac&&c.tac.till>=R.lap*NSEG+j){ if(c.tac.k==='wait') s+=.012; if(c.tac.k==='def') s+=.02; } else c.tac=null;
       t=c.t+s;
     }
@@ -140,20 +140,22 @@ function pitStop(c,d,run,t,lane){
 const sigm = x => 1/(1+Math.exp(-x));
 function rivalHeat(a,b){ return S.riv?(S.riv[[a,b].sort().join('|')]||0):0; }
 function resolve(prev,j,tr,I,neutral,wet){
-  const R=RACE, zone=I.zones[j]||0, res=[]; prev.sort((a,b)=>a.rank-b.rank);
+  const R=RACE, zon=I.zones[j]||0, res=[]; prev.sort((a,b)=>a.rank-b.rank);
   for(const c of prev){
     let pos=res.length;
+    if(!neutral&&pos>0&&zon&&!forstaV()&&forsok(c,res[pos-1],j,tr,zon,wet)) { if(c.out) continue; const b=res[pos-1]; if(c.t<b.t){ res.splice(pos-1,0,c); onPass(c,b,pos-1,tr); continue; } }
     while(pos>0&&c.t<res[pos-1].t+(neutral?0:.12)){
       const b=res[pos-1];
       if(b.pitSeg||c.pitSeg){ if(c.t<b.t){ pos--; continue; } break; }                    // bilen framför är i depån
       const ahead=c.t<b.t+.12; if(!ahead) break;
       const hold=()=>{ c.t=b.t+(neutral?.35:rnd(.14,.3)); syncWp(c); };
       if(neutral){ hold(); break; }
+      const zone=zon||(!neutral&&tr.ovt>.1&&(b.ren??b.lapT)-(c.ren??c.lapT)>1.4?.22:0);             // med så mycket mer fart går det även utanför de vanliga ställena
       if(zone&&!(R.lap===R.omLap&&j<3)&&R.lap*NSEG+j>NSEG+2||forstaV()&&j<4){
         const r=tryPass(c,b,tr,zone||.6,wet);
         if(r==='pass'){ const ot=b.t; c.t=Math.min(c.t,ot-.04); b.t=Math.max(b.t,c.t+rnd(.2,.4)); syncWp(c); syncWp(b); pos--; c.stuck=0; b.stuck=0; onPass(c,b,pos,tr); continue; }
         if(r==='out') break;
-        hold(); if(Math.random()<.1){ c.t+=rnd(.3,.9); syncWp(c); } c.stuck=(c.stuck||0)+1;
+        hold(); if(Math.random()<(b.lapT-c.lapT>.5?.03:.1)){ c.t+=rnd(.3,.9); syncWp(c); } c.stuck=(c.stuck||0)+1;
         if(D(c.id).team===S.teamId&&c.stuck===7) rlog(`📻 ${D(c.id).name}: "Jag kommer inte förbi ${surn(D(b.id).name)}!"`);
       } else hold();
       break;
@@ -164,14 +166,29 @@ function resolve(prev,j,tr,I,neutral,wet){
   // dueller: bilar som hänger ihop en stund
   const D0=R.duels||[]; R.duels=[]; if(!neutral) for(let i=1;i<res.length;i++){ const a=res[i], b=res[i-1], g=a.t-b.t; if(g<.75&&!a.pitSeg&&!b.pitSeg){ const old=D0.find(x=>x.a===a.id&&x.b===b.id); R.duels.push({a:a.id,b:b.id,n:(old?old.n:0)+1,g,pos:i}); const du=R.duels[R.duels.length-1]; if(du.n===NSEG&&(i<=6||[a,b].some(x=>D(x.id).team===S.teamId))) raceEvent('duel',{a:a.id,b:b.id,pos:i,t:a.t}); if(du.n===NSEG*2&&S.riv) heatUp(a.id,b.id,3); } }
 }
+// inom 0,8 sekunder får föraren ett läge att försöka. Det lyckas långt ifrån alltid: annars stannar han bakom, och ibland bromsar han för sent
+const FORSOK=.8;
+function forsok(c,b,j,tr,zone,wet){
+  const R=RACE, gap=c.t-b.t, nu=R.lap*NSEG+j; if(gap<.12||gap>FORSOK||c.pitSeg||b.pitSeg||b.out||c.pitNext||(c.fskNu||0)>nu) return false;
+  const pace=(b.ren??b.lapT)-(c.ren??c.lapT), vill=clamp(.05+.42*(pace+.1),.02,.55)*(1-gap*.45)*[1.35,1,.4][c.mode]*Math.min(1,.2+tr.ovt)*Math.min(1,zone*1.5)*.85; if(Math.random()>vill) return false;
+  c.fskNu=nu+5; R.forsok=(R.forsok||0)+1; const p=passProb(c,b,tr,zone,wet)*(1-gap*.55); c.fsk={b:b.id,t0:c.t-4.5,t1:c.t+3.5};
+  if(Math.random()<contactProb(c,b,zone,wet)){ contact(c,b); return true; }
+  if(Math.random()<p){ const m=b.t+gap*.45; c.t=m-.05; b.t=Math.max(b.t,m+rnd(.12,.25)); syncWp(c); syncWp(b); c.stuck=0; b.stuck=0; return true; }
+  const da=D(c.id), db=D(b.id), mitt=da.team===S.teamId||db.team===S.teamId, vid=Math.random()<.24; c.stuck=(c.stuck||0)+2;
+  if(vid){ c.t+=rnd(.3,.8); syncWp(c); } else { c.t=Math.max(c.t-.4,b.t+rnd(.15,.32)); syncWp(c); if(Math.random()<.35){ b.t+=.05; syncWp(b); } }
+  if((mitt||c.rank<4&&Math.random()<.5)&&(c.fskL??-9)<=R.lap-2){ c.fskL=R.lap; rlog(vid?`${da.name} bromsar för sent i ett försök på ${db.name} och tappar tid.`:pick([`${da.name} försöker på ${db.name} men kommer inte förbi.`,`${db.name} stänger dörren för ${da.name}.`,`${da.name} sticker in nosen bredvid ${db.name} men får backa ur.`])); raceEvent('forsok',{a:c.id,b:b.id,pos:c.rank,t:c.t,vid}); }
+  return true; }
 function passProb(a,b,tr,zone,wet){                                      // chans att ta sig förbi i nästa inbromsning
   const da=D(a.id), db=D(b.id), first=forstaV(), ease=Math.min(1.08,tr.ovt), At=T(da.team).at, Bt=T(db.team).at;
-  const pace=clamp(b.lapT-a.lapT+(a.wear<b.wear?(b.wear-a.wear)*.006:0),-1.2,3.2), heat=rivalHeat(a.id,b.id);
-  let z=-2.6+1.15*pace+((At&&Bt)?(At.top-Bt.top)*.07:0)+(da.race-db.race)*.035+(a.ersMode===3?.85*(a._ersEff??1):a.ersMode===2?.3*(a._ersEff??1):0)-(b.ersMode>=2?.45*(b._ersEff??1):0)+(a.mode===0?.25:a.mode===2?-.5:0)+(wet>.3?.35:0)+heat*.004;
-  if(a.tac){ if(a.tac.k==='lunge') z+=1.15; if(a.tac.k==='wait') z+=pace>.35?.35:-.6; } if(b.tac){ if(b.tac.k==='def') z-=1.05; if(b.tac.k==='let') z+=4; }
+  const ren=(b.ren??b.lapT)-(a.ren??a.lapT), pace=clamp(ren*.85+(b.lapT-a.lapT)*.15+(a.wear<b.wear&&ren>0?(b.wear-a.wear)*.006:0),-1.5,3.2), heat=rivalHeat(a.id,b.id);
+  const over=r3sm(.3,1.9,pace), lat=Math.pow(ease,1.25), svar=Math.pow(ease,.3)*(tr.ovt<.1?.16:1), bana=r3mix(lat,svar,over), lag=da.team===db.team&&da.team!==S.teamId&&pace>.45; // stor fartskillnad betyder mer än hur svår banan är
+  let z=-2.95+1.7*pace-(pace<.35?2.2*(.35-pace):0)+((At&&Bt)?(At.top-Bt.top)*.07:0)+(da.race-db.race)*.035+(a.ersMode===3?.85*(a._ersEff??1):a.ersMode===2?.3*(a._ersEff??1):0)-(b.ersMode>=2?.45*(b._ersEff??1):0)+(a.mode===0?.25:a.mode===2?-.5:0)+(wet>.3?.35:0)+heat*.004;
+  if(a.tac){ if(a.tac.k==='lunge') z+=1.15; if(a.tac.k==='wait') z+=pace>.35?.35:-.6; } if(b.tac){ if(b.tac.k==='def') z-=1.05-.6*over; if(b.tac.k==='let') z+=4; }
   if(first) z+=.9;
+  if(pace>.2) z+=Math.min(.9,(a.stuck||0)*.035);                              // föraren blir otålig och tar större risker
+  if(lag) z+=2.4;                                                            // AI-stallen släpper fram den snabbare stallkamraten
   if(b.tac&&b.tac.k==='let') zone=Math.max(zone,1);
-  return clamp(sigm(z)*Math.pow(ease,1.25)*zone*(first?1.4:1),0,.97);
+  return clamp(sigm(z)*(lag?Math.max(bana,.5):bana)*zone*(first?1.4:1),0,.97);
 }
 function contactProb(a,b,zone,wet){ const first=forstaV(), heat=rivalHeat(a.id,b.id), lunge=a.tac&&a.tac.k==='lunge', def=b.tac&&b.tac.k==='def'; return .0013*zone/.8*(lunge?3.2:1)*(def?1.7:1)*(1+heat/45)*(wet>.3?1.8:1)*(first?1.6:1); }
 // Taktiken i närkamp sköter förarna själva: varje alternativ räknas igenom och det bästa väljs.
@@ -180,7 +197,7 @@ const TAC_RISK=28;
 function autoTac(c,fram,bak,j,t0,wet){
   const R=RACE, nu=R.lap*NSEG+j; if(c.tac&&c.tac.till>nu) return; c.tac=null; if(forstaV()||c.pitSeg) return; const tr=track(), kvar=clamp((R.laps-R.lap)/R.laps,0,1), nara=(x,y)=>x&&y&&!x.out&&!y.out&&!x.pitSeg&&!y.pitSeg&&t0.get(y)-t0.get(x)<.75, varde=pl=>(pl<10?1.25:.85)*(1+.7*(1-kvar)), Z=.4, prova=(k,f)=>{ c.tac=k?{k,till:nu+3}:null; const u=f(); c.tac=null; return u; };
   const anf=nara(fram,c), fsv=nara(c,bak); if(!anf&&!fsv) return; let bk=null, bu=-1e9; const pl=c.rank||0;
-  for(const k of [null,...(anf?['lunge','wait']:[]),...(fsv?['def','let']:[])]){ const u=prova(k,()=>{ let u=0; if(anf) u+=passProb(c,fram,tr,Z,wet)*varde(pl-1)-contactProb(c,fram,Z,wet)*TAC_RISK; if(fsv) u-=passProb(bak,c,tr,k==='let'?1:Z,wet)*varde(pl)*(k==='let'?.0:1)+contactProb(bak,c,Z,wet)*TAC_RISK; if(k==='def') u-=.02; if(k==='wait') u-=.004; if(k==='let') u=(bak.wear+34<c.wear&&c.lapT-bak.lapT>2.4&&c.lapT-bak.lapT<9)?.05:-9; return u; }); if(u>bu+1e-6){ bu=u; bk=k; } }
+  for(const k of [null,...(anf?['lunge','wait']:[]),...(fsv?['def','let']:[])]){ const u=prova(k,()=>{ let u=0; if(anf) u+=passProb(c,fram,tr,Z,wet)*varde(pl-1)-contactProb(c,fram,Z,wet)*TAC_RISK; if(fsv) u-=passProb(bak,c,tr,k==='let'?1:Z,wet)*varde(pl)*(k==='let'?.0:1)+contactProb(bak,c,Z,wet)*TAC_RISK; if(k==='def') u-=.02; if(k==='wait') u-=.004; if(k==='let') u=(bak.wear+25<c.wear&&c.lapT-bak.lapT>1.7&&c.lapT-bak.lapT<9)?.05:-9; return u; }); if(u>bu+1e-6){ bu=u; bk=k; } }
   if(bk) c.tac={k:bk,till:nu+(bk==='let'?6:3),auto:1};
 }
 function tryPass(a,b,tr,zone,wet){

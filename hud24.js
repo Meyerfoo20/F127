@@ -22,18 +22,21 @@ function h24AutoYaw(pts,W,H){
     const sc=Math.min(W/(b-a),H/(d-c)); if(sc>bs){ bs=sc; best=yaw; } }
   return best;
 }
-// kerbfärger per bana – rött/vitt är FIA-standard och används på alla nuvarande banor här.
-// Ändra/lägg till en rad om en bana ska ha andra färger, t.ex. KERB_COLORS.italy=['#0b8f3a','#f2f2f2','#d8231b'].
+// kerbfärger per bana, kontrollerade mot luftbilder och bilder från banorna. Rött/vitt är vanligast; bara undantagen står här.
 const KERB_COLORS = {
-  monaco:['#ad0c14','#ececec'],
-  default:  ['#d8231b','#f2f2f2'],           // rött/vitt
-  belgium:  ['#d8231b','#ffd400'],           // Spa: rött/gult
-  abudhabi: ['#f2f2f2','#5bc0f0'],           // Yas Marina: vitt/ljusblått
-  australia:['#ffd400','#1f9e48'],           // Albert Park: gult/grönt
-  italy:    ['#0b8f3a','#f2f2f2','#d8231b'], // Monza: grönt/vitt/rött
-  brazil:   ['#1f9e48','#ffd400','#f2f2f2'], // Interlagos: grönt/gult/vitt
-  saudi:    ['#1f9e48','#f2f2f2'],           // Jeddah: grönt/vitt
+  default:  ['#b30d15','#ececec'],           // Shanghai, Suzuka, Bahrain, Montréal, Monaco, Barcelona, Spielberg, Budapest, Zandvoort, Monza, Baku, Singapore, Austin, Mexico City, Las Vegas, Abu Dhabi
+  australia:['#17803c','#dba400'],           // Albert Park: grönt/gult
+  saudi:    ['#0c4a38','#ececec'],           // Jeddah: mörkgrönt/vitt
+  miami:    ['#b8480c','#ececec'],           // Miami: orange/vitt
+  britain:  ['#08090b','#ececec'],           // Silverstone: svart/vitt
+  belgium:  ['#a81219','#db9f00'],           // Spa: rött/gult
+  madrid:   ['#b30d15','#dba000','#ececec'], // Madring: rött/gult/vitt
+  brazil:   ['#137233','#dba400'],           // Interlagos: grönt/gult
+  qatar:    ['#4a1521','#ececec'],           // Lusail: vinrött/vitt
 };
+// målad remsa bakom kerbsen, och avvikande färg mitt på de inre kerbsen
+const KERB_BAND = {china:'#0c6a48',austria:'#0b7a50',italy:'#0f6238',spain:'#0f8038',usa:'#b3301c',miami:'#4fb4c6',qatar:'#26348c',abudhabi:'#1f62a8',madrid:['#dba000','#a30f18']};
+const KERB_APEX = {spain:'#dba000'};
 function h24KerbCol(){ return KERB_COLORS[track().id]||KERB_COLORS.default; }
 // hitta kurvorna i GPS-layouten och lägg kerbs där de sitter på riktiga banor
 function h24Kerbs(){
