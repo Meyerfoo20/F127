@@ -140,13 +140,13 @@ function riStada(){ // ta bort allt efter introt
   cancelAnimationFrame(RI.raf); document.removeEventListener('keydown',RI.tang,true); const a=RI.mus; if(a){ let v=a.volume; const f=()=>{ v-=.06; if(v<=0){ a.pause(); a.src=''; } else { a.volume=v; setTimeout(f,40); } }; f(); } if(RI.folk){ R3.scene&&R3.scene.remove(RI.folk); RI.folk.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); } Object.values(R3.cars||{}).forEach(o=>{ const g=o.g||o; if(g.position) g.visible=true; }); RI.el&&RI.el.remove(); document.documentElement.classList.remove('ri-pa'); if(RI.fog&&R3.scene&&R3.scene.fog) riLuft(0); RI.fog=0; Object.assign(RI,{on:false,kor:false,el:null,folk:null,C:null,L:null,mus:null}); G3.w=0; G3.d=0; R3.vp=null; LJ.klipp=null; LJ.skott=null;
 }
 function riTick(now){
-  if(!RI.on) return; RI.raf=requestAnimationFrame(riTick); if(RACE!==RI.R||!RI.el.isConnected||!document.querySelector('.h24')) return riStada(); const dt=Math.min(1.2,Math.max(.001,(now-RI.last)/1000)); RI.last=now; if(RI.slutar) return; try{ riBild(dt,true); }catch(e){ console.warn('Introt',e); const u=RI.utan; riStada(); return u(); }
+  if(!RI.on) return; RI.raf=requestAnimationFrame(riTick); if(RI.el&&RI.el.isConnected&&!grTakt(now)) return; if(RACE!==RI.R||!RI.el.isConnected||!document.querySelector('.h24')) return riStada(); const dt=Math.min(1.2,Math.max(.001,(now-RI.last)/1000)); RI.last=now; if(RI.slutar) return; try{ riBild(dt,true); }catch(e){ console.warn('Introt',e); const u=RI.utan; riStada(); return u(); }
 }
 function riBild(dt,spela){ // en bildruta
   let P=RI.L[RI.i]; if(spela&&!RI.ny) RI.tt+=dt; if(RI.tt>=P.d){ riDel(RI.i+1); if(RI.slutar) return; P=RI.L[RI.i]; } const first=RI.ny, tt=RI.tt, u=clamp(tt/P.d,0,1), C=RI.C; RI.ny=false; const v=P.cam(u,tt), t=P.stilla?P.t:P.t+tt, el=RI.el, ledare=C.cars[0].id;
   const sh=RI.sh={cam:{k:'fri',v},t0:P.t,t1:P.t+P.d,sp:1,f:[ledare],stilla:P.stilla,langt:P.langt,solR:P.solR,sol:{x:v.q[0],y:v.q[1],z:v.q[2]}}; if(P.n==='kurva'){ const a=(v.p[0]+v.q[0])/2, b=(v.p[2]+v.q[2])/2; sh.sol={x:a,y:v.q[1],z:b}; } C.shots=[sh]; { const hojd=v.p[1]-(C.T.H?C.T.H(v.p[0],v.p[2]):0), k=riSteg(25,110,hojd); riLuft(k); } RI.t=t; RI.folk.visible=!!P.folk;
   r3Size(el.clientWidth,el.clientHeight); r3Frame(C,sh,t,Math.min(dt,.05),first); riHud(P,tt,t,v); riLjud(dt,P);
-  RI.n++; if(!first&&RI.n>10&&dt<.4){ R3.ms=R3.ms*.94+dt*1000*.06; if(RI.n>45&&R3.ms>30&&R3.q>.5){ R3.q=R3.q>.8?.72:.5; R3.ms=16; RI.n=0; } }
+  RI.n++; if(!first&&dt<.4) grMat(dt*1000);
 }
 function riLuft(k){ // högt upp: mindre dis, och på natten mer sken från banan och staden
   const n=RI.nat, natt=R3W.M.natt; R3.scene.fog.density=RI.fog*(1-(.48+.3*Math.min(1,R3W.rain*1.6))*k); R3W.sky.material.uniforms.dk.value=k*.92; if(!n) return; R3.hem.intensity=n.hem*(natt?1+1.5*k:1); if(n.pt) n.pt.size=n.ps*(natt?1+1.7*k:1); if(natt) n.w.forEach(([m,e])=>m.envMapIntensity=e*(1-.93*k));

@@ -235,10 +235,17 @@ function fitSpec(k,id,slot,silent){ const g=S.gar, s=specOf(k,id); if(!s||s.ban)
   if(unitsFree(k,s)<1){ if(!silent) toast('Ingen ledig enhet – bygg en till.'); return; }
   g.fit[k][slot]=id; garSync(); if(!silent){ toast(`${s.n} monterad på ${D(myTeam().drivers[slot]).name.split(' ').pop()}s bil`); save(); render(); } }
 function autoFit(k){ const g=S.gar; if(!g.auto.fit) return; (k?[k]:CPK).forEach(k=>{ const list=g.specs[k].filter(s=>!s.ban).sort((a,b)=>specValue(k,b)-specValue(k,a)); [0,1].forEach(slot=>{ const cur=fitted(k,slot); const b=list.find(s=>s.id===cur.id||unitsFree(k,s)>0); if(b&&b.id!==cur.id&&specValue(k,b)>specValue(k,cur)+.001) fitSpec(k,b.id,slot,true); }); }); garSync(); }
+// vad en bil slog sönder lottas en gång per lopp, så att skärmen efter loppet och verkstaden räknar på samma delar
+function delTapp(R){ if(R.delTapp) return R.delTapp; const L=[]; myTeam().drivers.forEach(id=>{ const c=R.cars.find(x=>x.id===id); if(!c) return;
+  if(c.out==='Krasch') [['fw',1],['rw',.6],['susp',.7],['floor',.4],['sp',.3]].forEach(([k,p])=>{ if(Math.random()<p) L.push({id,k}); }); else if(c.noses) for(let i=0;i<c.noses;i++) L.push({id,k:'fw'}); }); return R.delTapp=L; }
+// kostnaden för delar som måste snabbyggas: finns ingen reserv och hinner inte fabriken betalar stallet 50 % extra
+function delKost(R){ const g=S.gar; if(!g||!g.fit) return 0; const u={}, key=(k,id)=>k+'|'+id, dr=myTeam().drivers; CPK.forEach(k=>g.specs[k].forEach(s=>u[key(k,s.id)]=s.units)); delTapp(R).forEach(x=>{ const q=key(x.k,g.fit[x.k][dr.indexOf(x.id)]); if(u[q]>0) u[q]--; });
+  let cap=factoryCap(), sum=0; for(const q of g.queue){ let l=q.left,p=q.p; while(l>0&&cap>0){ const n=Math.min(CP[q.k].mass-p,cap); p+=n; cap-=n; if(p>=CP[q.k].mass-1e-6){ p=0; l--; u[key(q.k,q.id)]++; } } }
+  CPK.forEach(k=>{ const F=g.fit[k].slice(); [0,1].forEach(sl=>{ const id=F[sl]; if(F.filter(x=>x===id).length<=u[key(k,id)]) return; const alt=g.specs[k].find(x=>!x.ban&&x.id!==id&&u[key(k,x.id)]-F.filter(y=>y===x.id).length>0); if(alt&&sl===1) F[1]=alt.id; else { sum+=unitCost(k)*1.5; u[key(k,id)]++; } }); }); return sum; }
 function ensureUnits(k){ const g=S.gar; [0,1].forEach(slot=>{ const s=fitted(k,slot), over=g.fit[k].filter(x=>x===s.id).length>s.units; if(!over) return;
   const alt=g.specs[k].filter(x=>!x.ban&&x.id!==s.id&&unitsFree(k,x)>0).sort((a,b)=>specValue(k,b)-specValue(k,a))[0];
   if(alt&&slot===1){ g.fit[k][slot]=alt.id; news(`🔧 ${D(myTeam().drivers[slot]).name.split(' ').pop()} får köra ${alt.n} tills en ny ${s.n} är byggd.`); }
-  else { const c=unitCost(k)*1.5; S.money-=c; S.spent+=c; s.units++; } }); garSync(); }
+  else { const c=unitCost(k)*1.5; S.money-=c; S.spent+=c; s.units++; news(`🔧 Ingen reserv av ${s.n}. En ny snabbyggs för €${c.toFixed(2).replace('.',',')} M.`); } }); garSync(); }
 function loseUnit(k,slot,why){ const s=fitted(k,slot); if(!s) return; s.units=Math.max(0,s.units-1); return s.n; }
 
 // ---------------------------------------------------------------- varje race
@@ -248,8 +255,7 @@ function garTick(){
   CPK.forEach(k=>g.specs[k].forEach(s=>{ if(s.seen||!g.fit[k].includes(s.id)) return; s.seen=1; const d=ptsToSec(specValue(k,s,true)-attrsOf(k).reduce((x,a)=>x+PW[a][k]*(AVGW[a]||0)*s.est[a],0));
     news(d<-.012?`📉 ${s.n} håller inte vad vindtunneln lovade (${(-d).toFixed(3).replace('.',',')} s sämre per varv).`:d>.012?`📈 ${s.n} är bättre än väntat på banan (${d.toFixed(3).replace('.',',')} s per varv).`:`✔ ${s.n} fungerar som vindtunneln visade.`); }));
   // 2) krockskador
-  if(RACE) RACE.cars.forEach(c=>{ const sl=t.drivers.indexOf(c.id); if(sl<0) return; const lost=[]; if(c.out==='Krasch') [['fw',1],['rw',.6],['susp',.7],['floor',.4],['sp',.3]].forEach(([k,p])=>{ if(Math.random()<p) lost.push(loseUnit(k,sl)); }); else if(c.noses) for(let i=0;i<c.noses;i++) lost.push(loseUnit('fw',sl));
-    if(lost.length) news(`💥 ${D(c.id).name.split(' ').pop()} förstörde ${lost.join(', ')}.`); });
+  if(RACE){ const TP=delTapp(RACE); t.drivers.forEach((id,sl)=>{ const lost=TP.filter(x=>x.id===id).map(x=>loseUnit(x.k,sl)); if(lost.length) news(`💥 ${D(id).name.split(' ').pop()} förstörde ${lost.join(', ')}.`); }); }
   // 3) design
   if(g.auto.dev) autoDev();
   const P=poolOf(t), al=g.alloc/100;

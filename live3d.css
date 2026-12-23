@@ -42,4 +42,4 @@
 .sp-fc{display:grid;grid-template-columns:auto 1fr;gap:4px 22px;align-items:center;max-width:none;margin-bottom:12px}.sp-fc>div{height:38px;margin:16px 0 0}.sp-fc small{grid-column:2}.spr-pre .spr-hero p{margin-bottom:10px}.spr-pre .spr-opts{margin:4px 0 14px}.spr-pre .spr-o{padding:10px 14px}
 
 /* kartan i racet visar alltid hela banan */
-.h24.karta .h24-cam,.h24.karta .tp-f{display:none!important}.h24.karta .tw-row{cursor:default}.h24.karta #map{cursor:default!important}
+.h24.karta .h24-cam,.h24.karta .tp-f{display:none!important}.h24.karta .tw-row{cursor:default}.h24.karta :is(#map,#qmap){cursor:default!important}

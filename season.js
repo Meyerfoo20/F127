@@ -110,5 +110,5 @@ function finishSeason(teamId){
     news(`✍️ Du har skrivit på som stallchef för ${t.name} inför ${S.season}! Styrelsen förväntar sig: ${expectTxt(carRankOf(teamId)).toLowerCase()}.`);
   } else news(`Du fortsätter som stallchef för ${myTeam().name} – nu siktar vi högre.`);
   S.review=null; S.ptsLog=[]; save(); TAB='overview'; render(); window.scrollTo(0,0);
-  toast(`Säsongen ${S.season} kan börja!`);
+  if(typeof vnRegStart!=='function') toast(`Säsongen ${S.season} kan börja!`);
 }

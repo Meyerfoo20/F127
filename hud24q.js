@@ -6,7 +6,7 @@ q5Screen = function(){
   const mine=tm.drivers.filter(id=>!q.out.includes(id));
   const idle=rows.map((d,i)=>{ const t=(q.times[d.id]||[])[s-1]; return `<div class="ql ${d.team===S.teamId?'me':''}" style="--tc:${teamColor(d.team)}"><b class="qp">${i+1}</b><i class="tw-bar"></i>${helmetSVG(d,22)}<span class="qn"><b>${code3(d)}</b><small>${t&&t<900?fmt(t):''}</small></span><span class="qst"><span class="qs gar">GARAGE</span></span><span class="qsec"></span><span class="qsec"></span><span class="qsec"></span><span class="qbest">—</span><span class="qgap"></span></div>`; }).join('');
   return `<div class="h24 h24q rgrid q5" style="--tc:${tm.color}">
-   <section class="mapzone q5-map h24-stage"><canvas id="qmap" title="Dra för att vrida kameran · klicka på en bil för att följa den · scrolla för att zooma · dubbelklicka för standardvinkel"></canvas></section>
+   <section class="mapzone q5-map h24-stage"><canvas id="qmap"></canvas></section>
    <header class="h24-top">
      <div class="h24-gp">${trackSVG(tr.id,30,'#fff')}<div><small>${tr.name} · ${QNAMES[s]} · ${QDUR[s]} min</small><b>${tr.country} ${spTitel()}</b></div></div>
      <div class="h24-cam" id="h24cam"></div>
