@@ -73,7 +73,7 @@ function lapBegin(){
     const m=c.mode; c.mode=1; c.lapT=lapTimeFor(c,tr)+(c.dmg||0); c.mode=m; c.ren=c.lapT-(c.slump||0); c.lapT0=c.t; c.mw=0;
     const A=mine&&S.gar?carAttrs(slotOf(c.id)):tm.at; if(A){ const v=I.type.map(t=>t==='S'?A.top*.7+A.acc*.3:t==='F'?A.high*.6+A.mid*.4:A.low*.7+A.brk*.3), mean=v.reduce((s,x,i)=>s+x*I.w[i],0); c.sa=v.map((x,i)=>-(x-mean)*CAR_K*S_PER_PT*I.w[i]*1.6); }
     // öden på varvet: krasch eller tekniskt fel
-    const crashP=.0007*(1+w.rain*4)*[1.6,1,.7][c.mode]*(c.wear>90?3:1)*(1.3-d.race/100*.6)*(forstaV()?4:1)*(typeof hasTrait==='function'&&hasTrait(d,'rut')?.75:1), mechP=(100-tm.car.rel)*.00006*(mine?diffRelMul():1)*(c.ersMode===3?1.15:1);
+    const crashP=.0007*(1+w.rain*4)*[1.6,1,.7][c.mode]*(c.wear>90?3:1)*(1.3-d.race/100*.6)*(forstaV()?4:1)*(typeof hasTrait==='function'&&hasTrait(d,'rut')?.75:1)*(typeof foNerv==='function'?foNerv(d):1), mechP=(100-tm.car.rel)*.00006*(mine?diffRelMul():1)*(c.ersMode===3?1.15:1);
     c.fate = !R.sc&&Math.random()<crashP ? {j:ri(0,NSEG-1),k:'crash'} : Math.random()<mechP ? {j:ri(0,NSEG-1),k:'mech'} : null;
   });
 }

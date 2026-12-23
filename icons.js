@@ -94,6 +94,8 @@ function iconify(root){
   (root.querySelectorAll?root.querySelectorAll('[title],[placeholder]'):[]).forEach(el=>{ ['title','placeholder'].forEach(a=>{ const v=el.getAttribute(a); if(v && hasRealEmo(v)) el.setAttribute(a,stripEmo(v)); }); });
 }
 let _icoQ=null;
-const _icoObs=new MutationObserver(muts=>{ if(_icoQ) return; _icoQ=requestAnimationFrame(()=>{ _icoQ=null; iconify(document.body); }); });
+const _icoNy=new Set(), _icoObs=new MutationObserver(muts=>{ // bara det som är nytt gås igenom, inte hela sidan
+  muts.forEach(m=>{ if(m.type==='characterData') m.target.parentNode&&_icoNy.add(m.target.parentNode); else m.addedNodes.forEach(n=>{ if(n.nodeType===1){ if(n.className!=='icw') _icoNy.add(n); } else if(n.nodeType===3&&n.parentNode) _icoNy.add(n.parentNode); }); });
+  if(_icoQ||!_icoNy.size) return; _icoQ=requestAnimationFrame(()=>{ _icoQ=null; const L=[..._icoNy]; _icoNy.clear(); L.forEach(n=>{ if(!n.isConnected||L.length<60&&L.some(q=>q!==n&&q.contains(n))) return; EMO_RE.lastIndex=0; const h=n.outerHTML||''; if(!EMO_RE.test(h)) return; EMO_RE.lastIndex=0; iconify(n); }); }); });
 document.addEventListener('DOMContentLoaded',()=>{ iconify(document.body); _icoObs.observe(document.body,{childList:true,subtree:true,characterData:true}); });
 if(document.body){ iconify(document.body); _icoObs.observe(document.body,{childList:true,subtree:true,characterData:true}); }

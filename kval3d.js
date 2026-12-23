@@ -5,7 +5,7 @@
 
 const KV={klar:false,laddar:null,id:null,kl:null,fok:null}, kvLap=()=>qLapMin()*60;
 const kvPa=()=>typeof q5On==='function'&&q5On()&&!RACE&&!!document.querySelector('.h24q .h24-stage');
-const kvVill=()=>kvPa()&&l3Med()&&l3Kan()&&!R3.fel;
+const kvVill=()=>kvPa()&&l3Med()&&l3Kan()&&flRedo();
 
 // ---------------------------------------------------------------- vad gör varje bil just nu?
 // k: ut (från boxen till linjen), fly, kyl (ett varv till), in, kras, gar. t0/t1 = när det började och ska vara klart (sekunder).
@@ -120,7 +120,7 @@ function kvHud(nu){
   const s=`<div class="l3-k kv-k" style="--tc:${teamColor(d.team)}"><b>${pos?'P'+pos:'–'}</b>${helmetSVG(d,46)}<div><strong>${surn(d.name)}</strong>${X.best[b.id]&&!(o&&o.k==='fly')?`<em>${fmt(X.best[b.id])}</em>`:''}</div><i class="tyre sm" style="--cc:${COMPOUNDS[ty].c}">${ty}</i></div><div class="kv-u">${tid}</div>${rad?`<div class="kv-s">${rad}</div>`:''}${kod}`; if(k._h!==s){ k._h=s; k.innerHTML=s; }
   const p=C.pos[b.id], kn={bana:'Bankamera',heli:'Helikopter',jakt:'Jaktbil',onb:'Ombord',flyg:'Översikt',box:'Depån',krash:''}[L3.meta.k], ms=`<b>${p?Math.round(p.sp*3.6):0}</b><small>km/h</small>${kn?`<span>${kn}</span>`:''}`; if(m._h!==ms){ m._h=ms; m.innerHTML=ms; }
 }
-function kvKnappar(){ const h=document.querySelector('.h24q'); let el=document.getElementById('l3rad'); if(!h||!kvPa()||!l3Kan()||R3.fel){ el&&el.remove(); return; } if(!el||!h.contains(el)){ el&&el.remove(); el=document.createElement('div'); el.id='l3rad'; h.appendChild(el); } const pa=l3Med(), s=`<div class="grp"><button class="${pa?'on':''}" onclick="l3Pa(true)">3D</button><button class="${pa?'':'on'}" onclick="l3Pa(false)">Karta</button></div>${L3.on&&QLIVE?`<div class="grp">${L3KAM.map(([k,n])=>`<button class="${L3.kam===k?'on':''}" onclick="l3Val('${k}')">${n}</button>`).join('')}</div><div class="grp"><button class="${tvSet().spok!==false?'on':''}" onclick="tvOpt('spok',${tvSet().spok===false});kvKnappar()" title="Genomskinlig bil som kör det snabbaste varvet">Spökbil</button><button onclick="l3Stor()" title="Tangent F">${h.classList.contains('l3stor')?'Visa paneler':'Stor bild'}</button></div>`:pa&&KV.laddar?'<small>Laddar 3D</small>':''}`; if(el._h!==s){ el._h=s; el.innerHTML=s; } }
+function kvKnappar(){ const h=document.querySelector('.h24q'); let el=document.getElementById('l3rad'); if(!h||!kvPa()||!l3Kan()){ el&&el.remove(); return; } if(!el||!h.contains(el)){ el&&el.remove(); el=document.createElement('div'); el.id='l3rad'; h.appendChild(el); } const pa=l3Med(), s=`<div class="grp"><button class="${pa?'on':''}" onclick="l3Pa(true)">3D</button><button class="${pa?'':'on'}" onclick="l3Pa(false)">Karta</button></div>${L3.on&&QLIVE?`<div class="grp">${L3KAM.map(([k,n])=>`<button class="${L3.kam===k?'on':''}" onclick="l3Val('${k}')">${n}</button>`).join('')}</div><div class="grp"><button class="${tvSet().spok!==false?'on':''}" onclick="tvOpt('spok',${tvSet().spok===false});kvKnappar()" title="Genomskinlig bil som kör det snabbaste varvet">Spökbil</button><button onclick="l3Stor()" title="Tangent F">${h.classList.contains('l3stor')?'Visa paneler':'Stor bild'}</button></div>`:pa&&KV.laddar?'<small>Laddar 3D</small>':''}`; if(el._h!==s){ el._h=s; el.innerHTML=s; } }
 function kvMina(){ // dina två bilar med det viktigaste: däck, kör ut, avbryt, boxa och trafikfrågor
   let el=document.getElementById('l3mina'); const h=document.querySelector('.h24q'); if(!h||!QLIVE||!h.classList.contains('l3stor')){ el&&el.remove(); return; } if(!el||!h.contains(el)){ el&&el.remove(); el=document.createElement('div'); el.id='l3mina'; el.className='kvm'; h.appendChild(el); el._p=q4Mine().map(id=>{ const q=document.createElement('div'); q.className='l3m'; q.innerHTML='<div class="l3box"></div><div class="l3bil"></div>'; el.appendChild(q); return {id,b:q.firstChild,c:q.lastChild}; }); }
   const X=KV.X||qState(), L=QLIVE; el._p.forEach(({id,b:rad,c:bil})=>{ const r=L.mr[id], d=D(id), p=X.best[id]?Object.values(X.best).filter(t=>t<X.best[id]).length+1:0, s=L.sim.session, fara=s<2&&(!p||p>QCUT[s]); if(!r) return; const kan=r.ph==='gar'&&L.clock+qUtT(r.outMode)<=L.sim.dur&&!q4Red(L.clock);
@@ -140,7 +140,7 @@ async function kvLadda(){
   Object.values(R3.cars).forEach(o=>R3.scene.remove(o.g)); if(R3.crew){ R3.scene.remove(R3.crew); R3.crew=null; } if(R3.flis) R3.flis.count=0;
   Object.assign(L3,{R:null,T,C,kor:T.cor.filter(c=>c.drop>=5).sort((a,b)=>a.i-b.i),clk:0,n:0,sh:null,meta:null,ord:[],A:C.cars,sc:null,crew:null,mal:0,takt:null,hand:null,gpos:{},start:false,kam:tvSet().l3kam||'tv',sista:1}); if(!L3.kor.length) L3.kor=T.cor.slice(); await steg(); L3.pl=l3Platser(T); L3.kv={id,W,klar:1}; KV.regn=Math.round(qVatt()*4); return true;
 }
-function kvStarta(){ if(KV.laddar) return KV.laddar; kvKnappar(); return KV.laddar=kvLadda().then(ok=>{ KV.laddar=null; if(QLIVE) QLIVE.vanta=false; return ok; }).catch(e=>{ console.warn('3D-kval',e); KV.laddar=null; R3.fel=true; l3Bort(); if(QLIVE) QLIVE.vanta=false; kvKnappar(); }); }
+function kvStarta(){ if(KV.laddar) return KV.laddar; kvKnappar(); return KV.laddar=kvLadda().then(ok=>{ KV.laddar=null; if(QLIVE) QLIVE.vanta=false; return ok; }).catch(e=>{ KV.laddar=null; flLaddfel('3D-kval',e); l3Bort(); if(QLIVE) QLIVE.vanta=false; kvKnappar(); }); }
 function kvVisa(){ const h=document.querySelector('.h24q .h24-stage'); if(!h) return; let el=L3.el; if(!el){ el=L3.el=document.createElement('div'); el.id='l3'; el.innerHTML='<div class="l3-namn"></div><div class="l3-kort"></div><div class="l3-fart"></div>'; el.addEventListener('click',l3Klick); } h.appendChild(el); el.insertBefore(G3.ren.domElement,el.firstChild); G3.ren.domElement.style.cursor='default'; r3Setup(L3.C); L3.clk=QLIVE?QLIVE.clock*60:0; kvStall(); L3.last=performance.now(); L3.on=true; L3.fn=0; L3.w=0; R3.W=0; KV.X=null; kvKnappar(); }
 l3Gom=(function(orig){ return function(){ if(L3.kv&&L3.C) [...L3.C.cars].forEach(kvBort); if(KV.sp) KV.sp.visible=false; return orig(); }; })(l3Gom);
 l3Bort=(function(orig){ return function(){ orig(); L3.kv=null; if(KV.sp){ R3.scene&&R3.scene.remove(KV.sp); KV.sp=null; } }; })(l3Bort);
@@ -157,7 +157,7 @@ function kvTick(now){
   // spökbilen räknas på bilen i bild
   if(live){ const b=L3.meta&&L3.C.cars.find(x=>x.id===L3.meta.id), o=b&&KV.st[b.id]; if(o&&o.k==='fly'){ if(KV.refN!==b.ok){ KV.refN=b.ok; KV.ref=kvRef(b.id); } else if(L3.clk-o.t0<2) KV.ref=kvRef(b.id); } else if(!b||!o) KV.refN=null; KV.v=kvVarv(b,o); if(R3.cars&&b) kvSpok(b,KV.v); else if(KV.sp) KV.sp.visible=false; } else if(KV.sp) KV.sp.visible=false;
   l3Bild(dtR,X||1); kvHud(now); if(now-(L3.minaT||0)>250){ L3.minaT=now; kvMina(); kvKnappar(); } kvLjud(dtR,X);
-  L3.fn=(L3.fn||0)+1; if(L3.fn>12){ R3.ms=R3.ms*.95+dtR*1000*.05; if(L3.fn>60&&R3.ms>30&&R3.q>.5&&!document.hidden){ R3.q=R3.q>.8?.72:.5; R3.ms=16; L3.fn=0; } }
+  flTakt(dtR*1000);
 }
 function kvYta(W,H){ const h=document.querySelector('.h24q'); if(h&&h.classList.contains('l3stor')) return [W>1100?220:0,0,W,H-40]; try{ return h24Area(W,H); }catch(e){ return [0,0,W,H]; } }
 function kvLjud(dt,X){ const c=TV.ctx; if(!c||!TV.master) return; const s=tvSet(), pa=s.on&&X&&X<1.6&&!document.hidden&&LJ.klar&&L3.meta; TV.master.gain.setTargetAtTime(pa?1:0,c.currentTime,.12); if(!pa) return; if(c.state==='suspended') c.resume(); L3.C.shots=[{sp:1,cam:{k:L3.meta.k==='onb'?'onb':'tv',id:L3.meta.id}}]; if(L3.ljSh!==L3.sh){ L3.ljSh=L3.sh; LJ.skott=null; } LJ.mot.gain.setTargetAtTime(s.eng*2.7,c.currentTime,.15); LJ.fx.gain.setTargetAtTime(1,c.currentTime,.15); const r=REPLAY; REPLAY={r3:{C:L3.C,i:0,t:L3.clk}}; try{ ljRepris(Math.min(dt,.05)); } finally{ REPLAY=r; } }
@@ -165,7 +165,7 @@ function kvLjud(dt,X){ const c=TV.ctx; if(!c||!TV.master) return; const s=tvSet(
 function kvEn(now){
   if(!kvVill()){ if(L3.kv&&L3.on){ l3Gom(); const c=TV.ctx; if(c&&TV.master&&!RACE) TV.master.gain.setTargetAtTime(0,c.currentTime,.1); } if(L3.kv&&(RACE||!S||L3.kv.W!==S.weekend)) l3Bort(); if(kvPa()&&now-(KV.kT||0)>500){ KV.kT=now; kvKnappar(); } return; }
   if(document.hidden) return; if(L3.kv&&(L3.kv.id!==track().id||L3.kv.W!==S.weekend)) l3Bort(); if(!L3.kv){ if(!KV.laddar) kvStarta(); return; }
-  try{ if(!L3.on) kvVisa(); if(L3.on) kvTick(now); }catch(e){ console.warn('3D-kval',e); R3.fel=true; l3Bort(); toast('3D stannade. Kartan används i stället.'); }
+  try{ if(!L3.on) kvVisa(); if(L3.on) kvTick(now); flOk(); }catch(e){ flMiss('3D-kval',e,l3Bort); }
 }
 // kartan ritas inte när 3D visas, men minikartan följer bilarna i bilden
 qMapDraw=(function(orig){ return function(X){ if(!(L3.kv&&L3.on&&kvPa())) return orig(X); h24CamUI(); { const fc=H24.follow?code3(D(H24.follow)):''; document.querySelectorAll('#qlive .ql').forEach(r=>{ const b=r.querySelector('.qn b'); r.classList.toggle('fol',!!fc&&!!b&&b.textContent===fc); }); }

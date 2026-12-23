@@ -146,7 +146,7 @@ function riBild(dt,spela){ // en bildruta
   let P=RI.L[RI.i]; if(spela&&!RI.ny) RI.tt+=dt; if(RI.tt>=P.d){ riDel(RI.i+1); if(RI.slutar) return; P=RI.L[RI.i]; } const first=RI.ny, tt=RI.tt, u=clamp(tt/P.d,0,1), C=RI.C; RI.ny=false; const v=P.cam(u,tt), t=P.stilla?P.t:P.t+tt, el=RI.el, ledare=C.cars[0].id;
   const sh=RI.sh={cam:{k:'fri',v},t0:P.t,t1:P.t+P.d,sp:1,f:[ledare],stilla:P.stilla,langt:P.langt,solR:P.solR,sol:{x:v.q[0],y:v.q[1],z:v.q[2]}}; if(P.n==='kurva'){ const a=(v.p[0]+v.q[0])/2, b=(v.p[2]+v.q[2])/2; sh.sol={x:a,y:v.q[1],z:b}; } C.shots=[sh]; { const hojd=v.p[1]-(C.T.H?C.T.H(v.p[0],v.p[2]):0), k=riSteg(25,110,hojd); riLuft(k); } RI.t=t; RI.folk.visible=!!P.folk;
   r3Size(el.clientWidth,el.clientHeight); r3Frame(C,sh,t,Math.min(dt,.05),first); riHud(P,tt,t,v); riLjud(dt,P);
-  RI.n++; if(!first&&RI.n>10&&dt<.4){ R3.ms=R3.ms*.94+dt*1000*.06; if(RI.n>45&&R3.ms>30&&R3.q>.5){ R3.q=R3.q>.8?.72:.5; R3.ms=16; RI.n=0; } }
+  RI.n++; if(!first&&dt<.4) flTakt(dt*1000);
 }
 function riLuft(k){ // högt upp: mindre dis, och på natten mer sken från banan och staden
   const n=RI.nat, natt=R3W.M.natt; R3.scene.fog.density=RI.fog*(1-(.48+.3*Math.min(1,R3W.rain*1.6))*k); R3W.sky.material.uniforms.dk.value=k*.92; if(!n) return; R3.hem.intensity=n.hem*(natt?1+1.5*k:1); if(n.pt) n.pt.size=n.ps*(natt?1+1.7*k:1); if(natt) n.w.forEach(([m,e])=>m.envMapIntensity=e*(1-.93*k));

@@ -185,7 +185,7 @@ function g3Init(){
   if(G3.ren) return true;
   try{
     if(THREE.ColorManagement){ THREE.ColorManagement.enabled=true; THREE.ColorManagement.legacyMode=false; }
-    const cv=document.createElement('canvas'); cv.className='g3-cv'; cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y'; const ren=G3.ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'}); ren.outputEncoding=THREE.sRGBEncoding; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.08; ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
+    const cv=document.createElement('canvas'); cv.className='g3-cv'; cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y'; let ren; try{ ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'}); }catch(e){ ren=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:true}); } G3.ren=ren; ren.debug.checkShaderErrors=false; ren.outputEncoding=THREE.sRGBEncoding; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.08; ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
     G3.cv=cv; const sc=G3.scene=new THREE.Scene(); G3.cam=new THREE.PerspectiveCamera(30,1.6,.1,60);
     // ljusstudio för reflektionerna
     const es=new THREE.Scene(), box=(x,y,z,w,h,d,c,i)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i)})); m.position.set(x,y,z); es.add(m); }; es.add(new THREE.Mesh(new THREE.SphereGeometry(20,16,12),new THREE.MeshBasicMaterial({color:'#0a0b10',side:THREE.BackSide})));
@@ -197,7 +197,7 @@ function g3Init(){
     const ft=g3Tex(1024,1024,(x,w)=>{ const g=x.createRadialGradient(w/2,w/2,20,w/2,w/2,w/2); g.addColorStop(0,'rgba(52,56,72,.86)'); g.addColorStop(.35,'rgba(26,28,38,.8)'); g.addColorStop(.75,'rgba(10,11,16,.5)'); g.addColorStop(1,'rgba(6,6,10,0)'); x.fillStyle=g; x.fillRect(0,0,w,w); x.globalCompositeOperation='source-atop'; x.strokeStyle='rgba(255,255,255,.055)'; x.lineWidth=1.5; for(let i=0;i<=40;i++){ const p=i/40*w; x.beginPath(); x.moveTo(p,0); x.lineTo(p,w); x.moveTo(0,p); x.lineTo(w,p); x.stroke(); } });
     const fl=G3.floor=new THREE.Mesh(new THREE.PlaneGeometry(16,16),new THREE.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false,toneMapped:false})); fl.rotation.x=-Math.PI/2; fl.renderOrder=1; sc.add(fl); const sh=new THREE.Mesh(new THREE.PlaneGeometry(16,16),new THREE.ShadowMaterial({opacity:.55})); sh.rotation.x=-Math.PI/2; sh.position.y=.002; sh.receiveShadow=true; sh.renderOrder=2; sc.add(sh);
     G3.cfd=g3CfdMat(); G3.ok=true; g3Bind(cv); return true;
-  }catch(e){ console.warn('3D',e); G3.ok=false; return false; }
+  }catch(e){ console.warn('3D',e); G3.ok=false; G3.ren=null; G3.nar=performance.now(); return false; }
 }
 function g3Spec(){                                                                  // vad som ska visas just nu
   if(typeof OWN!=='undefined'&&OWN&&!S) return {c1:OWN.color,c2:OWN.color2,name:OWN.name||'Eget stall',spons:OWN.name||'',spons2:OWN.short,num:27,con:OWN.con,v:{},reg:0};
@@ -254,8 +254,8 @@ function g3Frame(now){
 // montera bilden i sidans plats (canvasen återanvänds när sidan ritas om)
 function g3Update(){
   const el=document.getElementById('g3-slot'); if(!el){ G3.el=null; return; }
-  if(G3.ok===false) return g3Fallback(el);
-  g3Load().then(()=>{ const e=document.getElementById('g3-slot'); if(!e) return; if(!g3Init()) return g3Fallback(e); if(G3.cv.parentNode!==e) e.insertBefore(G3.cv,e.firstChild); G3.el=e; G3.lab=e.querySelector('.g3-labs'); const own=e.dataset.mode==='own'; G3.shift=own?0:+(e.dataset.shift||0); if(own){ G3.mode='studio'; G3.sel=null; G3.pick=null; } g3Rebuild(); g3Apply(); if(!G3.run){ G3.last=performance.now(); G3.run=requestAnimationFrame(g3Frame); } }).catch(()=>{ G3.ok=false; g3Fallback(el); });
+  if(G3.ok===false&&performance.now()-(G3.nar||0)<4000) return g3Fallback(el);
+  g3Load().then(()=>{ const e=document.getElementById('g3-slot'); if(!e) return; if(!g3Init()) return g3Fallback(e); if(G3.cv.parentNode!==e) e.insertBefore(G3.cv,e.firstChild); G3.el=e; G3.lab=e.querySelector('.g3-labs'); const own=e.dataset.mode==='own'; G3.shift=own?0:+(e.dataset.shift||0); if(own){ G3.mode='studio'; G3.sel=null; G3.pick=null; } g3Rebuild(); g3Apply(); if(!G3.run){ G3.last=performance.now(); G3.run=requestAnimationFrame(g3Frame); } }).catch(e=>{ console.warn('3D',e); G3.ok=false; G3.nar=performance.now(); g3Fallback(el); });
 }
 function g3Fallback(el){ if(el.querySelector('.g3-fb')) return; el.insertAdjacentHTML('afterbegin',`<div class="g3-fb">${carSVG(S?myTeam():{...ownTeam()},760)}</div>`); }
 afterRender=(function(orig){ return function(){ orig(); try{ g3Update(); }catch(e){ console.warn('3D',e); } }; })(afterRender);

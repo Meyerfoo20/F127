@@ -101,7 +101,7 @@ function r3Sky(M,rain){
   const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{a:{value:grey(M.sky[0])},b:{value:grey(M.sky[1])},c:{value:grey(M.sky[2])},sd:{value:sd},sc:{value:c(M.sc)},nT:{value:r3Noise()},nt:{value:M.natt?1:0},r:{value:rain},dm:{value:c(M.dim)},dk:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
     fragmentShader:`uniform vec3 a,b,c,sd,sc;uniform sampler2D nT;uniform float nt,r,dk;uniform vec3 dm;varying vec3 d;void main(){vec3 D=normalize(d);float h=max(D.y,0.);vec3 k=mix(c,b,smoothstep(0.,.16,h));k=mix(k,a,smoothstep(.1,.75,h));float s=max(dot(D,sd),0.);if(nt<.5)k+=sc*(pow(s,900.)*14.+pow(s,24.)*.28+pow(s,5.)*.08)*(1.-r*.85);
       vec2 q=D.xz/(D.y+.18);float f=texture2D(nT,q*.16).r*.55+texture2D(nT,q*.41+.3).r*.3+texture2D(nT,q*.97).r*.15;float cl=smoothstep(.5-r*.35,.74-r*.2,f)*smoothstep(.02,.2,D.y);vec3 cc=mix(mix(c,vec3(1.),.55),mix(b,c,.4)*.75,r);if(nt<.5)k=mix(k,cc,cl*.72);else k=mix(k,k*1.7+.01,cl*.6);k=mix(k,dm,dk*(1.-smoothstep(-.01,.11,D.y)));gl_FragColor=vec4(k,1.);}`});
-  const s=new THREE.Mesh(new THREE.SphereGeometry(100,32,20),m); s.frustumCulled=false; s.renderOrder=-100; s.userData.sd=sd; return s;
+  const s=new THREE.Mesh(new THREE.SphereGeometry(100,32,20),m); s.frustumCulled=false; s.renderOrder=50; s.userData.sd=sd; return s;
 }
 function r3Asphalt(T,rain){
   const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.92,metalness:0,depthWrite:false}); const M=T.M, col=M.gata===1?'#48484b':'#3f4044';

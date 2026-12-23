@@ -5,7 +5,7 @@
 // Går 3D inte att starta används den gamla kartreprisen.
 
 const R3={on:false,q:1,ms:16};
-const r3Ok=()=>tvSet().r3d!==false&&G3.ok!==false&&R3.fel!==true;
+const r3Ok=()=>tvSet().r3d!==false;
 
 // ---------------------------------------------------------------- lätta bilar: få delar, få ritanrop
 const R3G={};
@@ -368,7 +368,7 @@ async function r3Load(C,step){
 }
 function r3Frame(C,sh,t,dt,first){ // en bildruta
   R3.dt=dt*sh.sp; R3.clk=(R3.clk||0)+dt; VD.kam=sh.cam&&sh.cam.k==='onb'?'onb':sh.cam&&sh.cam.k==='heli'?'heli':'bana'; if(C.type!=='intro') vdTick(C,dt,first&&VD.C!==C); if(!sh.stilla||first) r3Place(C,t); if(C.type==='pit') r3CrewAt(C,t); r3Emit(C,t); r3Cam(C,sh,t,dt,first); const cam=R3.cam, W=R3W, M=W.M, f=C.pos[(sh.f||[])[0]]||Object.values(C.pos)[0];
-  W.sky.position.copy(cam.position); if(W.berg) W.berg.position.set(cam.position.x,W.berg.userData.y0||0,cam.position.z); W.cull.forEach(m=>{ const [x,z,far,ch]=m.userData.cull; const dx=x-cam.position.x,dz=z-cam.position.z,d=Math.hypot(dx,dz); const e=cam.matrixWorld.elements; m.visible=d<ch||(d<far*(R3.q<.7?.6:1)*(sh.langt||1)&&(dx*-e[8]+dz*-e[10])>-ch*.8); m.castShadow=d<120; }); if(W.klot) W.klot.material.uniforms.t.value=R3.clk;
+  W.sky.position.copy(cam.position); if(W.berg) W.berg.position.set(cam.position.x,W.berg.userData.y0||0,cam.position.z); W.cull.forEach(m=>{ const [x,z,far,ch]=m.userData.cull; const dx=x-cam.position.x,dz=z-cam.position.z,d=Math.hypot(dx,dz); const e=cam.matrixWorld.elements; m.visible=d<ch||(d<far*(R3.q<.7?.6:1)*(sh.langt||1)&&(dx*-e[8]+dz*-e[10])>-ch*.8&&(d<130||flIBild(cam,dx,dz,ch))); m.castShadow=d<120; }); if(W.klot) W.klot.material.uniforms.t.value=R3.clk;
   const onb=['onb','bak'].includes(sh.cam.k), sd=W.sky.userData.sd, so=sh.sol, tx=so?so.x:onb?cam.position.x:f.x, tz=so?so.z:onb?cam.position.z:f.z, sz=sh.solR||(C.start&&!onb?1.7:1); const ty=so?so.y:f.gy||0; R3.sun.target.position.set(tx,ty,tz); R3.sun.position.set(tx+sd.x*70,ty+sd.y*70+4,tz+sd.z*70); R3.sun.target.updateMatrixWorld(); const sc=R3.sun.shadow.camera; if(sc.right!==26*sz){ sc.left=sc.bottom=-26*sz; sc.right=sc.top=26*sz; sc.updateProjectionMatrix(); }
   if(W.ljus) W.ljus.forEach((b,i)=>b.material.color.setRGB(...((C.tand?C.tand(i,t):C.start&&t<0&&t>-2.4+i*.42)?[1.7,0,0]:[.05,0,0]))); r3Draw(first);
 }
@@ -380,19 +380,19 @@ function r3Hud(C,sh){
 }
 function r3Start(){
   const R=REPLAY; if(!R||!r3Ok()) return false; let C; try{ C=r3Clip(R.e,R.queue!=null); }catch(e){ console.warn('3D-repris',e); return false; } const h=document.querySelector('.h24'); if(!h) return false; let el=document.getElementById('r3'); if(!el){ el=document.createElement('div'); el.id='r3'; el.innerHTML='<div class="r3-hud"></div><div class="r3-load"><b>Repris</b><span></span></div>'; h.appendChild(el); } h.classList.add('rep3d'); el.classList.add('lad'); R.r3={C,i:0,t:null}; R3.on=true; const ld=el.querySelector('.r3-load span'); const step=txt=>new Promise(r=>{ if(txt) ld.textContent=txt; setTimeout(r,20); });
-  step('Letar fram bilderna').then(()=>r3Load(C,step)).then(()=>{ if(REPLAY!==R) return; el.insertBefore(G3.ren.domElement,el.firstChild); G3.ren.domElement.style.cursor='default'; R.r3.t=C.shots[0].t0; R.r3.first=true; R.r3.last=performance.now(); el.classList.remove('lad'); }).catch(e=>{ console.warn('3D-repris',e); R3.fel=true; r3Stop(); }); return true;
+  step('Letar fram bilderna').then(()=>r3Load(C,step)).then(()=>{ if(REPLAY!==R) return; el.insertBefore(G3.ren.domElement,el.firstChild); G3.ren.domElement.style.cursor='default'; R.r3.t=C.shots[0].t0; R.r3.first=true; R.r3.last=performance.now(); el.classList.remove('lad'); }).catch(e=>{ flLaddfel('3D-repris',e); r3Stop(); }); return true;
 }
 function r3Stop(){ R3.on=false; const h=document.querySelector('.h24'); h&&h.classList.remove('rep3d'); const el=document.getElementById('r3'); if(el) el.remove(); G3.w=0; G3.d=0; if(REPLAY) REPLAY.r3=null; }
 function r3Tick(now){
   const R=REPLAY, X=R.r3, C=X.C; if(X.t==null) return; const dt=Math.min(.05,Math.max(.001,(now-X.last)/1000)); X.last=now; let sh=C.shots[X.i], first=X.first; if(!first) X.t+=dt*sh.sp; if(X.t>=sh.t1){ X.i++; sh=C.shots[X.i]; if(!sh) return tvReplayEnd(); X.t=sh.t0; first=true; } X.first=false; R.t=R.e.t+X.t; const el=document.getElementById('r3'); if(!el){ r3Stop(); return; } r3Size(el.clientWidth,el.clientHeight); r3Frame(C,sh,X.t,dt,first); r3Hud(C,sh);
   // svagare dator: lägre upplösning i två steg
-  X.n=(X.n||0)+1; if(!first&&X.n>8){ R3.ms=R3.ms*.94+dt*1000*.06; if(X.n>40&&R3.ms>30&&R3.q>.5){ R3.q=R3.q>.8?.72:.5; R3.ms=16; X.n=0; } }
+  if(!first) flTakt(dt*1000);
 }
 tvReplay=(function(orig){ return function(e,q){ if(R3.on){ document.getElementById('r3')?.classList.add('lad'); R3.on=false; } orig(e,q); if(REPLAY&&e) r3Start(); }; })(tvReplay);
 tvReplayEnd=(function(orig){ return function(skip){ const next=REPLAY&&REPLAY.queue&&REPLAY.queue.length&&!skip; orig(skip); if(!next) r3Stop(); }; })(tvReplayEnd);
-drawMap=(function(orig){ return function(cv){ if(REPLAY&&REPLAY.r3){ const now=performance.now(), dt=Math.min(.1,(now-(TV.t||now))/1000); TV.t=now; try{ r3Tick(now); }catch(e){ console.warn('3D-repris',e); R3.fel=true; r3Stop(); return; } tvEngine(dt); return; } orig(cv); }; })(drawMap);
+drawMap=(function(orig){ return function(cv){ if(REPLAY&&REPLAY.r3){ const now=performance.now(), dt=Math.min(.1,(now-(TV.t||now))/1000); TV.t=now; try{ r3Tick(now); flOk(); }catch(e){ if(flMiss('3D-repris',e,r3Stop)) return; } tvEngine(dt); return; } orig(cv); }; })(drawMap);
 mapLoop=(function(orig){ return function(){ if(REPLAY&&REPLAY.r3&&!document.hidden){ const cv=document.getElementById('map'); if(cv&&RACE){ if(R3.loop) return; R3.loop=MAPLOOP=requestAnimationFrame(()=>{ R3.loop=0; mapLoop(); }); drawMap(cv); return; } } orig(); }; })(mapLoop);
 [['simToEnd',f=>simToEnd=f],['closeWeekend',f=>closeWeekend=f]].forEach(([n,set])=>{ const o=n==='simToEnd'?simToEnd:closeWeekend; set(function(){ if(R3.on) r3Stop(); return o.apply(this,arguments); }); });
 // höjdpunkterna får start och målgång
 tvBest=(function(orig){ return function(){ const L=orig(); if(!r3Ok()) return L; const E=RACE.ev||[], s=E.find(e=>e.type==='start'), w=E.find(e=>e.type==='win'); return [...(s?[{...s,a:[...RACE.cars].sort((a,b)=>a.gridPos-b.gridPos)[0].id,lap:1}]:[]),...L,...(w?[w]:[])]; }; })(tvBest);
-tvPanel=(function(orig){ return function(){ orig(); const p=document.getElementById('tvset'); if(!p) return; const on=tvSet().r3d!==false&&!R3.fel; p.insertAdjacentHTML('beforeend',`<label class="${R3.fel?'dis':''}"><input type="checkbox" ${on?'checked':''} ${R3.fel?'disabled':''} onchange="tvOpt('r3d',this.checked)"><span><b>Repriser i 3D</b><small>${R3.fel?'Datorn klarade inte 3D. Kartan används.':'Stäng av om datorn är långsam'}</small></span></label>`); }; })(tvPanel);
+tvPanel=(function(orig){ return function(){ orig(); const p=document.getElementById('tvset'); if(!p) return; const on=tvSet().r3d!==false; p.insertAdjacentHTML('beforeend',`<label><input type="checkbox" ${on?'checked':''} onchange="tvOpt('r3d',this.checked)"><span><b>Repriser i 3D</b><small>Höjdpunkterna visas med riktiga bilar</small></span></label>`); }; })(tvPanel);

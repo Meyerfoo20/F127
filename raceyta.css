@@ -1,0 +1,32 @@
+/* ================= Racevyn: ingenting ligger ovanpå något annat, och 3D-bilden får mer plats ================= */
+.h24 .pz{display:none!important}                                    /* frågevalet finns i TV-inställningarna */
+.h24 .h24-top{flex-wrap:nowrap!important}.h24 .h24-gp{min-width:0;flex:0 1 auto}
+#flfps{position:absolute;z-index:6;left:calc(var(--tw,260px) + 24px);bottom:112px;padding:5px 9px;border-radius:3px;background:rgba(9,10,15,.84);color:#fff;font:600 13px/1.2 'Archivo',sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+.h24:not(.l3stor) #flfps{bottom:calc(var(--dock) + 66px)}
+@media (max-width:1750px),(max-height:820px){
+  /* hastighet, stallorder och racekontroll på en rad ovanför förarkorten */
+  .h24:not(.h24q):not(.l3stor){--dock:226px}
+  .h24:not(.h24q):not(.l3stor) .h24-mid{left:0;transform:none;width:100%;bottom:calc(100% + 8px);flex-direction:row;align-items:stretch;gap:8px}
+  .h24:not(.h24q):not(.l3stor) .h24-mid .ov-b{flex:none;padding:4px}
+  .h24:not(.h24q):not(.l3stor) .h24-mid .ticker{flex:1;min-width:0}
+  .h24:not(.h24q):not(.l3stor) #ctrl .order{top:auto;bottom:calc(100% + 58px);left:0;transform:none}
+  .h24:not(.h24q):not(.l3stor) #rbubble{bottom:calc(var(--dock) + 70px)}
+  .h24:not(.h24q) #ctrl .pw{overflow:auto}
+}
+@media (max-width:1500px),(max-height:820px){
+  /* loggarna finns i raden för racekontroll och som radiobubblor */
+  .h24:not(.l3stor) .h24-right>:not(.h24-mini):not(#duelbox),.h24:not(.l3stor) .logbox{display:none!important}
+  .h24:not(.l3stor) .h24-right{bottom:auto}
+  .h24:not(.l3stor) .l3-fart{top:calc(var(--mh,130px) + 26px);right:24px}
+}
+.h24[style*="zoom"] .l3-kort{left:calc(var(--tw,260px) + 24px)}
+.h24[style*="zoom"] #l3rad{left:calc(var(--tw,260px) + 24px);top:62px;max-width:calc(100% - var(--tw,260px) - var(--rw,240px) - 48px)}
+.h24.l3stor[style*="zoom"] #l3rad{max-width:calc(100% - var(--tw) - 260px)}
+.h24[style*="zoom"] #sm{left:calc(var(--tw,260px) + 24px);width:min(430px,calc(100% - var(--tw,260px) - 48px))}
+.h24[style*="zoom"] #st{left:calc(var(--tw,260px) + 24px)}
+.h24 #l3rad .grp{flex:none}
+.h24q:not(.l3stor) .h24-mini{max-height:130px}
+.h24 .h24-top>*{flex:none}.h24 .h24-top>.h24-gp{flex:0 1 auto;min-width:46px;overflow:hidden}
+.h24 .h24-flagwrap,.h24 .h24-flagwrap *,.h24 .st-kn{white-space:nowrap}
+@media (max-width:1500px){.h24 .st-kn{padding-inline:12px!important}}
+.h24:not(.h24q) .tw-row .tw-mv{display:block!important}
