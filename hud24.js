@@ -267,7 +267,7 @@ function h24Area(W,H){
 raceScreen = function(){
   const tr=track(), tm=myTeam();
   return `<div class="h24" style="--tc:${tm.color}">
-   <section class="mapzone h24-stage"><canvas id="map" title="Dra för att vrida kameran · klicka på en bil för att följa den · scrolla för att zooma · dubbelklicka för standardvinkel"></canvas>
+   <section class="mapzone h24-stage"><canvas id="map"></canvas>
      <div id="h24pit"></div>
    </section>
    <header class="h24-top">
@@ -320,9 +320,9 @@ drawRace = function(){
   ord.forEach((c,i)=>{ const p=RACE.prevPos[c.id]; if(p!=null && p!==i && RACE.lap>0) RACE.chg[c.id]={d:p>i?'gain':'loss',at:tnow}; RACE.prevPos[c.id]=i; const g=RACE.chg[c.id]; if(g && tnow-g.at<2600) changed[c.id]=g.d; });
   $('#lbt').innerHTML=ord.map((c,i)=>{ const d=D(c.id); const gap=c.t-lead.t; const int=i?c.t-ord[i-1].t:0; const mine=d.team===S.teamId;
     let g; if(c.out) g='<span class="out">DNF</span>'; else if(i===0) g='<span class="lead">LEDARE</span>';
-    else { const v=GAPMODE==='int'?int:gap; g = gap>tr.base?`+${Math.floor(gap/tr.base)} V`:(GAPMODE==='int'&&int<1?`<b class="drs">+${v.toFixed(1)}</b>`:'+'+v.toFixed(1)); }
+    else { const v=GAPMODE==='int'?int:gap, fr=GAPMODE==='int'?ord[i-1]:lead, vt=clamp(fr.last||tr.base,tr.base,tr.base*1.6); /* varvad räknas mot den bil som kolumnen gäller */ g = v>=vt?`+${Math.floor(v/vt)} V`:(GAPMODE==='int'&&int<1?`<b class="drs">+${v.toFixed(1)}</b>`:'+'+v.toFixed(1)); }
     const mv=c.gridPos-i;
-    return `<div class="tw-row ${mine?'me':''} ${c.out?'dim':''} ${changed[c.id]||''} ${H24.follow===c.id?'fol':''}" data-id="${c.id}" title="Klicka för att följa bilen" style="--tc:${teamColor(d.team)}">
+    return `<div class="tw-row ${mine?'me':''} ${c.out?'dim':''} ${changed[c.id]||''} ${H24.follow===c.id?'fol':''}" data-id="${c.id}" style="--tc:${teamColor(d.team)}">
       <span class="tw-pos ${i<3&&!c.out?'p'+(i+1):''}">${i+1}</span><i class="tw-bar"></i><span class="tw-face">${helmetSVG(d,24)}</span>
       <span class="tw-name"><b>${code3(d)}</b>${c.ersMode===3&&!c.out&&!RACE.sc&&!RACE.vsc?'<em class="ot">OT</em>':''}${RACE.fastest.id===c.id?'<em class="fl">FL</em>':''}${c.pitNext?'<em class="pitn">PIT</em>':''}${c.penT>0&&!c.out?`<em class="penb" title="Straff – avtjänas vid nästa depåstopp eller läggs på sluttiden">+${c.penT}s</em>`:''}</span>
       <span class="tw-mv ${mv>0?'up':mv<0?'down':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):''}</span>

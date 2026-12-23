@@ -258,3 +258,13 @@ raceSpeed=(function(orig){ return function(ms){ if(ms>0&&RACE) L3.sista=raceReal
 tvReplay=(function(orig){ return function(e,q){ if(L3.on) l3Gom(); if(RACE&&RACE.done) L3.klarmal=1; return orig(e,q); }; })(tvReplay);
 [['simToEnd',f=>simToEnd=f],['closeWeekend',f=>closeWeekend=f]].forEach(([n,set])=>{ const o=n==='simToEnd'?simToEnd:closeWeekend; set(function(){ (RACE&&RACE.ev||[]).forEach(e=>{ e._ut=null; }); l3Bort(); return o.apply(this,arguments); }); });
 tvPanel=(function(orig){ return function(){ orig(); const p=document.getElementById('tvset'); if(!p) return; const s=tvSet(); p.insertAdjacentHTML('beforeend',`<label class="${R3.fel?'dis':''}"><input type="checkbox" ${l3Med()&&!R3.fel?'checked':''} ${R3.fel?'disabled':''} onchange="l3Pa(this.checked)"><span><b>Racet i 3D</b><small>Upp till 10×. Snabbare visas på kartan.</small></span></label><label><input type="checkbox" ${s.namn!==false?'checked':''} onchange="tvOpt('namn',this.checked)"><span><b>Namnskyltar i 3D</b><small>Plats och namn ovanför bilarna</small></span></label>`); }; })(tvPanel);
+
+// ---------------------------------------------------------------- kartan: alltid hela banan. Följa bil och TV-bild finns bara i 3D
+const l3Karta=()=>!!RACE&&!L3.on&&!REPLAY&&!!document.querySelector('.h24:not(.h24q)');
+function l3KartLas(){ // körs varje bildruta på kartan; valet sparas och kommer tillbaka när 3D-bilden gör det
+  const h=document.querySelector('.h24:not(.h24q)'), k=l3Karta(); if(h&&h.classList.contains('karta')!==k) h.classList.toggle('karta',k); if(!k) return; if(H24.follow||TV.cam){ if(!RACE.done) L3.minne={R:RACE,f:TV.cam?null:H24.follow}; H24.follow=null; TV.cam=false; H24.fyaw=null; H24.fc=null; H24.fOff=0; h24CamUI(); } H24.zoom=1; }
+h24Follow=(function(orig){ return function(id){ if(id&&l3Karta()) return; return orig(id); }; })(h24Follow);
+tvCam=(function(orig){ return function(on){ if(on&&l3Karta()) return; return orig(on); }; })(tvCam);
+l3Visa=(function(orig){ return function(){ const m=L3.minne; if(!L3.on&&m&&m.R===RACE&&m.f){ H24.follow=m.f; TV.cam=false; } if(!L3.on) L3.minne=null; const r=orig.apply(this,arguments); if(L3.on) document.querySelector('.h24.karta')?.classList.remove('karta'); return r; }; })(l3Visa);
+drawMap=(function(orig){ return function(cv){ l3KartLas(); return orig(cv); }; })(drawMap);
+document.addEventListener('pointerdown',e=>{ if(e.target.id==='map'&&l3Karta()) e.stopPropagation(); },true); // kartan står still
