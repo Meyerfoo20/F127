@@ -118,7 +118,7 @@ lapHook(()=>new Set(RACE.cars.filter(c=>!c.out).map(c=>c.id)), before=>{
   RACE.cars.forEach(c=>{
     if(c.out || !before.has(c.id)) return; const d=D(c.id), mine=d.team===S.teamId, p=puOf(c.id), tm=T(d.team);
     const f=[1.25,1,0.85][c.mode]??1;
-    Object.keys(PU).forEach(k=>{ p[k].w=Math.min(100,p[k].w+100/(PU[k].life*track().laps)*f*(RACE.sc?0.4:1)*(mine&&hasTech('k2')?0.88:1)); });
+    Object.keys(PU).forEach(k=>{ p[k].w=Math.min(100,p[k].w+100/(PU[k].life*(track().fullLaps||track().laps))*f*(RACE.sc?0.4:1)*(mine&&hasTech('k2')?0.88:1)); });
     if(RACE.done) return;
     // haveri – ökar kraftigt med slitage
     for(const k of Object.keys(PU)){ const w=p[k].w; const pf=0.00002+0.0013*Math.pow(Math.max(0,(w-68)/32),2)*(1.35-tm.car.rel/100);
@@ -173,13 +173,13 @@ function squaliScreen(){
   const w=S.weekend, tm=myTeam();
   if(!w.sq) return `<div class="spr-pre"><section class="card spr-hero"><small>SPRINTKVAL</small><h2>SQ1 · SQ2 · SQ3</h2><p>Tre korta pass: SQ1 och SQ2 körs på medium, SQ3 på soft. De fem sämsta åker ut efter SQ1 och SQ2. Resultatet blir startgriden för sprinten.</p>
     <div class="mygrid">${tm.drivers.map(id=>`<div>${helmetSVG(D(id),48)}<span>${D(id).name.split(' ').slice(-1)}</span><b>${Math.round(setupConf(id))}% setup</b></div>`).join('')}</div>
-    <button class="primary big glow" onclick="sqRun()">🚦 Kör sprintkvalet</button></section></div>`;
+    <button class="primary big glow" onclick="sqRun()">Kör sprintkvalet</button></section></div>`;
   const g=w.sq.grid, best=Math.min(...g.map(id=>Math.min(...w.sq.res[id].filter(x=>x))));
   return `<div class="spr-res"><section class="card"><h2>Resultat sprintkval</h2><div class="sq-tbl">${g.map((id,i)=>{ const d=D(id), r=w.sq.res[id], last=r[r.length-1];
     return `<div class="sq-r ${d.team===S.teamId?'me':''} ${i===10||i===QCUT[0]?'cut':''}" style="--tc:${teamColor(d.team)}"><b>${i+1}</b>${helmetSVG(d,30)}<span>${d.name}</span><em>${['SQ1','SQ2','SQ3'][r.length-1]}</em><code>${fmt(last)}</code><small>${i?'+'+(last-best).toFixed(3):'POLE'}</small></div>`; }).join('')}</div></section>
     <section class="card spr-side"><small>SPRINTPOLE</small>${helmetSVG(D(g[0]),110)}<h3>${D(g[0]).name}</h3>
       <div class="mygrid">${tm.drivers.map(id=>`<div>${helmetSVG(D(id),36)}<span>${D(id).name.split(' ').slice(-1)}</span><b>P${g.indexOf(id)+1}</b></div>`).join('')}</div>
-      <button class="primary big glow wide" onclick="S.weekend.stage='sprint';S.weekend.spr=null;save();render()">Till sprinten ▶</button></section></div>`;
+      <button class="primary big glow wide" onclick="S.weekend.stage='sprint';S.weekend.spr=null;save();render()">Till sprinten</button></section></div>`;
 }
 
 let SPRT=null;
@@ -226,8 +226,8 @@ function sprintScreen(){
   if(w.sprintRes && !SPRT){ const r=w.sprintRes;
     return `<div class="spr-res"><section class="card"><h2>Sprintresultat</h2><div class="sq-tbl">${r.order.map((id,i)=>{ const d=D(id); return `<div class="sq-r ${d.team===S.teamId?'me':''}" style="--tc:${teamColor(d.team)}"><b>${i<r.fin?i+1:'DNF'}</b>${helmetSVG(d,30)}<span>${d.name}</span><em>${r.pts[id]?'+'+r.pts[id]+' p':''}</em></div>`; }).join('')}</div></section>
       <section class="card spr-side"><small>SPRINTVINNARE</small>${helmetSVG(D(r.order[0]),110)}<h3>${D(r.order[0]).name}</h3>
-      <div class="mygrid">${tm.drivers.map(id=>{ const p=r.order.indexOf(id); return `<div>${helmetSVG(D(id),36)}<span>${D(id).name.split(' ').slice(-1)}</span><b>${p<r.fin?'P'+(p+1):'DNF'} · ${r.pts[id]||0} p</b></div>`; }).join('')}</div>
-      <button class="primary big glow wide" onclick="toQuali()">Till Grand Prix-kvalet ▶</button></section></div>`; }
+      <div class="mygrid">${tm.drivers.map(id=>{ const p=r.order.indexOf(id); return `<div>${helmetSVG(D(id),36)}<span>${D(id).name.split(' ').slice(-1)}</span><b>${p<r.fin?'P'+(p+1):'DNF'}</b><em class="sp-p">+${r.pts[id]||0} p</em></div>`; }).join('')}</div>
+      <button class="primary big glow wide" onclick="toQuali()">Till Grand Prix-kvalet</button></section></div>`; }
   if(SPRT) return `<div class="spr-live"><section class="card"><div class="spr-top"><h2>SPRINT · VARV <span id="sprlap"></span></h2><button class="sm" onclick="clearInterval(SPRT.tm);while(SPRT.lap<SPRT.laps)sprintLap();sprintFinish();SPRT=null;render()">⏭ Till mål</button></div><div class="sq-tbl" id="sprtow"></div></section>
      <section class="card"><h2>Händelser</h2><ul class="spr-log" id="sprlog"></ul></section></div>`;
   const laps=Math.max(15,Math.round(track().laps/3)); w.sprOpt=w.sprOpt||{};
@@ -235,7 +235,7 @@ function sprintScreen(){
     <div class="spr-opts">${tm.drivers.map(id=>{ const o=w.sprOpt[id]||{tyre:'M',mode:1}; return `<div class="spr-o">${helmetSVG(D(id),56)}<div><b>${D(id).name}</b><small>Startar P${w.sGrid.indexOf(id)+1}</small>
       <div class="seg">${['S','M','H'].map(k=>`<button class="${o.tyre===k?'on':''}" onclick="sprintSetup('${id}','tyre','${k}')"><i class="tyre" style="--cc:${COMPOUNDS[k].c}">${k}</i></button>`).join('')}</div>
       <div class="seg">${[[0,'🔥 Pusha'],[1,'Normal'],[2,'🛞 Spara']].map(([m,n])=>`<button class="${o.mode===m?'on':''}" onclick="sprintSetup('${id}','mode',${m})">${n}</button>`).join('')}</div></div></div>`; }).join('')}</div>
-    <button class="primary big glow" onclick="sprintStart()">🚦 Starta sprinten</button></section></div>`;
+    <button class="primary big glow" onclick="sprintStart()">Starta sprinten</button></section></div>`;
 }
 // steg i helgens rubrik + nya skärmar
 weekendScreen = (function(orig){ return function(){

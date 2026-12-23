@@ -54,10 +54,10 @@ drawRace = function(){
   const battles=[]; for(let i=1;i<ord.length;i++){ const a=ord[i-1],b=ord[i]; if(!a.out&&!b.out&&b.t-a.t<0.6) battles.push([i,a,b]); }
   const bt=battles.find(([i,a,b])=>D(a.id).team===S.teamId||D(b.id).team===S.teamId)||battles[0];
   $('#ovbattle').innerHTML = bt&&!RACE.done&&!RACE.sc?`<div class="ovcard battle"><small>⚔️ Kamp om P${bt[0]}</small><div>${helmetSVG(D(bt[1].id),30)}<b>${code3(D(bt[1].id))}</b><span class="vs">${(bt[2].t-bt[1].t).toFixed(2)}s</span><b>${code3(D(bt[2].id))}</b>${helmetSVG(D(bt[2].id),30)}</div></div>`:'';
-  $('#ticker').innerHTML = RACE.log[0]?`<span class="tk-l">RACEKONTROLL</span>${RACE.log[0].replace(/<\/?li>/g,'')}`:'';
+  $('#ticker').innerHTML = RACE.log[0]?`<span class="tk-l">Racekontroll</span>${RACE.log[0].replace(/<\/?li>/g,'')}`:'';
   $('#log').innerHTML=RACE.log.slice(0,30).join('');
   // pitväggen
-  if(RACE.done){ $('#ctrl').innerHTML=`<div class="res"><h3>🏁 Resultat</h3>${myTeam().drivers.map(id=>`<div class="rescard" style="--tc:${teamColor(D(id).team)}">${helmetSVG(D(id),64)}<div><b>${D(id).name}</b><span class="bigpos">${RACE.result.indexOf(id)<RACE.finishers?'P'+(RACE.result.indexOf(id)+1):'DNF'}</span><small>+${RACE.pts[id]||0} poäng</small></div></div>`).join('')}<button class="primary big glow" onclick="closeWeekend()">Fortsätt ▶</button></div>`; showPodium(); return; }
+  if(RACE.done){ $('#ctrl').innerHTML=`<div class="res"><h3>🏁 Resultat</h3>${myTeam().drivers.map(id=>`<div class="rescard" style="--tc:${teamColor(D(id).team)}">${helmetSVG(D(id),64)}<div><b>${D(id).name}</b><span class="bigpos">${RACE.result.indexOf(id)<RACE.finishers?'P'+(RACE.result.indexOf(id)+1):'DNF'}</span><small>+${RACE.pts[id]||0} poäng</small></div></div>`).join('')}<button class="primary big glow" onclick="closeWeekend()">Fortsätt</button></div>`; showPodium(); return; }
   $('#ctrl').innerHTML=myTeam().drivers.map(id=>{const c=RACE.cars.find(x=>x.id===id);const d=D(id);const pos=ord.indexOf(c)+1;
    if(c.out) return `<div class="pw out" style="--tc:${teamColor(d.team)}"><div class="pw-h">${helmetSVG(d,54)}<div><b>${d.name}</b><small>Utgått – ${c.out}</small></div></div></div>`;
    const ahead=ord[pos-2], behind=ord[pos]; const wl=Math.round(100-c.wear);

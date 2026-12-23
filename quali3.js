@@ -29,7 +29,7 @@ function qMapDraw(X){
   ids.forEach(id=>{ const f=qCarFrac(id,X); if(f==null) return; const d=D(id), mine=d.team===S.teamId, [x,y]=P(qPosOnTrack(f)), fly=X.st[id].s==='fly';
     ctx.beginPath(); ctx.arc(x,y,mine?8:fly?5.5:4.2,0,Math.PI*2); ctx.fillStyle=teamColor(d.team); ctx.globalAlpha=fly?1:.55; ctx.fill(); ctx.globalAlpha=1;
     if(mine||fly){ ctx.lineWidth=mine?2.5:1.2; ctx.strokeStyle=mine?'#fff':'rgba(0,0,0,.6)'; ctx.stroke(); }
-    if(mine){ ctx.font='800 11px Titillium Web, Inter, sans-serif'; const t=code3(d); const w=ctx.measureText(t).width+10;
+    if(mine){ ctx.font='800 11px Archivo, Inter, sans-serif'; const t=code3(d); const w=ctx.measureText(t).width+10;
       ctx.fillStyle='rgba(10,10,16,.9)'; ctx.fillRect(x+10,y-9,w,18); ctx.fillStyle='#fff'; ctx.fillText(t,x+15,y+4); }
   });
 }

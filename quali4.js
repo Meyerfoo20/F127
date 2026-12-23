@@ -46,7 +46,7 @@ qTick = function(){
   if(L.skip){ let n=0; while(L.clock<q4End() && n++<5000){ Object.values(L.mr).forEach(r=>{ if(r.trf) r.trfAns='through'; }); q4Step(0.02); } }
   else if(!L.paused) q4Step((0.1/60)*L.speed);       // 1× = verklig tid (Q1 = 18 min), 15× ≈ 72 s
   qDraw();
-  if(L.clock>=q4End()){ qStop(); const sim=L.sim; QLIVE=null; qApply(sim); render(); toast(`${QNAMES[sim.session]} klart!`); }
+  if(L.clock>=q4End()){ qStop(); const sim=L.sim, nn=QNAMES[sim.session]; QLIVE=null; qApply(sim); render(); toast(`${nn} klart!`); }
 };
 
 // ---------- en av dina förare, ett tick ----------

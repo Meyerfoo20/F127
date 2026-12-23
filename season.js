@@ -71,7 +71,7 @@ screens.review = function(){
       <div class="of-car">${carSVG(t,300)}</div>
       <div class="of-drv">${st.map(d=>`<div>${helmetSVG(d,34)}<span>${d.name.split(' ').slice(-1)}<small>OVR ${overall(d)}</small></span></div>`).join('')}</div>
       <div class="of-stats"><span><i>Budget</i>${M(cash)}</span><span><i>Anläggningar</i>${'★'.repeat(t.fac.design)}</span><span><i>Mål</i>${expectTxt(r)}</span></div>
-      <button class="${stay?'':'primary'} wide" onclick="finishSeason('${t.id}')">${stay?`Fortsätt med ${t.name}`:`Skriv på för ${t.name}`} ▶</button></div>`; };
+      <button class="${stay?'':'primary'} wide" onclick="finishSeason('${t.id}')">${stay?`Fortsätt med ${t.name}`:`Skriv på för ${t.name}`}</button></div>`; };
   return `<div class="review">
    <section class="rv-hero" style="--tc:${teamColor(champ.team)}">
      <div class="rv-conf">${Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;background:${pick(['#ffc83d','#fff',teamColor(champ.team),'#e10600'])}"></i>`).join('')}</div>

@@ -68,7 +68,7 @@ const IC_P = {
 };
 // emoji → [ikon, färg]
 const EMO = {
- '📻':['radio'],'⚖':['scale'],'🏁':['chequer'],'🔧':['wrench'],'🔩':['cog'],'🎓':['cap','#8ab4ff'],'⚠':['alert','#ffb020'],'🚨':['alert','#ff5a4f'],
+ '🗂':['folder'],'🎚':['cog'], '📻':['radio'],'⚖':['scale'],'🏁':['chequer'],'🔧':['wrench'],'🔩':['cog'],'🎓':['cap','#8ab4ff'],'⚠':['alert','#ffb020'],'🚨':['alert','#ff5a4f'],
  '🔥':['flame','#ff7a2f'],'🏆':['trophy','#ffc83d'],'🥇':['medal','#ffc83d'],'✍':['pen'],'🚦':['lights','#ff5a4f'],'🦺':['shield','#ff9d2e'],'🛡':['shield'],
  '🔄':['swap'],'🔁':['swap'],'⏱':['timer'],'⏭':['skip'],'⏸':['pause'],'💥':['crash','#ff5a4f'],'⚡':['zap','#ffc83d'],'🧠':['brain','#d4a6ff'],
  '🚀':['up','#5cf096'],'📈':['up','#5cf096'],'📉':['down','#ff6b61'],'💶':['euro','#5cf096'],'💰':['euro','#ffc83d'],'👋':['exit'],'⬆':['upc','#5cf096'],

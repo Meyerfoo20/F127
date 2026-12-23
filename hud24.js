@@ -25,6 +25,7 @@ function h24AutoYaw(pts,W,H){
 // kerbfärger per bana – rött/vitt är FIA-standard och används på alla nuvarande banor här.
 // Ändra/lägg till en rad om en bana ska ha andra färger, t.ex. KERB_COLORS.italy=['#0b8f3a','#f2f2f2','#d8231b'].
 const KERB_COLORS = {
+  monaco:['#ad0c14','#ececec'],
   default:  ['#d8231b','#f2f2f2'],           // rött/vitt
   belgium:  ['#d8231b','#ffd400'],           // Spa: rött/gult
   abudhabi: ['#f2f2f2','#5bc0f0'],           // Yas Marina: vitt/ljusblått
@@ -114,8 +115,8 @@ function h24Scene(cv, opt){
   ctx.clearRect(0,0,W,H);
   // himmel/mark
   const tc=opt.tc||'#e10600';
-  let g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#05050a'); g.addColorStop(0.35,'#0b0b13'); g.addColorStop(1,'#11111b'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  const cxy=P(0,0); g=ctx.createRadialGradient(cxy[0],cxy[1],10,cxy[0],cxy[1],Math.max(W,H)*0.6); g.addColorStop(0,tc+'22'); g.addColorStop(1,'transparent'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  let g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#15171b'); g.addColorStop(0.35,'#191c20'); g.addColorStop(1,'#1f2227'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  const cxy=P(0,0); g=ctx.createRadialGradient(cxy[0],cxy[1],10,cxy[0],cxy[1],Math.max(W,H)*0.6); g.addColorStop(0,'rgba(255,255,255,.035)'); g.addColorStop(1,'transparent'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   // markrutnät i perspektiv
   ctx.lineWidth=1;
   { const R=C.fol?0.5:1, st=C.fol?0.025:0.1, gx=Math.round(C.cx/st)*st, gy=Math.round(C.cy/st)*st, n=Math.round(R/st);
@@ -123,7 +124,7 @@ function h24Scene(cv, opt){
       let a=P(vx,gy-R), b=P(vx,gy+R); ctx.strokeStyle=`rgba(255,255,255,${maj?0.07:0.035})`; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
       a=P(gx-R,vy); b=P(gx+R,vy); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); } }
   // dimma mot horisonten
-  g=ctx.createLinearGradient(0,0,0,H*0.55); g.addColorStop(0,'rgba(5,5,10,.95)'); g.addColorStop(1,'rgba(5,5,10,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H*0.55);
+  g=ctx.createLinearGradient(0,0,0,H*0.55); g.addColorStop(0,'rgba(23,25,29,.95)'); g.addColorStop(1,'rgba(23,25,29,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H*0.55);
 
   // bana i bitar (linjebredd följer perspektivet)
   ctx.lineJoin='round'; ctx.lineCap='round';
@@ -149,7 +150,7 @@ function h24Scene(cv, opt){
   ctx.strokeStyle='#26262e'; ctx.lineWidth=C.hw*1.2*P(h24PitAt(C,0).x,h24PitAt(C,0).y)[2]; ctx.stroke(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1; ctx.stroke(); ctx.setLineDash([]);
   for(let i=0;i<10;i++){ const q=h24PitAt(C,PIT_E+0.028+i*0.003), o=C.hw*0.55*C.side, a=P(q.x+q.n[0]*o,q.y+q.n[1]*o), b=P(q.x+q.n[0]*o*1.9,q.y+q.n[1]*o*1.9);
     ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
-  { const q=h24PitAt(C,0.985), p=P(q.x+q.n[0]*C.hw*1.6*C.side,q.y+q.n[1]*C.hw*1.6*C.side); ctx.font='800 10px Titillium Web,sans-serif'; ctx.textAlign='center'; ctx.fillStyle='rgba(255,255,255,.55)'; ctx.fillText('PIT',p[0],p[1]); }
+  { const q=h24PitAt(C,0.985), p=P(q.x+q.n[0]*C.hw*1.6*C.side,q.y+q.n[1]*C.hw*1.6*C.side); ctx.font='800 10px Archivo,sans-serif'; ctx.textAlign='center'; ctx.fillStyle='rgba(255,255,255,.55)'; ctx.fillText('PIT',p[0],p[1]); }
   // start/mål – rutig linje
   { const q=h24At(C,0); for(let j=-4;j<4;j++){ for(let r=0;r<2;r++){ const o1=j/4*C.hw*1.1, o2=(j+1)/4*C.hw*1.1, l=Math.hypot(q.dx,q.dy)||1, tx=q.dx/l*C.hw*0.28, ty=q.dy/l*C.hw*0.28;
       const c=[[o1,r],[o2,r],[o2,r+1],[o1,r+1]].map(([o,rr])=>P(q.x+q.n[0]*o+tx*rr,q.y+q.n[1]*o+ty*rr));
@@ -157,7 +158,7 @@ function h24Scene(cv, opt){
   // sektorgränser
   (opt.sectors||['#e10600','#00b4ff','#ffd400']).forEach((col,k)=>{ if(!k) return; const q=h24At(C,k/3); const a=P(q.x+q.n[0]*C.hw*1.5,q.y+q.n[1]*C.hw*1.5), b=P(q.x-q.n[0]*C.hw*1.5,q.y-q.n[1]*C.hw*1.5);
     ctx.strokeStyle=col; ctx.lineWidth=2; ctx.lineCap='butt'; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.lineCap='round';
-    const t=P(q.x-q.n[0]*C.hw*3.2,q.y-q.n[1]*C.hw*3.2); ctx.font='800 10px Titillium Web,sans-serif'; ctx.textAlign='center'; ctx.fillStyle=col; ctx.fillText('S'+(k+1),t[0],t[1]); });
+    const t=P(q.x-q.n[0]*C.hw*3.2,q.y-q.n[1]*C.hw*3.2); ctx.font='800 10px Archivo,sans-serif'; ctx.textAlign='center'; ctx.fillStyle=col; ctx.fillText('S'+(k+1),t[0],t[1]); });
 
   // bilar
   const cars=(opt.cars||[]).map(c=>{ const q=c.pit?h24PitAt(C,c.f):h24At(C,c.f); const p=P(q.x,q.y); return {...c,q,p,mine:c.mine||c.id===opt.follow}; }).sort((a,b)=>a.p[1]-b.p[1]);
@@ -176,7 +177,7 @@ function h24Scene(cv, opt){
   const placed=[]; const pri=c=>(c.mine?0:c.tag?1:2)*100+(c.pos||50);
   const tagCars=[...cars].filter(c=>c.label).sort((a,b)=>pri(a)-pri(b));
   const draw=[];
-  tagCars.forEach(c=>{ const big=c.mine, fs=big?12:10, h=big?20:16; ctx.font=`800 ${fs}px Titillium Web,sans-serif`;
+  tagCars.forEach(c=>{ const big=c.mine, fs=big?12:10, h=big?20:16; ctx.font=`800 ${fs}px Archivo,sans-serif`;
     const lw=ctx.measureText(c.label).width, pw=c.pos!=null?(big?22:18):0, w=lw+pw+(big?12:9), stick=big?30:20;
     const x=Math.round(c.p[0]-w/2), y=Math.round(c.p[1]-stick-h);
     const r={x,y,w,h}; const hit=placed.some(o=>!(r.x+r.w<o.x||o.x+o.w<r.x||r.y+r.h<o.y||o.y+o.h<r.y));
@@ -184,9 +185,9 @@ function h24Scene(cv, opt){
   draw.reverse().forEach(({c,r,fs,pw,stick,big})=>{
     ctx.strokeStyle=big?'#fff':'rgba(255,255,255,.4)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(c.p[0],c.p[1]-2); ctx.lineTo(c.p[0],r.y+r.h); ctx.stroke();
     ctx.fillStyle=big?'rgba(8,8,12,.94)':'rgba(8,8,12,.82)'; ctx.fillRect(r.x,r.y,r.w,r.h);
-    if(pw){ ctx.fillStyle=c.col; ctx.fillRect(r.x,r.y,pw,r.h); ctx.fillStyle=lum(c.col)>0.6?'#000':'#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`900 ${fs}px Titillium Web,sans-serif`; ctx.fillText(c.pos,r.x+pw/2,r.y+r.h/2+1); }
+    if(pw){ ctx.fillStyle=c.col; ctx.fillRect(r.x,r.y,pw,r.h); ctx.fillStyle=lum(c.col)>0.6?'#000':'#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`900 ${fs}px Archivo,sans-serif`; ctx.fillText(c.pos,r.x+pw/2,r.y+r.h/2+1); }
     else { ctx.fillStyle=c.col; ctx.fillRect(r.x,r.y,3,r.h); }
-    ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font=`800 ${fs}px Titillium Web,sans-serif`; ctx.fillText(c.label,r.x+(pw||3)+(big?6:4),r.y+r.h/2+1);
+    ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font=`800 ${fs}px Archivo,sans-serif`; ctx.fillText(c.label,r.x+(pw||3)+(big?6:4),r.y+r.h/2+1);
     if(big){ ctx.fillStyle=c.col; ctx.fillRect(r.x,r.y+r.h-2,r.w,2); }
   });
   ctx.textBaseline='alphabetic';
@@ -267,7 +268,7 @@ raceScreen = function(){
      <div id="h24pit"></div>
    </section>
    <header class="h24-top">
-     <div class="h24-gp">${trackSVG(tr.id,30,'#fff')}<div><small>${tr.name} · Omkörning: ${ovtTxt(tr.ovt)}</small><b>${tr.country} Grand Prix</b></div></div>
+     <div class="h24-gp">${trackSVG(tr.id,30,'#fff')}<div><small>${tr.name} · Omkörning: ${ovtTxt(tr.ovt)}</small><b>${tr.country} ${spTitel()}</b></div></div>
      <div class="h24-cam" id="h24cam"></div>
      <div class="h24-flagwrap"><span id="flag"></span></div>
      <div class="h24-wx"><span id="wx" class="wx"></span></div>
@@ -279,7 +280,7 @@ raceScreen = function(){
      <div id="lbt" class="tw-rows"></div>
    </section>
    <aside class="h24-right">
-     <div class="h24-mini"><canvas id="h24mini"></canvas><small>BANKARTA</small></div>
+     <div class="h24-mini"><canvas id="h24mini"></canvas><small>Bankarta</small></div>
      <div class="ov-tl"></div>
      <div class="ov-tr"><div id="ovfast"></div><div id="ovpit"></div><div id="ovbattle"></div></div>
      <section class="side"><div class="logbox"><h3>Racekontroll</h3><ul id="log"></ul></div></section>
@@ -332,9 +333,9 @@ drawRace = function(){
   const battles=[]; for(let i=1;i<ord.length;i++){ const a=ord[i-1],b=ord[i]; if(!a.out&&!b.out&&b.t-a.t<0.6) battles.push([i,a,b]); }
   const bt=battles.find(([i,a,b])=>D(a.id).team===S.teamId||D(b.id).team===S.teamId)||battles[0];
   $('#ovbattle').innerHTML = bt&&!RACE.done&&!RACE.sc?`<div class="ovcard battle"><small>Kamp om P${bt[0]}</small><div>${helmetSVG(D(bt[1].id),26)}<b>${code3(D(bt[1].id))}</b><span class="vs">${(bt[2].t-bt[1].t).toFixed(2)}s</span><b>${code3(D(bt[2].id))}</b>${helmetSVG(D(bt[2].id),26)}</div></div>`:'';
-  $('#ticker').innerHTML = RACE.log[0]?`<span class="tk-l">RACEKONTROLL</span><span class="tk-t">${RACE.log[0].replace(/<\/?li>/g,'')}</span>`:'';
+  $('#ticker').innerHTML = RACE.log[0]?`<span class="tk-l">Racekontroll</span><span class="tk-t">${RACE.log[0].replace(/<\/?li>/g,'')}</span>`:'';
   $('#log').innerHTML=RACE.log.slice(0,30).join('');
-  if(RACE.done){ $('#ctrl').innerHTML=`<div class="res"><h3>Resultat</h3><div class="res-row">${myTeam().drivers.map(id=>`<div class="rescard" style="--tc:${teamColor(D(id).team)}">${helmetSVG(D(id),64)}<div><b>${D(id).name}</b><span class="bigpos">${RACE.result.indexOf(id)<RACE.finishers?'P'+(RACE.result.indexOf(id)+1):'DNF'}</span><small>+${RACE.pts[id]||0} poäng</small></div></div>`).join('')}</div><button class="primary big glow" onclick="closeWeekend()">Fortsätt ▶</button></div>`; showPodium(); return; }
+  if(RACE.done){ $('#ctrl').innerHTML=`<div class="res"><h3>Resultat</h3><div class="res-row">${myTeam().drivers.map(id=>`<div class="rescard" style="--tc:${teamColor(D(id).team)}">${helmetSVG(D(id),64)}<div><b>${D(id).name}</b><span class="bigpos">${RACE.result.indexOf(id)<RACE.finishers?'P'+(RACE.result.indexOf(id)+1):'DNF'}</span><small>+${RACE.pts[id]||0} poäng</small></div></div>`).join('')}</div><button class="primary big glow" onclick="closeWeekend()">Fortsätt</button></div>`; showPodium(); return; }
   $('#ctrl').innerHTML=myTeam().drivers.map((id,k)=>{const c=RACE.cars.find(x=>x.id===id);const d=D(id);const pos=ord.indexOf(c)+1; const col=teamColor(d.team);
    if(c.out) return `<div class="pw out h24-pw${k}" style="--tc:${col}"><div class="pw-h">${helmetSVG(d,46)}<div class="pw-id"><b>${d.name}</b><small>Utgått – ${c.out}</small></div></div></div>`;
    const ahead=ord[pos-2], behind=ord[pos]; const wl=Math.round(100-c.wear);

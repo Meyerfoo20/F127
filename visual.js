@@ -39,7 +39,7 @@ function helmetSVG(d, size=44){
    <path d="M44 41 C57 36 81 37 91 45 L91 61 C79 58 57 58 45 61 C40 55 40 47 44 41 Z" fill="url(#v${uid})" stroke="#000" stroke-width="2"/>
    <path d="M50 44 C62 41 76 41 86 46" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"/>
    <rect x="40" y="12" width="18" height="5" rx="2" fill="${shade(base,-80)}"/>
-   <text x="30" y="78" font-size="17" font-weight="900" font-family="Titillium Web,sans-serif" fill="${lum(base)>0.55?'#111':'#fff'}" text-anchor="middle" font-style="italic">${d.num}</text></svg>`;
+   <text x="30" y="78" font-size="17" font-weight="900" font-family="Archivo,sans-serif" fill="${lum(base)>0.55?'#111':'#fff'}" text-anchor="middle" font-style="italic">${d.num}</text></svg>`;
   HELMET_CACHE[key]=svg; return svg;
 }
 
@@ -59,7 +59,7 @@ function teamBadge(t, size=40){
    <path d="${shapes[shape]}" fill="${dark}"/>
    <path d="${shapes[shape]}" fill="url(#${uid})" transform="translate(50 50) scale(.86) translate(-50 -50)"/>
    <path d="M18 64 L82 40 L82 48 L18 72 Z" fill="${dark}" opacity=".35"/>
-   <text x="50" y="${t.short.length>2?59:61}" font-size="${t.short.length>2?27:33}" font-weight="900" font-style="italic" font-family="Titillium Web,sans-serif" fill="${txt}" text-anchor="middle" letter-spacing="-1">${t.short}</text></svg>`;
+   <text x="50" y="${t.short.length>2?59:61}" font-size="${t.short.length>2?27:33}" font-weight="900" font-style="italic" font-family="Archivo,sans-serif" fill="${txt}" text-anchor="middle" letter-spacing="-1">${t.short}</text></svg>`;
   BADGE_CACHE[key]=svg; return svg;
 }
 
@@ -72,7 +72,7 @@ function carSVG(t, w=260){
    <path d="M6 52 L10 44 L40 42 L70 38 L98 36 L108 24 L126 22 L136 30 L150 33 L188 36 L214 36 L216 20 L242 18 L244 46 L236 56 L20 58 Z" fill="url(#${uid})" stroke="#000" stroke-width="1.5"/>
    <path d="M2 56 L46 54 L46 59 L2 60 Z" fill="#111"/><path d="M212 16 L246 14 L246 20 L212 22 Z" fill="#111"/>
    <path d="M110 26 L124 24 L130 32 L112 34 Z" fill="#111"/><path d="M60 46 L200 42" stroke="${shade(c,70)}" stroke-width="2"/>
-   <text x="160" y="52" font-size="13" font-weight="900" font-style="italic" font-family="Titillium Web" fill="${lum(c)>0.6?'#111':'#fff'}">${t.short}</text>
+   <text x="160" y="52" font-size="13" font-weight="900" font-style="italic" font-family="Archivo" fill="${lum(c)>0.6?'#111':'#fff'}">${t.short}</text>
    <circle cx="58" cy="58" r="15" fill="#111"/><circle cx="58" cy="58" r="7" fill="#333" stroke="#777"/>
    <circle cx="200" cy="58" r="16" fill="#111"/><circle cx="200" cy="58" r="7" fill="#333" stroke="#777"/></svg>`;
 }
@@ -145,7 +145,7 @@ function topbar(){
    <div class="hteam">${teamBadge(tm,38)}<div><b>${tm.name}</b><small>Säsong ${S.season} · Runda ${Math.min(S.round+1,24)}/24</small></div></div>
    <div class="hstats"><div><small>Konstruktör</small><b>P${pos}</b></div><div><small>Poäng</small><b>${tm.points}</b></div><div><small>Kassa</small><b class="${S.money<0?'neg':''}">${M(S.money)}</b></div>
    <div><small>Kostnadstak</small><b>${Math.round(S.spent/COST_CAP*100)}%</b>${pctBar(S.spent,COST_CAP,S.spent>COST_CAP*0.9?'#e10600':tm.color)}</div></div>
-   <div class="hact">${S.round<24?`<button class="primary glow" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':tr.country+' GP'} ▶</button>`:`<button class="primary glow" onclick="endSeason()">Avsluta säsongen ▶</button>`}
+   <div class="hact">${S.round<24?`<button class="primary glow" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':tr.country+' GP'}</button>`:`<button class="primary glow" onclick="endSeason()">Avsluta säsongen</button>`}
    <button class="ghost" onclick="menu()">☰</button></div></header>`;
 }
 
@@ -157,7 +157,7 @@ screens.overview = function(){
   const hero = S.round<24 ? `<section class="hero" style="--tc:${tm.color}">
     <div class="hero-txt"><small>Nästa race · Runda ${S.round+1}</small><h1>${tr.country} Grand Prix</h1><p>${tr.name} · ${tr.laps} varv ${SPRINTS.includes(tr.id)?'<span class="tag">SPRINT</span>':''}</p>
     <div class="hero-pills"><span>🌀 Aero ${Math.round(tr.a*100)}%</span><span>⚡ Motor ${Math.round(tr.p*100)}%</span><span>⚙️ Grepp ${Math.round(tr.m*100)}%</span><span>🌧 ${Math.round(tr.rain*100)}%</span></div>
-    <button class="primary big glow" onclick="openWeekend()">Starta tävlingshelgen ▶</button></div>
+    <button class="primary big glow" onclick="openWeekend()">Starta tävlingshelgen</button></div>
     <div class="hero-trk">${trackSVG(tr.id,220,tm.color)}</div>
     <div class="hero-drv">${ds.map(d=>`<div class="hd">${helmetSVG(d,96)}<b>${d.name}</b><small>${d.points} p · OVR ${overall(d)}</small></div>`).join('')}</div></section>` : '';
   return hero + _overview();
@@ -197,7 +197,7 @@ screens.calendar = function(){
 function weekendScreen(){
   const w=S.weekend, tr=track(), tm=myTeam();
   const steps=[['practice','Träning'],['quali','Kvalificering'],['race','Race']];
-  const head=`<div class="wkhead" style="--tc:${tm.color}">${trackSVG(tr.id,90,tm.color)}<div class="wk-t"><small>Runda ${S.round+1} · ${tr.name}</small><h1>${tr.country} Grand Prix</h1><span>${tr.laps} varv · ${w.sprint?'Sprinthelg · ':''}${weatherTxt(w.weather.rain)}</span></div>
+  const head=`<div class="wkhead" style="--tc:${tm.color};--bild:url(img/banor/${tr.id}.jpg)">${trackSVG(tr.id,90,tm.color)}<div class="wk-t"><small>Runda ${S.round+1} · ${tr.name}</small><h1>${tr.country} ${spTitel()}</h1><span>${tr.laps} varv · ${w.sprint?'Sprinthelg · ':''}${weatherTxt(w.weather.rain)}</span></div>
    <div class="steps">${steps.map(([k,n],i)=>`<span class="${w.stage===k?'on':steps.findIndex(s=>s[0]===w.stage)>i?'done':''}">${i+1}. ${n}</span>`).join('')}</div><button class="ghost" onclick="go('overview')">← HQ</button></div>`;
   if(w.stage==='practice') return head+practiceScreen().replace(/<h2>([^<]+)<\/h2>/g,(m,n)=>{const d=Object.values(S.drivers).find(x=>x.name===n);return d?`<h2 class="dh">${helmetSVG(d,46)} ${n}</h2>`:m;});
   if(w.stage==='quali') return head+qualiScreen();
@@ -252,7 +252,7 @@ function drawRace(){
      <td><i class="tyre" style="--cc:${COMPOUNDS[c.tyre].c}">${c.tyre}</i>${c.pitNext?'<small class="pitn">PIT</small>':''}</td>
      <td><div class="wear"><i style="width:${clamp(100-c.wear,0,100)}%;background:${c.wear>75?'#e10600':c.wear>50?'#ffd400':'#36c24a'}"></i></div></td></tr>`; }).join('');
   $('#log').innerHTML=RACE.log.slice(0,40).join('');
-  if(RACE.done){ $('#ctrl').innerHTML=`<h2>Resultat</h2>${myTeam().drivers.map(id=>`<div class="dctl"><div class="dctl-h">${helmetSVG(D(id),48)}<div><b>${D(id).name}</b><br>${RACE.result.indexOf(id)<RACE.finishers?'Slutade P'+(RACE.result.indexOf(id)+1):'Bröt'} · +${RACE.pts[id]||0} poäng</div></div></div>`).join('')}<button class="primary big glow" onclick="closeWeekend()">Fortsätt ▶</button>`; showPodium(); return; }
+  if(RACE.done){ $('#ctrl').innerHTML=`<h2>Resultat</h2>${myTeam().drivers.map(id=>`<div class="dctl"><div class="dctl-h">${helmetSVG(D(id),48)}<div><b>${D(id).name}</b><br>${RACE.result.indexOf(id)<RACE.finishers?'Slutade P'+(RACE.result.indexOf(id)+1):'Bröt'} · +${RACE.pts[id]||0} poäng</div></div></div>`).join('')}<button class="primary big glow" onclick="closeWeekend()">Fortsätt</button>`; showPodium(); return; }
   $('#ctrl').innerHTML=`<h2>Pitväggen</h2><div class="ctrlgrid">`+myTeam().drivers.map(id=>{const c=RACE.cars.find(x=>x.id===id);const d=D(id);const pos=ord.indexOf(c)+1;
    if(c.out) return `<div class="dctl out"><div class="dctl-h">${helmetSVG(d,48)}<div><b>${d.name}</b><br><small>Utgått – ${c.out}</small></div></div></div>`;
    const ahead=ord[pos-2], behind=ord[pos];
@@ -268,7 +268,7 @@ function showPodium(){
   if(RACE.podiumShown) return; RACE.podiumShown=true;
   const top=RACE.result.slice(0,3).map(D);
   const conf=Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${pick(['#e10600','#ffd400','#fff','#27f4d2',teamColor(top[0].team)])};animation-delay:${Math.random()*1.5}s;animation-duration:${2+Math.random()*2}s"></i>`).join('');
-  $('#podium').innerHTML=`<div class="overlay" onclick="this.remove()"><div class="confetti">${conf}</div><div class="pod-box"><small>${track().country} Grand Prix</small><h1>🏆 ${top[0].name}</h1>
+  $('#podium').innerHTML=`<div class="overlay" onclick="this.remove()"><div class="confetti">${conf}</div><div class="pod-box"><small>${track().country} ${spTitel()}</small><h1>🏆 ${top[0].name}</h1>
    <div class="podium">${[1,0,2].map(i=>top[i]?`<div class="pod p${i+1}" style="--tc:${teamColor(top[i].team)}">${helmetSVG(top[i],i===0?120:90)}<b>${top[i].name}</b><span>${T(top[i].team).name}</span><div class="step">${i+1}</div></div>`:'').join('')}</div>
    <p class="small">Klicka för att stänga</p></div></div>`;
 }

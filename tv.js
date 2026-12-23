@@ -41,7 +41,7 @@ function tvLine(){ const el=document.getElementById('tvline'); if(!el) return; c
 // ---------------------------------------------------------------- KOMMENTATORERNA
 const nm = id => surn(D(id).name), tm_ = id => T(D(id).team).name;
 const TVL={
-  start:()=>[`Och där släcks lamporna! ${track().country}s Grand Prix är igång!`,`Iväg! Tjugotvå bilar kastar sig mot första kurvan i ${track().country}.`.replace('Tjugotvå',RACE.cars.length===24?'Tjugofyra':'Tjugotvå')],
+  start:()=>[`Och där släcks lamporna! ${track().country}s ${spTitel()==="Sprint"?"sprint":"Grand Prix"} är igång!`,`Iväg! Tjugotvå bilar kastar sig mot första kurvan i ${track().country}.`.replace('Tjugotvå',RACE.cars.length===24?'Tjugofyra':'Tjugotvå')],
   passLead:e=>[`Ny ledare! ${nm(e.a)} går förbi ${nm(e.b)}!`,`${nm(e.a)} tar över ledningen! ${nm(e.b)} hade inget svar.`,`Där är den! ${nm(e.a)} bromsar sent och är etta!`],
   pass:e=>[`${nm(e.a)} går om ${nm(e.b)} och är uppe på plats ${e.pos}.`,`Snyggt av ${nm(e.a)}! Förbi ${nm(e.b)}.`,`${nm(e.b)} får se sig passerad av ${nm(e.a)}.`,`${nm(e.a)} letade sig in på insidan. Plats ${e.pos} nu.`],
   passMine:e=>D(e.a).team===S.teamId?[`Bra kört av ${nm(e.a)}! Förbi ${nm(e.b)} och upp på plats ${e.pos}.`,`${tm_(e.a)} klättrar. ${nm(e.a)} tar plats ${e.pos}.`]:[`${nm(e.b)} tappar platsen till ${nm(e.a)}.`,`Där kom ${nm(e.a)}. ${nm(e.b)} kunde inte hålla emot.`],
@@ -53,7 +53,7 @@ const TVL={
   contact:e=>[`Kontakt! ${nm(e.a)} och ${nm(e.b)} går ihop!`,`Där small det mellan ${nm(e.a)} och ${nm(e.b)}. Det blir säkert en titt från domarna.`],
   pit:e=>e.issue>2?[`Problem i depån för ${nm(e.a)}! ${e.stat.toFixed(1).replace('.',',')} sekunder.`]:[`${nm(e.a)} går in och byter till ${COMPOUNDS[e.to].n.toLowerCase()}.`,`Stopp för ${nm(e.a)}. ${e.stat.toFixed(1).replace('.',',')} sekunder, det är godkänt.`],
   fl:e=>[`Snabbaste varvet går till ${nm(e.a)}.`], lastlap:()=>{ const o=RACE.cars.filter(c=>!c.out).sort((a,b)=>a.t-b.t); return o[1]&&o[1].t-o[0].t<1.5?[`Sista varvet, och det skiljer nästan ingenting mellan ${nm(o[0].id)} och ${nm(o[1].id)}!`]:[`Sista varvet. ${nm(o[0].id)} kan nästan se målflaggan.`]; },
-  win:e=>[`${nm(e.a)} vinner ${track().country}s Grand Prix! Vilken körning!`,`Målflagg! Segern går till ${nm(e.a)} och ${tm_(e.a)}!`]
+  win:e=>[`${nm(e.a)} vinner ${track().country}s ${spTitel()==="Sprint"?"sprint":"Grand Prix"}! Vilken körning!`,`Målflagg! Segern går till ${nm(e.a)} och ${tm_(e.a)}!`]
 };
 const TVX={ duel:['Han måste spara batteri till nästa raka, annars går det inte.','Problemet är den smutsiga luften. Framdäcken överhettas direkt.','Jag hade väntat ett varv till. Däcken håller inte för två försök.'], sc:['För alla som inte har stoppat är det här en gåva.','Nu avgörs racet på depåmuren.'], crash:['Han tappade bakvagnen mitt i kurvan. Då finns inget att göra.','Det viktigaste är att föraren kliver ur själv.'], passLead:['Det var däcken. Han hade mycket mer grepp ut ur kurvan.','Helt rätt läge, och inget tvekande.'], pit:['Intressant val. Det tyder på att de siktar på att köra till mål.'] };
 function tvEvent(e){

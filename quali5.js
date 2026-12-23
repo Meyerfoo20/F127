@@ -4,7 +4,7 @@ const q5clk=m=>{ m=Math.max(0,m); return `${String(Math.floor(m)).padStart(2,'0'
 
 // däckväljare: alla däcktyper med antal set, och en markering på det som är snabbast just nu
 function qDackVal(id,cur,fn,dis){ allocInit(); const a=S.weekend.alloc[id]||{}, u=S.weekend.usedSets[id]||{}, b=qBast(); return `<div class="seg qdk">${Object.entries(QTYRE).map(([k,q])=>{ const c=q.c, beg=k==='Su', n=beg?(u.S||[]).length:(a[c]||0)+(c==='S'?0:(u[c]||[]).length), t=qDackTid(k)-qDackTid(b); return `<button class="${cur===k?'on':''} ${k===b?'bast':''} ${n?'':'slut'}" ${dis?'disabled':''} title="${q.n}: ${n} set${k===b?' · snabbast just nu':` · cirka +${t.toFixed(1).replace('.',',')} s`}" onclick="${fn.replace('#',k)}"><i class="tyre sm ${beg?'beg':''}" style="--cc:${COMPOUNDS[c].c}">${c}</i><small>${beg?'beg ':''}${n}</small></button>`; }).join('')}</div>`; }
-const qVaderTips=()=>{ const w=qVatt(), b=qBast(); return b==='Sn'?(w>.05?'Banan är fuktig men slicks är fortfarande snabbast. ':'')+'Banan blir snabbare under passet. Sent ute ger mest grepp men risk för trafik och röd flagg. Begagnade soft sparar nya set till Q3.':`Banan är blöt (${Math.round(w*100)} %). ${QTYRE[b].n} är snabbast. Slicks kostar cirka ${Math.round(qDackTid('Sn')-qDackTid(b))} s per varv och risken att snurra är stor.`; };
+const qVaderTips=()=>{ const w=qVatt(), b=qBast(); return b==='Sn'?(w>.05?'Banan är fuktig men slicks är fortfarande snabbast. ':'')+'Banan blir snabbare under passet. Sent ute ger mest grepp men risk för trafik och röd flagg. Begagnade soft sparar nya set till '+QNAMES[2]+'.':`Banan är blöt (${Math.round(w*100)} %). ${QTYRE[b].n} är snabbast. Slicks kostar cirka ${Math.round(qDackTid('Sn')-qDackTid(b))} s per varv och risken att snurra är stor.`; };
 
 function q5PlanCard(id){
   const p=S.weekend.qplan[id], d=D(id), tm=myTeam(), sets=S.weekend.alloc[id].S;
@@ -31,12 +31,12 @@ function q5Screen(){
    </section>
    <section class="mapzone q5-map">
      <canvas id="qmap"></canvas>
-     <div class="ov-tl"><div class="ov-title"><small>${tr.name} · ${QNAMES[s]} · ${QDUR[s]} min</small><b>${tr.country} Grand Prix</b></div>
+     <div class="ov-tl"><div class="ov-title"><small>${tr.name} · ${QNAMES[s]} · ${QDUR[s]} min</small><b>${tr.country} ${spTitel()}</b></div>
        <div class="ov-flags"><span class="wx">${wxIcon(f.q.prob)} ${f.q.temp}° · Bana ${f.q.track}° · Regn ${f.q.prob}%</span></div><div class="q5-evo"><small>Banans grepp</small><div><i id="qevo"></i></div></div></div>
      <div class="ov-tr"><div id="q4last"></div></div>
      ${live?`<div class="ov-b"><div class="seg speed" id="q4ctl">${q4CtlHTML()}</div></div>`
        :`<div class="ov-b q5-start"><button class="primary big glow" onclick="qStart()">▶ Kör ${QNAMES[s]} live</button><button onclick="runQuali()">⏭ Simulera direkt</button><button onclick="go('overview')">← HQ</button></div>`}
-     <div class="ticker" id="q5tick"><b class="q5-tk">KVALKONTROLL</b><span id="q5tickt">${live?'':'Ställ in planen till höger och starta passet. Du kan ta över bilarna när som helst under passet.'}</span></div>
+     <div class="ticker" id="q5tick"><b class="q5-tk">Kvalkontroll</b><span id="q5tickt">${live?'':'Ställ in planen till höger och starta passet. Du kan ta över bilarna när som helst under passet.'}</span></div>
    </section>
    <section class="side q5-side">
      ${live?`<div class="qme">${tm.drivers.map(id=>`<div class="qm q5-pan" style="--tc:${tm.color}"><div class="qm-h">${helmetSVG(D(id),30)}<b>${D(id).name}</b></div><div id="qm4_${id}" class="qm4"></div></div>`).join('')}</div>`

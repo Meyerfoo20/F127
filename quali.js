@@ -29,9 +29,9 @@ let QLIVE=null, QTIMER=null;
 
 function qInit(){
   const w=S.weekend; w.qplan=w.qplan||{}; allocInit();
-  myTeam().drivers.forEach(id=>{ if(!w.qplan[id]) w.qplan[id]={runs:2,t1:'Su',t2:'Sn',timing:'normal',risk:1}; const p=w.qplan[id]; if(!p.vald&&w.stage==='quali'){ const b=qBast(); p.t1=b==='Sn'?'Su':b; p.t2=b; } });
+  myTeam().drivers.forEach(id=>{ if(!w.qplan[id]) w.qplan[id]={runs:2,t1:'Su',t2:'Sn',timing:'normal',risk:1}; const p=w.qplan[id]; if(!p.vald&&w.stage==='quali'){ const b=qBast(); p.t1=b==='Sn'?'Su':b; p.t2=b; } if(w._sp&&w.stage==='quali'&&w.quali){ if(!p.vald&&p.t2==='Sn') p.t1=w.quali.session<2?'M':'Sn'; if(!p.rv) p.runs=w.quali.session<2?2:1; } });
 }
-function qSet(id,k,v){ qInit(); if(k==='runs'||k==='risk') v=+v; S.weekend.qplan[id][k]=v; if(k==='t1'||k==='t2') S.weekend.qplan[id].vald=1; save(); render(); }
+function qSet(id,k,v){ qInit(); if(k==='runs'||k==='risk') v=+v; S.weekend.qplan[id][k]=v; if(k==='t1'||k==='t2') S.weekend.qplan[id].vald=1; if(k==='runs') S.weekend.qplan[id].rv=1; save(); render(); }
 
 function qLap(d, tyreKey, risk, minuteGlobal){
   const t=T(d.team), tr=track(), w=S.weekend.weather.rain, r=risk;
@@ -58,8 +58,8 @@ function qSimulate(session){
   act.forEach(d=>{
     let plan;
     if(d.team===S.teamId){ plan={...S.weekend.qplan[d.id]}; plan.runs=+plan.runs; plan.risk=+plan.risk; }
-    else { const strong=rank(d.team)<=3 && session===0; plan={runs:strong?1:2, t1:qAiDack(session<2&&rank(d.team)<=2&&Math.random()<0.4?'M':'Su'), t2:qAiDack('Sn'), timing:pick(['normal','late','late','early']), risk:session===2?pick([1,1,2]):1}; }
-    const list=[]; let last=dur-QTIMING[plan.timing].off+rnd(-0.6,0.6); if(plan.runs===2) last=Math.min(Math.max(last,kor+rnd(.5,1.1)),dur-qUtT()-.12); last=Math.min(last,dur-qUtT()-rnd(.05,.4));
+    else { const strong=rank(d.team)<=3 && session===0; plan={runs:strong?1:2, t1:qAiDack(session<2&&rank(d.team)<=2&&Math.random()<0.4?'M':'Su'), t2:qAiDack('Sn'), timing:pick(['normal','late','late','early']), risk:session===2?pick([1,1,2]):1}; if(S.weekend._sp){ if(session) plan.runs=1; plan.t1=session<2&&rank(d.team)<=5&&Math.random()<.75?qAiDack('M'):plan.t2; } }
+    const list=[]; let last=Math.max(.4,dur-QTIMING[plan.timing].off+rnd(-0.6,0.6)); if(plan.runs===2) last=Math.min(Math.max(last,kor+rnd(.5,1.1)),dur-qUtT()-.12); last=Math.min(last,dur-qUtT()-rnd(.05,.4));
     if(plan.runs===2) list.push({start:rnd(.4,Math.max(.5,last-kor)),tyre:plan.t1});
     list.push({start:last,tyre:plan.runs===2?plan.t2:plan.t1});
     list.forEach(r=>{ const tk=qUseSet(d.id,r.tyre); runs.push({d, start:r.start, tyre:tk, risk:plan.risk}); });
@@ -131,7 +131,7 @@ function qTick(){
   QLIVE.clock += 0.05*QLIVE.speed;            // ≈0,5 kvalminuter per sekund vid 1× (Q1 ≈ 36 s)
   const end=QLIVE.sim.dur+2;
   qDraw();
-  if(QLIVE.clock>=end){ qStop(); const sim=QLIVE.sim; QLIVE=null; qApply(sim); render(); toast(`${QNAMES[sim.session]} klart!`); }
+  if(QLIVE.clock>=end){ qStop(); const sim=QLIVE.sim, nn=QNAMES[sim.session]; QLIVE=null; qApply(sim); render(); toast(`${nn} klart!`); }
 }
 function qState(){
   const L=QLIVE, now=L.clock, st={}, best={}, last={}, pb={}, bestSec=[1e9,1e9,1e9]; let flag='green', redT=-1;
@@ -187,7 +187,7 @@ qualiScreen = function(){
     return `<div class="quali2"><section class="card qside"><div class="qtabs">${QNAMES.map(n=>`<span class="done">${n}</span>`).join('')}</div>
       <div class="pole" style="--tc:${teamColor(pole.team)}"><small>POLE POSITION</small>${helmetSVG(pole,120)}<b>${pole.name}</b><span>${fmt(q.times[pole.id][2])}</span></div>
       <div class="mygrid">${tm.drivers.map(id=>`<div>${helmetSVG(D(id),36)}<span>${D(id).name.split(' ').slice(-1)}</span><b>P${S.weekend.grid.indexOf(id)+1}</b></div>`).join('')}</div>
-      <button class="primary big glow wide" onclick="toRace()">Till racet ▶</button></section>
+      <button class="primary big glow wide" onclick="toRace()">Till racet</button></section>
       <section class="card"><h2>Slutresultat kval</h2><div class="qrows">${rows.map((d,i)=>{const t=q.times[d.id]||[];return `<div class="qrow ${d.team===S.teamId?'me':''}" style="--tc:${teamColor(d.team)}"><b class="qp">${i+1}</b><i class="tw-bar"></i>${helmetSVG(d,26)}<span class="qn">${d.name}</span><small>${T(d.team).short}</small>${[0,1,2].map(k=>`<span class="qt">${t[k]&&t[k]<900?fmt(t[k]):t[k]?'—':''}</span>`).join('')}<span class="qg"></span></div>`}).join('')}</div></section></div>`; }
   const live=!!QLIVE;
   const mine=tm.drivers.filter(id=>!q.out.includes(id));

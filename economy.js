@@ -25,7 +25,7 @@ closeWeekend = (function(orig){ return function(){
 
 // visa intäkten direkt i resultatpanelen efter målgång
 drawRace = (function(orig){ return function(){
-  orig(); if(!RACE || !RACE.done) return;
+  orig(); if(!RACE || !RACE.done || RACE.sprint) return;
   const box=document.querySelector('#ctrl .res'); if(!box || box.querySelector('.payout')) return;
   const p=payoutFor(S.teamId); if(!p) return;
   const el=document.createElement('div'); el.className='payout';

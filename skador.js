@@ -26,7 +26,7 @@ function skadaSlut(d,tyst){ // frisk igen
   if(i<0&&t.id!==S.teamId){ i=overall(D(t.drivers[0]))<=overall(D(t.drivers[1]))?0:1; ut=D(t.drivers[i]); if(overall(ut)>overall(d)) i=-1; }
   if(i<0){ if(inn) inn.vikarie=null; const res=tillReserv(d); if(!tyst) news(`${d.name} är frisk igen, men platsen hos ${t.name} är upptagen. ${res?'Blir reservförare.':'Letar nytt stall.'}`); return; }
   const v=ut.vikarie; t.drivers[i]=d.id; d.team=t.id; d.contract=Math.max(d.contract||0,S.season); ut.team=null; ut.vikarie=null; if(v&&v.reserv) tillReserv(ut); if(t.id===S.teamId) S._drv=t.drivers.slice();
-  if(!tyst) news(`${d.name} är frisk och tillbaka i ${t.name} efter ${raceTxt(s.tot)}s frånvaro.`); if(t.id===S.teamId&&!tyst) toast(`${d.name} är tillbaka`);
+  if(!tyst) news(s.avst?`${d.name} har avtjänat sin avstängning och är tillbaka i ${t.name}.`:`${d.name} är frisk och tillbaka i ${t.name} efter ${raceTxt(s.tot)}s frånvaro.`); if(t.id===S.teamId&&!tyst) toast(`${d.name} är tillbaka`);
 }
 const skadeLista = () => Object.values(S.drivers).filter(skadad).sort((a,b)=>a.skada.kvar-b.skada.kvar);
 

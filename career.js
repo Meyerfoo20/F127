@@ -97,7 +97,7 @@ screens.academy = function(){
   const potBar=(d)=>{ const o=overall(d); return `<div class="dv-pot"><span>Betyg <b>${o}</b></span><i><b style="width:${(o-60)/39*100}%"></b><u style="left:${(d.pot-60)/39*100}%"></u></i><span>Potential <b>${d.pot}</b></span></div>`; };
   const myCards=tm.drivers.map(id=>{ const d=D(id), [st,sc]=devStatus(d), [fm,fc]=formOf(d);
     return `<div class="dv-card" style="--tc:${tm.color}">${helmetSVG(d,84)}<div class="dv-b"><div class="dv-h"><b>${d.name}</b><span class="pill ${sc}">${st}</span><span class="pill ${fc}">${fm}</span></div>
-      <small>${d.age} år · moral ${d.morale} · kontrakt t.o.m. ${d.contract}${d.academy?' · 🎓 egen junior':''}</small>${potBar(d)}<div class="dv-stats">${STATS.map(k=>stat(d,k)).join('')}</div></div></div>`; }).join('');
+      <small>${d.age} år · moral ${Math.round(d.morale)} · kontrakt t.o.m. ${d.contract}${d.academy?' · 🎓 egen junior':''}</small>${potBar(d)}<div class="dv-stats">${STATS.map(k=>stat(d,k)).join('')}</div></div></div>`; }).join('');
   const jrCard=j=>{ const o=overall(j), canUp=j.series==='F3'&&o>=70, canF1=j.series==='F2'&&o>=78&&j.age>=18;
     return `<div class="jr-card"><div class="jr-h"><span class="ser ${j.series}">${j.series}</span><b>${j.name}</b><small>${j.nat} · ${j.age} år</small></div>
       ${potBar(j)}<div class="dv-stats">${STATS.map(k=>`<div class="dv-s"><span>${STATN[k]}</span><i><b style="width:${clamp((j[k]-60)/39*100,3,100)}%"></b></i><em>${j[k]}</em></div>`).join('')}</div>

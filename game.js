@@ -22,7 +22,7 @@ let TIMER = null;
 const T = id => S.teams[id];
 const D = id => S.drivers[id];
 const myTeam = () => T(S.teamId);
-const track = () => TRACKS[S.round];
+let track = () => TRACKS[S.round];
 const teamColor = id => id && S.teams[id] ? S.teams[id].color : '#666';
 function overall(d){ return Math.round(d.pace*0.4 + d.race*0.3 + d.tyre*0.15 + d.wet*0.15); }
 function carPerf(team, tr){ const c=team.car; return c.aero*tr.a + c.power*tr.p + c.mech*tr.m; }
@@ -74,7 +74,7 @@ function topbar(){
   const pos = constructorOrder().findIndex(t=>t.id===S.teamId)+1;
   return `<header style="--tc:${tm.color}"><div class="brand"><span class="logo">F1</span> 27 MANAGER</div>
    <div class="hstat"><b style="color:${tm.color}">${tm.name}</b><span>Säsong ${S.season}</span><span>Runda ${Math.min(S.round+1,24)}/24</span><span>P${pos} konstruktör</span><span>Kassa <b>${M(S.money)}</b></span><span>Kostnadstak ${M(S.spent)} / ${M(COST_CAP)}</span></div>
-   <div>${S.round<24?`<button class="primary" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':'Till '+tr.name} ▶</button>`:`<button class="primary" onclick="endSeason()">Avsluta säsongen ▶</button>`}
+   <div>${S.round<24?`<button class="primary" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':'Till '+tr.name}</button>`:`<button class="primary" onclick="endSeason()">Avsluta säsongen</button>`}
    <button class="ghost" onclick="menu()">☰</button></div></header>`;
 }
 
@@ -299,7 +299,7 @@ function practiceScreen(){
    ${SETUP_PARAMS.map((p,i)=>`<div class="slider"><label>${p}</label><input type="range" min="0" max="100" value="${s.vals[i]}" oninput="S.weekend.setup['${id}'].vals[${i}]=+this.value;this.nextElementSibling.textContent=this.value"><b>${s.vals[i]}</b><em>${s.fb?s.fb[i]:''}</em></div>`).join('')}
    <div class="stat"><span>Setup-förtroende</span>${bar(s.conf??0,100,(s.conf??0)>80?'#36c24a':(s.conf??0)>55?'#ffd400':'#e10600')}<b>${s.conf!=null?Math.round(s.conf)+'%':'?'}</b></div>
    <button class="primary" ${s.runs<=0?'disabled':''} onclick="practiceRun('${id}')">Kör körning (${s.runs} kvar)</button></section>`}).join('')}</div>
-   <div class="center"><button class="primary big" onclick="toQuali()">Gå till kvalificering ▶</button></div>`;
+   <div class="center"><button class="primary big" onclick="toQuali()">Gå till kvalificering</button></div>`;
 }
 function practiceRun(id){
   const s=S.weekend.setup[id]; if(s.runs<=0) return;
@@ -337,7 +337,7 @@ function qualiScreen(){
   return `<div class="grid2"><section class="card"><h2>${q.session<3?names[q.session]+' – välj risknivå':'Kvalet klart'}</h2>
   ${q.session<3?tm.drivers.filter(id=>!q.out.includes(id)).map(id=>`<div class="drow"><b>${D(id).name}</b><div class="seg">${['Säker','Normal','Attack'].map((n,i)=>`<button class="${(S.weekend.risk[id]??1)===i?'on':''}" onclick="S.weekend.risk['${id}']=${i};render()">${n}</button>`).join('')}</div></div>`).join('') + (tm.drivers.every(id=>q.out.includes(id))?'<p>Båda dina förare är utslagna.</p>':'')
   + `<button class="primary big" onclick="runQuali()">Kör ${names[q.session]}</button>`
-  : `<p>Pole position: <b>${D(S.weekend.grid[0]).name}</b></p><button class="primary big" onclick="toRace()">Till racet ▶</button>`}
+  : `<p>Pole position: <b>${D(S.weekend.grid[0]).name}</b></p><button class="primary big" onclick="toRace()">Till racet</button>`}
   <p class="small">Säker = färre misstag men långsammare. Attack = snabbare men större risk för fel. Q1: 6 slås ut, Q2: 6 slås ut, Q3: topp 10.</p></section>
   <section class="card"><h2>Tider</h2><table><tr><th>P</th><th>Förare</th><th>Q1</th><th>Q2</th><th>Q3</th></tr>
   ${rows.map((d,i)=>{const t=q.times[d.id]||[];return `<tr class="${d.team===S.teamId?'me':''} ${q.out.includes(d.id)?'dim':''}"><td>${i+1}</td><td>${driverChip(d)}</td>${[0,1,2].map(k=>`<td>${t[k]?fmt(t[k]):''}</td>`).join('')}</tr>`}).join('')}</table></section></div>`;
@@ -455,7 +455,7 @@ function drawRace(){
     const gtxt = c.out?'DNF':i===0?'Ledare':gap>tr.base?`+${Math.floor(gap/tr.base)} varv`:'+'+gap.toFixed(1);
     return `<tr class="${d.team===S.teamId?'me':''} ${c.out?'dim':''}"><td>${i+1}</td><td><small class="${i<c.gridPos?'up':i>c.gridPos?'down':''}">${i<c.gridPos?'▲'+(c.gridPos-i):i>c.gridPos?'▼'+(i-c.gridPos):''}</small></td><td>${driverChip(d)}${RACE.fastest.id===c.id?' 🟣':''}</td><td>${gtxt}</td><td>${i&&!c.out?int.toFixed(1):''}</td><td><i class="tyre" style="--cc:${COMPOUNDS[c.tyre].c}">${c.tyre}</i>${c.pitNext?' →'+c.pitNext:''}</td><td><div class="wear"><i style="width:${clamp(100-c.wear,0,100)}%;background:${c.wear>75?'#e10600':c.wear>50?'#ffd400':'#36c24a'}"></i></div></td><td>${c.last?fmt(c.last):''}</td><td>${c.pits}</td></tr>`;}).join('');
   $('#log').innerHTML = RACE.log.slice(0,40).join('');
-  if(RACE.done){ $('#ctrl').innerHTML = `<h2>Resultat</h2><p>Vinnare: <b>${D(RACE.result[0]).name}</b></p>${myTeam().drivers.map(id=>`<p>${D(id).name}: ${RACE.result.indexOf(id)<RACE.finishers?'P'+(RACE.result.indexOf(id)+1):'DNF'} (+${RACE.pts[id]||0} p)</p>`).join('')}<button class="primary big" onclick="closeWeekend()">Fortsätt ▶</button>`; return; }
+  if(RACE.done){ $('#ctrl').innerHTML = `<h2>Resultat</h2><p>Vinnare: <b>${D(RACE.result[0]).name}</b></p>${myTeam().drivers.map(id=>`<p>${D(id).name}: ${RACE.result.indexOf(id)<RACE.finishers?'P'+(RACE.result.indexOf(id)+1):'DNF'} (+${RACE.pts[id]||0} p)</p>`).join('')}<button class="primary big" onclick="closeWeekend()">Fortsätt</button>`; return; }
   $('#ctrl').innerHTML = `<h2>Kommandon</h2>` + myTeam().drivers.map(id=>{const c=RACE.cars.find(x=>x.id===id);const d=D(id);const pos=ord.indexOf(c)+1;
    if(c.out) return `<div class="dctl"><b>${d.name}</b> – utgått (${c.out})</div>`;
    return `<div class="dctl"><div><b>P${pos} ${d.name}</b> <small>${COMPOUNDS[c.tyre].n}, ${c.age} varv, slit ${Math.round(c.wear)}%</small></div>

@@ -120,7 +120,7 @@ raceScreen = (function(prev){ return function(){
      <section class="card"><h2>Depåstrategi</h2><p class="small">Planera exakt när varje förare ska gå in och vilka däck de ska ha. Strategen följer planen automatiskt under racet, och tar stoppet tidigare vid safety car eller byter till regndäck om vädret slår om. Du kan när som helst ta över från pitväggen.</p>
        ${tyreInfoHTML(track())}<div class="planners">${myTeam().drivers.map(plannerCard).join('')}</div>
        <div class="sugg ov">${ovtMeter(track().ovt)}<span>${ovtTip(track().ovt)}</span></div>
-       <button class="primary big glow wide" onclick="startRace()">🚦 Starta racet</button></section>
+       <button class="primary big glow wide" onclick="startRace()">Starta racet</button></section>
    </div></div>`;
 }; })(raceScreen);
 

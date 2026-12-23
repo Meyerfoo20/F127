@@ -8,7 +8,7 @@ q5Screen = function(){
   return `<div class="h24 h24q rgrid q5" style="--tc:${tm.color}">
    <section class="mapzone q5-map h24-stage"><canvas id="qmap" title="Dra för att vrida kameran · klicka på en bil för att följa den · scrolla för att zooma · dubbelklicka för standardvinkel"></canvas></section>
    <header class="h24-top">
-     <div class="h24-gp">${trackSVG(tr.id,30,'#fff')}<div><small>${tr.name} · ${QNAMES[s]} · ${QDUR[s]} min</small><b>${tr.country} Grand Prix</b></div></div>
+     <div class="h24-gp">${trackSVG(tr.id,30,'#fff')}<div><small>${tr.name} · ${QNAMES[s]} · ${QDUR[s]} min</small><b>${tr.country} ${spTitel()}</b></div></div>
      <div class="h24-cam" id="h24cam"></div>
      <div class="h24-flagwrap"><span id="qflag"><span class="flag g">${live?'GRÖN':'REDO'}</span></span></div>
      <div class="h24-wx"><span class="wx">${wxIcon(f.q.prob)} ${f.q.temp}° · Bana ${f.q.track}° · Regn ${f.q.prob}%</span></div>
@@ -21,7 +21,7 @@ q5Screen = function(){
      <div id="qlive" class="qlive">${live?'':idle}</div>
    </section>
    <aside class="h24-right">
-     <div class="h24-mini"><canvas id="h24qmini"></canvas><small>BANKARTA</small></div>
+     <div class="h24-mini"><canvas id="h24qmini"></canvas><small>Bankarta</small></div>
      <div class="ov-tr"><div id="q4last"></div></div>
      <div class="logbox q5-log"><h3>${live?'Teamradio':'Tips'}</h3>${live?'<ul id="qradio" class="q4-radio"></ul><h3>Händelser</h3><ul id="qfeed" class="qfeed"></ul>'
        :'<p class="q5-tip">'+qVaderTips()+'</p>'}</div>
@@ -32,7 +32,7 @@ q5Screen = function(){
      <div class="h24-mid">
        ${live?`<div class="ov-b"><div class="seg speed" id="q4ctl">${q4CtlHTML()}</div></div>`
          :`<div class="ov-b q5-start"><button class="primary big glow" onclick="qStart()">▶ Kör ${QNAMES[s]} live</button><button onclick="runQuali()">⏭ Simulera direkt</button><button onclick="go('overview')">← HQ</button></div>`}
-       <div class="ticker" id="q5tick"><b class="q5-tk">KVALKONTROLL</b><span id="q5tickt">${live?'':'Ställ in planen och starta passet. Du kan ta över bilarna när som helst under passet.'}</span></div>
+       <div class="ticker" id="q5tick"><b class="q5-tk">Kvalkontroll</b><span id="q5tickt">${live?'':'Ställ in planen och starta passet. Du kan ta över bilarna när som helst under passet.'}</span></div>
      </div>
    </div></div>`;
 };

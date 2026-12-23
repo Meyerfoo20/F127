@@ -53,9 +53,9 @@ screens.overview = function(){
    ${S.round<24?`<section class="hq-hero" style="--tc:${tm.color}">
      <div class="hq-info"><small>Runda ${S.round+1} av 24 · Nästa race</small><h1>${tr.country}<br>Grand Prix</h1><p>${tr.name} · ${tr.laps} varv${SPRINTS.includes(tr.id)?' · <span class="tag">SPRINT</span>':''}</p>
        <div class="hq-chips"><span><i>Aero</i>${Math.round(tr.a*100)}%</span><span><i>Motor</i>${Math.round(tr.p*100)}%</span><span><i>Grepp</i>${Math.round(tr.m*100)}%</span><span class="ovchip"><i>Omkörning</i>${ovtMeter(tr.ovt)}</span><span><i>Slitage</i>${degTxt(tr)}</span><span><i>Regn</i>${Math.round(tr.rain*100)}%</span></div>
-       ${tyreInfoHTML(tr)}<button class="primary big glow" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':'Starta tävlingshelgen'} ▶</button></div>
+       ${tyreInfoHTML(tr)}<button class="primary big glow" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':'Starta tävlingshelgen'}</button></div>
      <div class="hq-map">${trackSVG(tr.id,260,tm.color)}<div class="hq-rank">Din bil här: <b>#${trRank}</b> av ${Object.keys(S.teams).length}</div></div>
-   </section>`:`<section class="hq-hero"><div class="hq-info"><h1>Säsongen är slut</h1><button class="primary big glow" onclick="endSeason()">Avsluta säsongen ▶</button></div></section>`}
+   </section>`:`<section class="hq-hero"><div class="hq-info"><h1>Säsongen är slut</h1><button class="primary big glow" onclick="endSeason()">Avsluta säsongen</button></div></section>`}
    <div class="kpis">${kpi('Konstruktör','P'+pos,tm.points+' poäng')}${kpi('Bästa förare','P'+(dor.findIndex(d=>d.team===S.teamId)+1),dor.find(d=>d.team===S.teamId).name)}${kpi('Bil','#'+carRank,'betyg '+carOverall(tm).toFixed(1))}${kpi('Kassa',M(S.money),'',S.money<0?'neg':'')}
      <div class="kpi ringk">${ring(S.spent,COST_CAP,S.spent>COST_CAP*0.9?'#e10600':tm.color,70,Math.round(S.spent/COST_CAP*100)+'%')}<div><small>Kostnadstak</small><span>${M(S.spent)} / ${M(COST_CAP)}</span></div></div></div>
    <div class="hq-grid">
@@ -146,7 +146,7 @@ screens.calendar = function(){
    return `<div class="cal2 ${i===S.round?'cur':''} ${r?'done':''} ${i>S.round?'fut':''}" style="--tc:${tm.color}"><div class="c2-n">${String(i+1).padStart(2,'0')}</div>
     <div class="c2-map">${trackSVG(t.id,110,i===S.round?tm.color:r?'#888':'#ddd')}</div>
     <b>${t.country}${SPRINTS.includes(t.id)?' <span class="tag">S</span>':''}</b><small>${t.name} · ${t.laps} varv · ${t.tyre?t.tyre.stops+' stopp':''}</small>
-    ${w?`<div class="c2-w">${helmetSVG(w,26)}<span>${w.name.split(' ').slice(-1)}</span><em>${my?'Du P'+my:'Du DNF'}</em></div>`:i===S.round?`<button class="primary sm" onclick="openWeekend()">Nästa race ▶</button>`:'<div class="c2-w fut"><span>Kommande</span></div>'}<div class="c2-ov">${ovtMeter(t.ovt)}</div></div>`}).join('')}</div>`;
+    ${w?`<div class="c2-w">${helmetSVG(w,26)}<span>${w.name.split(' ').slice(-1)}</span><em>${my?'Du P'+my:'Du DNF'}</em></div>`:i===S.round?`<button class="primary sm" onclick="openWeekend()">Nästa race</button>`:'<div class="c2-w fut"><span>Kommande</span></div>'}<div class="c2-ov">${ovtMeter(t.ovt)}</div></div>`}).join('')}</div>`;
 };
 
 // ---------- Träning ----------
@@ -160,7 +160,7 @@ practiceScreen = function(){
      <button class="primary wide" ${s.runs<=0?'disabled':''} onclick="practiceRun('${id}')">▶ Kör långkörning</button></section>`}).join('')}
    <section class="pinfo card"><h2>Så funkar det</h2><p>Ställ in reglagen och kör. Föraren säger om varje inställning ska <b>höjas</b> eller <b>sänkas</b>. Ju närmare idealet, desto högre setup-förtroende – upp till ~0.55 s snabbare per varv i kval och race.</p>
      <p class="small">Simulatornivå (${tm.fac.sim}/5) och tävlingsingenjör (${S.staff.eng.r}) avgör hur exakt feedbacken är.</p>
-     <button class="primary big glow wide" onclick="toQuali()">Gå till kvalificering ▶</button></section></div>`;
+     <button class="primary big glow wide" onclick="toQuali()">Gå till kvalificering</button></section></div>`;
 };
 
 // ---------- Kval ----------
@@ -178,7 +178,7 @@ qualiScreen = function(){
       <div class="sugg ov">${ovtMeter(track().ovt)}<span>${ovtTip(track().ovt)}</span></div><p class="small">Säker = färre misstag men långsammare. Attack = snabbare men större risk. Q1: 6 slås ut · Q2: 6 slås ut · Q3: topp 10 om pole.</p>`
     :`<div class="pole" style="--tc:${teamColor(D(S.weekend.grid[0]).team)}"><small>POLE POSITION</small>${helmetSVG(D(S.weekend.grid[0]),110)}<b>${D(S.weekend.grid[0]).name}</b><span>${fmt(q.times[S.weekend.grid[0]][2])}</span></div>
       <div class="mygrid">${tm.drivers.map(id=>`<div>${helmetSVG(D(id),36)}<span>${D(id).name.split(' ').slice(-1)}</span><b>P${S.weekend.grid.indexOf(id)+1}</b></div>`).join('')}</div>
-      <button class="primary big glow wide" onclick="toRace()">Till racet ▶</button>`}</section>
+      <button class="primary big glow wide" onclick="toRace()">Till racet</button>`}</section>
    <section class="card qtable"><h2>Tidtagning ${q.session?names[last]:''}</h2><div class="qrows">
     ${rows.map((d,i)=>{const t=q.times[d.id]||[]; const lt=t[last]; const out=q.out.includes(d.id); return `${i===cut&&q.session<3?'<div class="qcut">UTSLAGNINGSZON</div>':''}<div class="qrow ${d.team===S.teamId?'me':''} ${out?'out':''}" style="--tc:${teamColor(d.team)}"><b class="qp">${i+1}</b><i class="tw-bar"></i>${helmetSVG(d,26)}<span class="qn">${d.name}</span><small>${T(d.team).short}</small>
      ${[0,1,2].map(k=>`<span class="qt ${k===last?'cur':''}">${t[k]?fmt(t[k]):''}</span>`).join('')}<span class="qg">${lt&&best&&i?'+'+(lt-best).toFixed(3):''}</span></div>`}).join('')}</div></section></div>`;
@@ -194,7 +194,7 @@ raceScreen = (function(prev){ return function(){
       <div class="tyrepick">${Object.keys(COMPOUNDS).map(c=>`<button class="${cur===c?'on':''}" onclick="tyreMemory['${id}']='${c}';render()"><i class="tyre lg" style="--cc:${COMPOUNDS[c].c}">${c}</i><small>${COMPOUNDS[c].n}</small></button>`).join('')}</div></div>`}).join('')}
     <div class="sugg">💡 <b>Strategens förslag:</b> ${suggestStrategy()}</div><div class="sugg ov">${ovtMeter(track().ovt)}<span>${ovtTip(track().ovt)}</span></div>
     <div class="wxbox">${weatherTxt(S.weekend.weather.rain)} · Regnrisk ${Math.round(track().rain*100)}% · Slitage ${track().wear>1.15?'högt':track().wear<0.95?'lågt':'medel'} · Minst två torrdäcksblandningar i torrt race</div>
-    <button class="primary big glow wide" onclick="startRace()">🚦 Starta racet</button></section></div>`;
+    <button class="primary big glow wide" onclick="startRace()">Starta racet</button></section></div>`;
 }; })(raceScreen);
 
 // Strategen sköter depåstopp som standard (kan stängas av per förare under racet)
