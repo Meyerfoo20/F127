@@ -1,7 +1,7 @@
-// ================= F1 27 Manager – Skador: varje krasch ger 8 % risk att föraren missar 2–8 race =================
+// ================= F1 27 Manager – Skador: varje krasch ger 6 % risk att föraren missar 2–8 race =================
 // Gäller alla förare, i race, sprint och kval. Ditt stall använder reservföraren, annars den bästa lediga föraren.
 // AI-stallen tar in en ledig förare. Den skadade får tillbaka sin plats när hen är frisk, även efter ett säsongsskifte.
-const SKADA_P=.08, SKADA_MIN=2, SKADA_MAX=8;
+const SKADA_P=.06, SKADA_MIN=2, SKADA_MAX=8;
 const skadad = d => !!(d&&d.skada&&d.skada.kvar>0);
 const skadaRulla = () => Math.random()<SKADA_P?ri(SKADA_MIN,SKADA_MAX):0;
 const raceTxt = n => n===1?'1 race':n+' race';
