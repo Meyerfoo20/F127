@@ -274,11 +274,11 @@ lapHook(null, ()=>{
 });
 
 // ---------------------------------------------------------------- Pausfrågor: alltid PÅ vid varje nytt race, kan stängas av under racet
-startRace = (function(orig){ return function(){ S.settings=S.settings||{}; ['sc','wx','pit'].forEach(k=>delete S.settings['pause_'+k]); orig(); }; })(startRace);
+startRace = (function(orig){ return function(){ S.settings=S.settings||{}; orig(); }; })(startRace);
 function pauseToggle(k){ S.settings=S.settings||{}; S.settings['pause_'+k]=!pauseOn(k); save(); document.querySelectorAll(`.pz button[data-k="${k}"]`).forEach(b=>b.classList.toggle('on',pauseOn(k))); }
 raceScreen = (function(orig){ return function(){
   const h=orig(); if(!RACE||RACE.done) return h;
-  const chips=`<div class="pz" title="Frågor under racet – slås på igen inför varje nytt race"><span>Frågor:</span>${[['sc','SC/VSC'],['wx','Väder'],['pit','Depåstopp']].map(([k,n])=>`<button data-k="${k}" class="${pauseOn(k)?'on':''}" onclick="pauseToggle('${k}')">${n}</button>`).join('')}</div>`;
+  const chips=`<div class="pz" title="Racet pausas och frågar dig. Är de av rullar racet vidare och strategen följer planen"><span>Pausa vid:</span>${[['sc','SC/VSC'],['wx','Väder'],['pit','Depåstopp']].map(([k,n])=>`<button data-k="${k}" class="${pauseOn(k)?'on':''}" onclick="pauseToggle('${k}')">${n}</button>`).join('')}</div>`;
   return h.replace('title="Simulera till mål">⏭</button></div>','title="Simulera till mål">⏭</button></div>'+chips);
 }; })(raceScreen);
 

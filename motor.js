@@ -88,7 +88,8 @@ function ersFuel(c,j,type){
 }
 
 function scOut(kind){ const R=RACE; if(R.sc||(kind==='vsc'&&R.vsc)) return; if(kind==='sc'){ R.sc=ri(3,5); R.vsc=0; rlog('🟨 SAFETY CAR'); } else { R.vsc=2; rlog('🟨 Virtuell safety car'); }
-  raceEvent(kind,{t:R.clk1}); if(TIMER&&!R.fastSim&&pauseOn('sc')&&myTeam().drivers.some(id=>{ const c=R.cars.find(x=>x.id===id); return c&&!c.out; })&&R.lap<R.laps){ R._scAsked=R.lap; pauseFor('sc',{}); } }
+  raceEvent(kind,{t:R.clk1}); if(TIMER&&!R.fastSim&&pauseOn('sc')&&myTeam().drivers.some(id=>{ const c=R.cars.find(x=>x.id===id); return c&&!c.out; })&&R.lap<R.laps){ R._scAsked=R.lap; pauseFor('sc',{}); }
+  else if(TIMER&&!R.fastSim&&!pauseOn('sc')&&R.lap<R.laps) toast(`${kind==='sc'?'Säkerhetsbil ute':'Virtuell säkerhetsbil'}. Ett stopp kostar mindre tid nu.`); }
 
 function advance(j){
   const R=RACE, tr=track(), I=segInfo(), w=I.w[j], ty=I.type[j], neutral=R.sc||R.vsc, wet=S.weekend.weather.rain;

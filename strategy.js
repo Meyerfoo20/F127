@@ -156,6 +156,9 @@ pitOrder = (function(orig){ return function(id,comp){
     return; }
   if(n.lap-RACE.lap<=2){ n.done=true; return; }
   if(RACE.decision && RACE.decision.kind==='sc'){ n.done=true; c.replan=null; return; }   // under SC: planens nästa stopp tas nu                   // i praktiken det planerade stoppet
+  if(!RACE.decision && !pauseOn('pit')){                          // utan frågor: håller det nya däcket i mål stryks planens stopp, annars ligger det kvar
+    c.replan=null; const kvar=RACE.laps-RACE.lap, mal=COMPOUNDS[comp].dry&&S.weekend.weather.rain<.12&&rodLiv(id,comp,0)>=kvar;
+    if(mal){ n.done=true; rlog(`📻 ${surn(D(id).name)}: ${COMPOUNDS[comp].n} håller i mål. Stoppet på varv ${n.lap} stryks.`); } return; }
   c.replan={lap:n.lap,c:n.c};
   if(!RACE.decision) pauseFor('replan',{ids:[id]});
 }; })(pitOrder);
@@ -195,7 +198,7 @@ qualiScreen = (function(orig){ return function(){ const f=getFC(); return orig()
 
 // ---------- Autopaus: safety car / VSC, väderskifte och planerat depåvarv ----------
 const PAUSE_KINDS = { sc:'Safety car / VSC', wx:'Väderskifte', pit:'Planerat depåvarv' };
-function pauseOn(k){ return !(S.settings && S.settings['pause_'+k]===false); }
+function pauseOn(k){ return !!(S.settings && S.settings['pause_'+k]===true); } // racet rullar vidare om du inte själv har slagit på frågorna
 function pauseFor(kind, info){
   if(!RACE.decision) RACE.resumeMs = TIMER ? RACE_MS : 0; clearInterval(TIMER); TIMER=null; RACE.decision={kind,info};
   setTimeout(()=>{ raceSpeed(0); decisionModal(); },0);
