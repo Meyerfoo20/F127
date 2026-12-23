@@ -4,7 +4,7 @@ function qMapPts(){ return trackShape(track().id); }
 function qPosOnTrack(frac){ const p=qMapPts(), n=p.length, f=((frac%1)+1)%1, i=Math.floor(f*n), j=(i+1)%n, t=f*n-i; return [p[i][0]+(p[j][0]-p[i][0])*t, p[i][1]+(p[j][1]-p[i][1])*t]; }
 // var befinner sig varje bil just nu (0..1 längs banan)?
 function qCarFrac(id, X){
-  const o=X.st[id]; if(!o) return null; const now=QLIVE.clock, lapMin=track().base/60;
+  const o=X.st[id]; if(!o) return null; const now=QLIVE.clock, lapMin=qLapMin();
   if(o.s==='fly') return (now-o.t0)/lapMin;
   if(o.s==='out'){ const ev=QLIVE.sim.events.find(e=>e.id===id&&e.type==='out'&&e.t<=now&&e.t>now-Q_OUT-0.01); return ev?0.15+((now-ev.t)/Q_OUT)*0.85:null; }
   if(o.s==='in'){ const ev=[...QLIVE.sim.events].reverse().find(e=>e.id===id&&e.type==='lap'&&e.t<=now); return ev?Math.min(0.97,(now-ev.t)/1.4*0.85):null; }
@@ -38,7 +38,7 @@ function qMapDraw(X){
 function qMyState(id,X){ const o=X.st[id]||{s:'garage'}; return o.s; }
 function qSetsLeft(id){ allocInit(); return S.weekend.alloc[id].S; }
 function qSendOut(id){
-  if(!QLIVE) return; const L=QLIVE, now=L.clock, d=D(id), s=L.sim.session, lapMin=track().base/60;
+  if(!QLIVE) return; const L=QLIVE, now=L.clock, d=D(id), s=L.sim.session, lapMin=qLapMin();
   const X=qState(); if(X.flag==='red') return toast('Röd flagg – vänta tills banan öppnar.');
   if(qMyState(id,X)!=='garage') return toast(`${d.name.split(' ').pop()} är redan ute.`);
   if(now+Q_OUT>L.sim.dur) return toast('För sent – flaggan går innan utvarvet är klart.');
@@ -67,7 +67,7 @@ qDraw = (function(orig){ return function(){
   const ce=document.getElementById('qcutinfo'); if(ce) ce.innerHTML = s<2 ? `<small>Gräns för ${QNAMES[s+1]} (P${cut})</small><b>${cutT?fmt(cutT):'Ingen tid än'}</b>` : `<small>Pole just nu</small><b>${X.best[order[0]]?fmt(X.best[order[0]]):'—'}</b>`;
   myTeam().drivers.forEach(id=>{ const el=document.getElementById('qme_'+id); if(!el) return; const out=!L.sim.ids.includes(id);
     if(out){ if(!el._o){ el._o=1; el.innerHTML=`<div class="qm-st x">Utslagen</div>`; } return; }
-    const p=order.indexOf(id)+1, b=X.best[id], st=qMyState(id,X), danger=s<2&&(p>cut||!b), lapMin=track().base/60;
+    const p=order.indexOf(id)+1, b=X.best[id], st=qMyState(id,X), danger=s<2&&(p>cut||!b), lapMin=qLapMin();
     const stTxt={garage:'I garaget',out:'Utvarv',fly:'Flygande varv',in:'Invarv',crash:'Kraschad'}[st];
     let prog=''; if(st==='fly'){ const o=X.st[id]; const f=Math.min(1,(L.clock-o.t0)/lapMin); prog=`<i class="qm-prog"><b style="width:${f*100}%"></b><u style="left:33.3%"></u><u style="left:66.6%"></u></i>`; }
     const gapC = cutT&&b ? (b-cutT) : null;

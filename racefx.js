@@ -7,7 +7,7 @@ const qq = t => `”${t}”`;
 // 2 + 4: marginal till flaggan och släpvind-knapp i förarpanelen
 q4Panel = (function(orig){ return function(id,X){
   const parts=orig(id,X); const L=QLIVE, r=L&&L.mr[id]; if(!r) return parts;
-  const now=L.clock, dur=L.sim.dur, od={charge:1.75,normal:1.4,push:1.15}[r.outMode], s2=m=>Math.round(m*60);
+  const now=L.clock, dur=L.sim.dur, od=qUtT(r.outMode), s2=m=>Math.round(m*60);
   let line='';
   if(r.ph==='gar'){ const last=dur-od-now; line= last>0 ? `<div class="fx-flag ${last<1?'warn':''}">⏱ Sista chans att gå ut om <b>${q5clk(last)}</b></div>` : `<div class="fx-flag bad">🏁 För sent att gå ut</div>`; }
   else if(r.ph==='out'||r.ph==='cool'){ const m=s2(dur-r.t1); line= m>=0 ? `<div class="fx-flag ${m<6?'warn':'ok'}">✔ Hinner över linjen: <b>${m} s</b> marginal</div>` : `<div class="fx-flag bad">✖ Hinner inte – ${-m} s för sent</div>`; }

@@ -9,10 +9,10 @@ function allocInit(){
 const setWearRun = c => Math.round(COMPOUNDS[c].wear*track().wear*0.85*3.2);   // ett kvalförsök ≈ utvarv + varv + invarv
 // kval: tar ett nytt eller begagnat set och returnerar typen som körs
 function qUseSet(id, key){
-  allocInit(); const a=S.weekend.alloc[id], u=S.weekend.usedSets[id]; const c=key==='M'?'M':'S';
+  allocInit(); const a=S.weekend.alloc[id], u=S.weekend.usedSets[id]; const c=(QTYRE[key]||{c:'S'}).c;
   if(key==='Su' && u.S.length){ u.S.sort((x,y)=>x-y); u.S[0]+=setWearRun('S'); return 'Su'; }
   if(a[c]>0){ a[c]--; u[c].push(setWearRun(c)); return key==='Su'?'Sn':key; }
-  if(u[c].length){ u[c].sort((x,y)=>x-y); u[c][0]+=setWearRun(c); return c==='S'?'Su':'M'; }
+  if(u[c].length){ u[c].sort((x,y)=>x-y); u[c][0]+=setWearRun(c); return c==='S'?'Su':c; }
   return key;
 }
 // race: tar ett set av vald typ – nytt om det finns, annars minst slitna begagnade

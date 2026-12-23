@@ -24,7 +24,7 @@ q5Screen = function(){
      <div class="h24-mini"><canvas id="h24qmini"></canvas><small>BANKARTA</small></div>
      <div class="ov-tr"><div id="q4last"></div></div>
      <div class="logbox q5-log"><h3>${live?'Teamradio':'Tips'}</h3>${live?'<ul id="qradio" class="q4-radio"></ul><h3>Händelser</h3><ul id="qfeed" class="qfeed"></ul>'
-       :'<p class="q5-tip">Banan blir snabbare under passet – sent ute ger mest grepp men risk för trafik och röd flagg. Begagnade soft sparar nya set till Q3. Medium i Q1 sparar däck men kostar ~0,7 s.</p>'}</div>
+       :'<p class="q5-tip">'+qVaderTips()+'</p>'}</div>
    </aside>
    <div class="h24-dock">
      <div class="side q5-side">${live?`<div class="qme">${tm.drivers.map(id=>`<div class="qm q5-pan qt${(H24.qtab||{})[id]||0}" data-id="${id}" style="--tc:${tm.color}"><div class="qm-h">${helmetSVG(D(id),30)}<b>${D(id).name}</b></div>${h24Tabs(id,(H24.qtab||{})[id]||0,['Live','Inställningar'],'h24QTab')}<div id="qm4_${id}" class="qm4"></div></div>`).join('')}</div>`
@@ -46,7 +46,7 @@ q4Push = function(...evs){ evs.forEach(e=>QLIVE.sim.events.push(e)); QLIVE.sim.e
 // och kör till boxen. Avbrutna varv och nedkylningsvarv fortsätter från där bilen faktiskt är.
 function qCarPos(id,X){
   const o=X.st[id]; if(!o||!QLIVE||o.s==='garage') return null; if(QLIVE.mr&&QLIVE.mr[id]&&['gar','tune'].includes(QLIVE.mr[id].ph)) return null;
-  const now=QLIVE.clock, lapMin=track().base/60, laneMin=lapMin*PIT_LEN*2.6;
+  const now=QLIVE.clock, lapMin=qLapMin(), laneMin=lapMin*PIT_LEN*2.6;
   const evs=QLIVE.sim.events.filter(e=>e.id===id&&['out','fly','lap','in','abort','crash'].includes(e.type));
   let li=-1; evs.forEach((e,i)=>{ if(e.t<=now) li=i; }); if(li<0) return null; const ev=evs[li];
   const flyBefore=t=>{ for(let i=li;i>=0;i--) if(evs[i].type==='fly'&&evs[i].t<=t) return evs[i]; return null; };
@@ -54,14 +54,14 @@ function qCarPos(id,X){
   if(o.s==='fly'||ev.type==='fly') return {f:(now-ev.t)/lapMin};
   if(ev.type==='crash') return {f:posAt(ev.t), stop:true};
   // var var bilen när det här segmentet började, och vart är den på väg?
-  const prev=evs[li-1], fromBox=ev.type==='out' && (!prev||prev.type==='in'||prev.type==='abort');
+  const prev=evs[li-1], fromBox=ev.type==='out' && !ev.hem&&(!prev||prev.type==='in'||prev.type==='abort');
   const nxt=evs.slice(li+1).find(e=>e.type==='fly'||e.type==='in');
   const mr=QLIVE.mr&&QLIVE.mr[id];
   let goal, tEnd;
   if(nxt){ goal=nxt.type; tEnd=nxt.t; }
   else if(mr&&(mr.ph==='cool'||mr.ph==='out')){ goal='fly'; tEnd=mr.t1; }
   else if(mr&&mr.ph==='in'){ goal='in'; tEnd=mr.t1; }
-  else { goal=ev.type==='out'?'fly':'in'; tEnd=ev.t+Q_OUT; }
+  else { goal=ev.type==='out'?'fly':'in'; tEnd=ev.t+(ev.type==='out'?qUtT():qInT()); }
   // ny körning beställd men bilen väntar fortfarande i boxen på sin lucka
   if(mr&&mr.ph==='out'&&QLIVE.sim.events.some(e=>e.id===id&&e.type==='out'&&e.t>now)) return {f:1,pit:true};
   const T=Math.max(0.05,tEnd-ev.t), tau=Math.min(T,now-ev.t);

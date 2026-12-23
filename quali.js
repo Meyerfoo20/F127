@@ -15,25 +15,33 @@ raceSpeed = (function(orig){ return function(ms){ if(ms>0 && RACE && RACE.decisi
 
 // ---------- Avancerat kval ----------
 const QDUR=[18,15,12], QCUT=[16,10,99], QNAMES=['Q1','Q2','Q3'];
-const QTYRE={Sn:{n:'Ny soft',pen:0,c:'S'},Su:{n:'Begagnad soft',pen:0.32,c:'S'},M:{n:'Medium',pen:0.68,c:'M'}};
+const QTYRE={Sn:{n:'Ny soft',pen:0,c:'S'},Su:{n:'Begagnad soft',pen:0.32,c:'S'},M:{n:'Medium',pen:0.68,c:'M'},H:{n:'Hard',pen:1.25,c:'H'},I:{n:'Intermediate',pen:0.75,c:'I'},W:{n:'Regndäck',pen:0.75,c:'W'}};
+const qVatt=()=>(S.weekend&&S.weekend.weather&&S.weekend.weather.rain)||0;
+// vad däcket kostar på en bana som är så här blöt (sekunder jämfört med en ny soft i torrt)
+function qDackTid(k,w=qVatt()){ const q=QTYRE[k]||QTYRE.Sn, c=q.c; if(COMPOUNDS[c].dry) return q.pen+(w>.1?(w-.1)*28:0); return q.pen+(c==='I'?1.2+(w<.2?(.2-w)*18:0)+(w>.5?(w-.5)*14:0):2.2+(w<.55?(.55-w)*12:0)); }
+const qBast=(w=qVatt())=>['Sn','I','W'].reduce((a,b)=>qDackTid(b,w)<qDackTid(a,w)?b:a);
+// varvtid, utvarv och invarv i minuter: följer banans längd och hur blött det är
+const qLapMin=()=>(track().base+qVatt()*8.5)/60, qUtT=m=>(qLapMin()*1.2+.15)*({charge:1.2,push:.88}[m]||1), qInT=()=>qLapMin()*1.15+.15;
+// AI-stallen väljer det snabbaste däcket för vädret. På gränsen chansar några åt andra hållet.
+function qAiDack(torr){ const w=qVatt(), b=qBast(w+rnd(-.025,.025)); return b==='Sn'?torr:b; }
 const QTIMING={early:{n:'Tidigt',off:9},normal:{n:'Mitten',off:6},late:{n:'Sent',off:3.4}};
 let QLIVE=null, QTIMER=null;
 
 function qInit(){
   const w=S.weekend; w.qplan=w.qplan||{}; allocInit();
-  myTeam().drivers.forEach(id=>{ if(!w.qplan[id]) w.qplan[id]={runs:2,t1:'Su',t2:'Sn',timing:'normal',risk:1}; });
+  myTeam().drivers.forEach(id=>{ if(!w.qplan[id]) w.qplan[id]={runs:2,t1:'Su',t2:'Sn',timing:'normal',risk:1}; const p=w.qplan[id]; if(!p.vald&&w.stage==='quali'){ const b=qBast(); p.t1=b==='Sn'?'Su':b; p.t2=b; } });
 }
-function qSet(id,k,v){ qInit(); if(k==='runs'||k==='risk') v=+v; S.weekend.qplan[id][k]=v; save(); render(); }
+function qSet(id,k,v){ qInit(); if(k==='runs'||k==='risk') v=+v; S.weekend.qplan[id][k]=v; if(k==='t1'||k==='t2') S.weekend.qplan[id].vald=1; save(); render(); }
 
 function qLap(d, tyreKey, risk, minuteGlobal){
   const t=T(d.team), tr=track(), w=S.weekend.weather.rain, r=risk;
   const carD=(100-carPerf(t,tr))*0.06, drvD=(100-d.pace)*0.035;
-  let base = tr.base + carD + drvD - setupBonus(d.id) + COMPOUNDS.S.pace + (w>0.25?0:QTYRE[tyreKey].pen);
-  base += w*7 + w*(100-d.wet)*0.04 - Math.min(1.1, minuteGlobal*0.018) + (100-d.morale)*0.002;   // regn + banans utveckling
+  let base = tr.base + carD + drvD - setupBonus(d.id) + COMPOUNDS.S.pace + qDackTid(tyreKey,w);
+  base += w*7 + w*(100-d.wet)*0.04 - Math.min(1.1, minuteGlobal*0.018)*(w>.15?.35:1) + (100-d.morale)*0.002;   // regn + banans utveckling
   base += [0.12,0,-0.12][r] + gauss()*[0.11,0.16,0.21][r];
   const weights=[tr.p*(100-t.car.power), tr.a*(100-t.car.aero), tr.m*(100-t.car.mech)], wsum=weights.reduce((a,b)=>a+b,0.001);
   const fr=[0.31,0.36,0.33]; const sec=fr.map((f,i)=>tr.base*f + (base-tr.base)*(0.5*f+0.5*weights[i]/wsum) + gauss()*0.04);
-  let mistake=null; const mP=[0.02,0.04,0.09][r]*(1+w*3), crashP=[0.0025,0.005,0.012][r]*(1+w*4);
+  let mistake=null; const fel=COMPOUNDS[QTYRE[tyreKey].c].dry?Math.max(0,w-.1)*16:QTYRE[tyreKey].c==='I'?Math.max(0,w-.55)*8:0, mP=Math.min(.75,[0.02,0.04,0.09][r]*(1+w*3)*(1+fel)), crashP=Math.min(.14,[0.0025,0.005,0.012][r]*(1+w*4)*(1+fel*.8));   // slicks på blöt bana är nästan okörbart
   if(Math.random()<crashP) mistake={type:'crash',sector:ri(0,2)};
   else if(Math.random()<mP){ const s=ri(0,2); const loss=rnd(0.3,1.4); sec[s]+=loss; mistake={type:'off',sector:s,loss}; }
   return {sec, total:sec.reduce((a,b)=>a+b,0), mistake};
@@ -44,26 +52,28 @@ function qSimulate(session){
   qInit();
   const q=S.weekend.quali, dur=QDUR[session], gOff=[0,24,46][session];
   const act=Object.values(S.drivers).filter(d=>d.team && !q.out.includes(d.id));
-  const tr=track(); const lapMin=tr.base/60;
+  const tr=track(); const lapMin=qLapMin(), kor=qUtT()+lapMin+qInT()+.5;
   const rank=id=>Object.values(S.teams).sort((a,b)=>carOverall(b)-carOverall(a)).findIndex(t=>t.id===id)+1;
   const runs=[];
   act.forEach(d=>{
     let plan;
     if(d.team===S.teamId){ plan={...S.weekend.qplan[d.id]}; plan.runs=+plan.runs; plan.risk=+plan.risk; }
-    else { const strong=rank(d.team)<=3 && session===0; plan={runs:strong?1:2, t1:session<2&&rank(d.team)<=2&&Math.random()<0.4?'M':'Su', t2:'Sn', timing:pick(['normal','late','late','early']), risk:session===2?pick([1,1,2]):1}; }
-    const list=[]; const last=dur-QTIMING[plan.timing].off+rnd(-0.6,0.6);
-    if(plan.runs===2) list.push({start:rnd(1.5,Math.max(2,last-6)),tyre:plan.t1});
+    else { const strong=rank(d.team)<=3 && session===0; plan={runs:strong?1:2, t1:qAiDack(session<2&&rank(d.team)<=2&&Math.random()<0.4?'M':'Su'), t2:qAiDack('Sn'), timing:pick(['normal','late','late','early']), risk:session===2?pick([1,1,2]):1}; }
+    const list=[]; let last=dur-QTIMING[plan.timing].off+rnd(-0.6,0.6); if(plan.runs===2) last=Math.min(Math.max(last,kor+rnd(.5,1.1)),dur-qUtT()-.12); last=Math.min(last,dur-qUtT()-rnd(.05,.4));
+    if(plan.runs===2) list.push({start:rnd(.4,Math.max(.5,last-kor)),tyre:plan.t1});
     list.push({start:last,tyre:plan.runs===2?plan.t2:plan.t1});
     list.forEach(r=>{ const tk=qUseSet(d.id,r.tyre); runs.push({d, start:r.start, tyre:tk, risk:plan.risk}); });
   });
   runs.sort((a,b)=>a.start-b.start);
   const ev=[]; const best={}; let redUntil=-1, sessionEnd=dur, yellow=[];
   // tidslinje: utvarv (1.4 min) → flygande varv → invarv
-  runs.forEach(r=>{ r.flyStart=r.start+1.4; r.flyEnd=r.flyStart+lapMin; });
+  runs.forEach(r=>{ r.flyStart=r.start+qUtT(); r.flyEnd=r.flyStart+lapMin; });
   for(const r of runs){
     if(r.d._crashed) continue;
     if(r.start<redUntil){ const shift=redUntil-r.start+rnd(0,0.6); r.start+=shift; r.flyStart+=shift; r.flyEnd+=shift; }
+    { const fr=best[r.d.id]||0; if(r.start<fr){ const sh=fr-r.start; r.start+=sh; r.flyStart+=sh; r.flyEnd+=sh; } }
     if(r.flyStart>dur) { ev.push({t:Math.min(dur,r.start),type:'late',id:r.d.id}); continue; }        // hann inte ut före flaggan
+    best[r.d.id]=r.flyEnd+qInT()+.25;   // nästa körning kan börja först när bilen är hemma
     ev.push({t:r.start,type:'out',id:r.d.id,tyre:r.tyre});
     ev.push({t:r.flyStart,type:'fly',id:r.d.id});
     // avbruten av röd flagg som kom under varvet?
@@ -79,14 +89,14 @@ function qSimulate(session){
       } else { ev.push({t:tc,type:'yellow',id:r.d.id,sector:lap.mistake.sector}); yellow.push({t:tc,sector:lap.mistake.sector}); }
       continue;
     }
-    if(r.aborted || r.flyEnd>sessionEnd+lapMin && sessionEnd<dur){ ev.push({t:Math.min(r.flyEnd,sessionEnd),type:'abort',id:r.d.id}); continue; }
+    if(r.aborted || r.flyEnd>sessionEnd+lapMin && sessionEnd<dur){ r.sagd=1; ev.push({t:Math.min(r.flyEnd,sessionEnd),type:'abort',id:r.d.id}); continue; }
     if(r.flyStart>sessionEnd){ ev.push({t:sessionEnd,type:'late',id:r.d.id}); continue; }
     ev.push({t:r.flyEnd,type:'lap',id:r.d.id,sec:lap.sec,total:lap.total,tyre:r.tyre,mistake:lap.mistake,yellow:lap.yellow});
-    ev.push({t:r.flyEnd+1.4,type:'in',id:r.d.id});
+    ev.push({t:r.flyEnd+qInT(),type:'in',id:r.d.id});
   }
   // avbrutna varv hittas i efterhand (röd flagg)
   const ab=new Set(runs.filter(r=>r.aborted).map(r=>r.d.id+':'+r.flyEnd.toFixed(3)));
-  const evs=ev.filter(e=>!(e.type==='lap' && ab.has(e.id+':'+e.t.toFixed(3)))).concat(runs.filter(r=>r.aborted).map(r=>({t:r.flyEnd-0.5,type:'abort',id:r.d.id})));
+  const evs=ev.filter(e=>!(e.type==='lap' && ab.has(e.id+':'+e.t.toFixed(3)))).concat(runs.filter(r=>r.aborted&&!r.sagd).map(r=>({t:r.flyEnd-0.5,type:'abort',id:r.d.id})));
   act.forEach(d=>delete d._crashed);
   return {session, dur, events:evs.sort((a,b)=>a.t-b.t), ids:act.map(d=>d.id)};
 }
@@ -153,7 +163,7 @@ function qDraw(){
   const L=QLIVE, X=qState(), s=L.sim.session, now=Math.min(L.clock,L.sim.dur), left=Math.max(0,L.sim.dur-now);
   const order=L.sim.ids.slice().sort((a,b)=>(X.best[a]??1e9)-(X.best[b]??1e9));
   const lead=X.best[order[0]];
-  const lapMin=track().base/60;
+  const lapMin=qLapMin();
   const stTxt=(id)=>{ const o=X.st[id]; if(!o) return ''; if(o.s==='fly'){ const sec=Math.min(3,Math.floor((L.clock-o.t0)/lapMin*3)+1); return `<span class="qs fly">FLYGANDE S${sec}</span>`; }
     return {garage:'<span class="qs gar">GARAGE</span>',out:'<span class="qs out">UTVARV</span>',in:'<span class="qs in">INVARV</span>',crash:'<span class="qs cr">KRASCH</span>'}[o.s]||''; };
   document.getElementById('qclock').textContent=`${String(Math.floor(left)).padStart(2,'0')}:${String(Math.floor((left%1)*60)).padStart(2,'0')}`;
@@ -161,7 +171,7 @@ function qDraw(){
   document.getElementById('qevo').style.width=Math.min(100,((([0,24,46][s])+now)/58)*100)+'%';
   box.innerHTML = order.map((id,i)=>{ const d=D(id), e=X.last[id], b=X.best[id], mine=d.team===S.teamId;
     return `${i===QCUT[s]&&s<2?'<div class="qcut">UTSLAGNINGSZON</div>':''}<div class="ql ${mine?'me':''} ${i>=QCUT[s]&&s<2?'danger':''}" style="--tc:${teamColor(d.team)}">
-      <b class="qp">${i+1}</b><i class="tw-bar"></i>${helmetSVG(d,26)}<span class="qn"><b>${code3(d)}</b><small>${d.name.split(' ').slice(0,-1).join(' ')}</small></span>
+      <b class="qp">${i+1}</b><i class="tw-bar"></i>${helmetSVG(d,26)}<span class="qn"><b>${code3(d)}</b>${(()=>{ const k=(X.st[id]||{}).tyre||(e||{}).tyre, c=k&&QTYRE[k]&&QTYRE[k].c; return c?`<i class="tyre qty" title="${QTYRE[k].n}" style="--cc:${COMPOUNDS[c].c}">${c}</i>`:`<small>${d.name.split(' ').slice(0,-1).join(' ')}</small>`; })()}</span>
       <span class="qst">${stTxt(id)}</span>
       ${[0,1,2].map(k=>`<span class="qsec ${e?secClass(e.sec[k],id,k,X):''}">${e?e.sec[k].toFixed(3):''}</span>`).join('')}
       <span class="qbest">${b?fmt(b):'—'}</span><span class="qgap">${b&&i?'+'+(b-lead).toFixed(3):''}</span></div>`; }).join('');
