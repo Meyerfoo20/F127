@@ -92,7 +92,7 @@ function riPlan(C,W,lage){
   // 10. ljusen
   if(tvSet().start){ const hall=.55+Math.random()*1.35, in_=-(hall+4+1.5); C.tand=(i,t)=>t<0&&t>-(hall+4-i); C.hall=hall; const pol=r3GridL(T,0);
     del('ljus',1,{d:-in_-hall-1.1,t:in_,stilla:0,folk:0,ljud:1,m:null,cam:u=>{ const p=A(riMix(-22,-19.5,u),riMix(0,pol*.35,u)), q=A(9,0); return {p:[p.x,p.y+riMix(2.3,1.7,u),p.z],q:[q.x,q.y+4.1,q.z],f:riMix(44,38,u)}; },langt:1,solR:1.2,pub:.42}); const t2=-hall-1.1;
-    del('ljus',1,{d:hall+1.1+2.5,t:t2,stilla:0,folk:0,ljud:1,kvar:1,m:null,cam:(u,t)=>{ const p=A(7.4,-T.pits*(T.W(7)-.5)), q=A(-19,r3GridL(T,0)*.3), g=riSteg(hall+1.1,hall+3.2,t); return {p:[p.x,p.y+riMix(1.9,1.1,u),p.z],q:[q.x,q.y+.8,q.z],f:riMix(37,56,g)}; },langt:1,solR:1.7,pub:.42}); }
+    del('ljus',1,{d:hall+1.1+(typeof l3Med==='function'&&l3Med()&&l3Kan()?.05:2.5),t:t2,stilla:0,folk:0,ljud:1,kvar:1,m:null,cam:(u,t)=>{ const p=A(7.4,-T.pits*(T.W(7)-.5)), q=A(-19,r3GridL(T,0)*.3), g=riSteg(hall+1.1,hall+3.2,t); return {p:[p.x,p.y+riMix(1.9,1.1,u),p.z],q:[q.x,q.y+.8,q.z],f:riMix(37,56,g)}; },langt:1,solR:1.7,pub:.42}); }
   return L;
 }
 

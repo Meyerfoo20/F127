@@ -48,7 +48,7 @@ function raceSpeedCore(ms){
       if(!PTR_DOWN&&(lapEnded||RACE.done||now-LASTDRAW>320)){ LASTDRAW=now; drawRace(); } };
     TIMER=setInterval(tick,33);
   } else if(RACE) RACE.tickMs=0;
-  document.querySelectorAll('.speed button').forEach((b,i)=>b.classList.toggle('on', SPEEDS[i] && SPEEDS[i][1]===ms));
+  document.querySelectorAll('.speed button').forEach((b,i)=>b.classList.toggle('on', !!(SPEEDS[i] && SPEEDS[i][1]===ms)));
 }
 
 // ---------------------------------------------------------------- start

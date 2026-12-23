@@ -1,7 +1,7 @@
 /* Sändningen före racet */
 .ri-pa{overflow:hidden}#ri{position:fixed;inset:0;z-index:9000;background:#06070a;overflow:hidden;color:#fff;font-family:'Titillium Web',sans-serif;container-type:size;--v:min(1cqw,1.78cqh)}
 #ri canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;display:block}
-#ri.lad canvas,#ri.lad .ri-hud{visibility:hidden}#ri.slut{opacity:0;transition:opacity .34s}
+#ri.lad canvas,#ri.lad .ri-hud{visibility:hidden}#ri.slut{opacity:0;pointer-events:none;background:none;transition:opacity .34s}
 .ri-ladda{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--v)*.4)}#ri.lad .ri-ladda{display:flex}
 .ri-ladda b{font-size:calc(var(--v)*3.6);font-weight:900;line-height:1.05;text-align:center}.ri-ladda small,.ri-ladda span{font-size:max(14px,calc(var(--v)*1.15));color:#b4b9c6}
 .ri-tona{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.ri-tona.on{animation:riBlixt .32s ease-out}@keyframes riBlixt{from{opacity:.55}to{opacity:0}}
