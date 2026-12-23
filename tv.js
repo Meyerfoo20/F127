@@ -1,4 +1,4 @@
-// ================= F1 27 Manager – TV: motorljud, uppläst radio, kommentatorer, repriser och bildproducent =================
+// ================= F1 27 Manager – TV: motorljud, kommentatorer i text, repriser och bildproducent =================
 const TV = { set:null, ctx:null, q:[], line:null, cam:false, nextCam:0, v:0, gear:1, rpm:0, hl:null };
 function tvSet(){ if(TV.set) return TV.set; let s={}; try{ s=JSON.parse(localStorage.getItem('f127_tv'))||{}; }catch(e){} return TV.set={on:true,eng:.5,kom:true,rad:true,start:true,...s}; }
 function tvSave(){ try{ localStorage.setItem('f127_tv',JSON.stringify(TV.set)); }catch(e){} }
@@ -30,20 +30,13 @@ function tvEngine(dt){
   TV.wind.g.gain.setTargetAtTime(s.eng*.05*far*fast*(TV.v/320)**2,T0,.1); TV.wind.f.frequency.setTargetAtTime(600+TV.v*4,T0,.1);
 }
 
-// ---------------------------------------------------------------- RÖSTER
-const TVK={k:{n:'Linus Hav',r:1.12,p:1.02},e:{n:'Petra Strand',r:1.04,p:1.12}};
-function tvVoices(){ const v=(window.speechSynthesis&&speechSynthesis.getVoices())||[]; const sv=v.filter(x=>/^sv/i.test(x.lang)); return sv; }
-const tvSlow = () => RACE&&(REPLAY||RACE.done||RACE.hold||RACE.tickMs>=6500);
-function tvSpeak(txt,o={}){
-  const s=tvSet(); if(!s.on||!window.speechSynthesis||!tvSlow()) return; const V=tvVoices(); if(!V.length) return; const sy=speechSynthesis; if(sy.speaking||sy.pending){ if(!o.pri) return; sy.cancel(); }
-  const u=new SpeechSynthesisUtterance(txt.replace(/[”"“]/g,'').replace(/\bP(\d+)\b/g,'plats $1').replace(/(\d),(\d)/g,'$1 komma $2')); u.lang='sv-SE'; u.voice=V[(o.vi||0)%V.length]; u.rate=o.r||1.08; u.pitch=o.p||1; u.volume=o.vol??.95; try{ sy.speak(u); }catch(e){}
-}
+// ---------------------------------------------------------------- KOMMENTATORERNAS RAD
+const TVK={k:{n:'Linus Hav'},e:{n:'Petra Strand'}};
 function tvSay(txt,{who='k',pri=0,keep=4600}={}){
   if(!RACE||RACE.fastSim) return; const now=performance.now(); if(TV.line&&now<TV.line.till&&TV.line.pri>pri) return; if(!pri&&TV.lastSay&&now-TV.lastSay<2600) return; TV.lastSay=now;
-  TV.line={txt,who,pri,till:now+keep,at:now}; tvLine(); if(tvSet().kom) tvSpeak(txt,{r:TVK[who].r+(pri>1?.06:0),p:TVK[who].p+(pri>1?.08:0),vi:who==='e'?1:0,pri:pri>1});
+  TV.line={txt,who,pri,till:now+keep,at:now}; tvLine();
 }
 function tvLine(){ const el=document.getElementById('tvline'); if(!el) return; const L=TV.line, on=L&&performance.now()<L.till&&tvSet().kom; const h=on?`<b>${TVK[L.who].n}</b><span>${L.txt}</span>`:''; if(el._h!==h){ el._h=h; el.innerHTML=h; el.className=on?'on':''; } }
-rRadio=(function(orig){ return function(id,txt,o={}){ const m=orig(id,txt,o); try{ if(m&&m.mine&&!RACE.fastSim&&tvSet().rad&&tvSlow()&&(o.act||o.kind==='bad'||o.kind==='good'||Math.random()<.3)){ tvBeep(1250,.07,.05); tvBeep(1650,.07,.05,'sine',.08); const e=o.who==='eng'; setTimeout(()=>tvSpeak(txt,{r:1.16,p:e?.86:1.0+(hashStr(id)%5)*.04,vol:.75,vi:e?0:hashStr(id)%3}),170); } }catch(e){} return m; }; })(rRadio);
 
 // ---------------------------------------------------------------- KOMMENTATORERNA
 const nm = id => surn(D(id).name), tm_ = id => T(D(id).team).name;
@@ -115,16 +108,15 @@ function tvStart(){
   L.forEach((x,i)=>T_.push(setTimeout(()=>{ x.classList.add('on'); tvBeep(620,.16,.12,'square'); },700+i*820))); T_.push(setTimeout(go,700+5*820+400+Math.random()*1300));
 }
 startRace=(function(orig){ return function(){ TV.rep=null; TV.line=null; const c=tvAudio(); c&&c.resume&&c.resume(); orig(); if(RACE&&tvSet().start) RACE.hold=true; setTimeout(()=>{ try{ tvStart(); }catch(e){ console.warn(e); if(RACE) RACE.hold=false; } },60); }; })(startRace);
-simToEnd=(function(orig){ return function(){ if(RACE){ RACE.hold=false; } REPLAY=null; document.querySelector('.tv-lights')?.remove(); document.querySelector('.h24')?.classList.remove('repl'); window.speechSynthesis&&speechSynthesis.cancel(); orig(); }; })(simToEnd);
-closeWeekend=(function(orig){ return function(){ REPLAY=null; TV.rep=null; window.speechSynthesis&&speechSynthesis.cancel(); return orig(); }; })(closeWeekend);
+simToEnd=(function(orig){ return function(){ if(RACE){ RACE.hold=false; } REPLAY=null; document.querySelector('.tv-lights')?.remove(); document.querySelector('.h24')?.classList.remove('repl'); orig(); }; })(simToEnd);
+closeWeekend=(function(orig){ return function(){ REPLAY=null; TV.rep=null; return orig(); }; })(closeWeekend);
 
 // ---------------------------------------------------------------- DUELLRUTAN + HUD
-function tvPanel(){ const h=document.querySelector('.h24'); if(!h) return; let p=document.getElementById('tvset'); if(p){ p.remove(); return; } const s=tvSet(), V=tvVoices().length; p=document.createElement('div'); p.id='tvset'; const row=(k,t,d,dis)=>`<label class="${dis?'dis':''}"><input type="checkbox" ${s[k]&&!dis?'checked':''} ${dis?'disabled':''} onchange="tvOpt('${k}',this.checked)"><span><b>${t}</b><small>${d}</small></span></label>`;
-  p.innerHTML=`${row('on','Ljud','Slår av eller på allt ljud')}<div class="sl"><b>Motorljud</b><input type="range" min="0" max="1" step=".05" value="${s.eng}" oninput="tvOpt('eng',+this.value)"></div>${row('kom','Kommentatorer',V?'Text och svensk röst':'Bara text. Datorn saknar svensk röst.')}${row('rad','Uppläst teamradio',V?'Radion läses upp i lägre tempo':'Kräver en svensk röst i datorn',!V)}${row('start','Startljus','Fem röda innan racet börjar')}<small class="n">Röster hörs upp till 10× tempo.</small>`; h.appendChild(p); }
-function tvOpt(k,v){ tvSet()[k]=v; tvSave(); if(k==='on'||k==='kom') { window.speechSynthesis&&speechSynthesis.cancel(); tvLine(); } if(v&&TV.ctx) TV.ctx.resume(); }
+function tvPanel(){ const h=document.querySelector('.h24'); if(!h) return; let p=document.getElementById('tvset'); if(p){ p.remove(); return; } const s=tvSet(); p=document.createElement('div'); p.id='tvset'; const row=(k,t,d,dis)=>`<label class="${dis?'dis':''}"><input type="checkbox" ${s[k]&&!dis?'checked':''} ${dis?'disabled':''} onchange="tvOpt('${k}',this.checked)"><span><b>${t}</b><small>${d}</small></span></label>`;
+  p.innerHTML=`${row('on','Ljud','Slår av eller på allt ljud')}<div class="sl"><b>Motorljud</b><input type="range" min="0" max="1" step=".05" value="${s.eng}" oninput="tvOpt('eng',+this.value)"></div>${row('kom','Kommentatorer','Visar kommentarerna som text')}${row('start','Startljus','Fem röda innan racet börjar')}`; h.appendChild(p); }
+function tvOpt(k,v){ tvSet()[k]=v; tvSave(); if(k==='on'||k==='kom') tvLine(); if(v&&TV.ctx) TV.ctx.resume(); }
 raceScreen=(function(orig){ return function(){ const h=orig(); if(!RACE||h.indexOf('h24-top')<0) return h; return h.replace('<div class="h24-flagwrap">',`<button class="tv-snd" onclick="tvPanel()" title="Ljud och kommentatorer">${icon('sound')}</button><div class="h24-flagwrap">`).replace('<div id="h24pit"></div>','<div id="h24pit"></div><div id="tvline"></div><div id="duelbox"></div>'); }; })(raceScreen);
 function duelUI(){
   const el=document.getElementById('duelbox'); if(!el) return; { const h=document.querySelector('.h24'), m=[...h.querySelectorAll('.h24-mid,#ctrl>*')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>20&&r.width>60).map(r=>r.top); if(m.length) h.style.setProperty('--tvd',Math.round(h.getBoundingClientRect().bottom-Math.min(...m))+'px'); } }
 drawRace=(function(orig){ return function(){ orig(); if(!RACE||!document.getElementById('lbt')) return; duelUI(); tvLine(); tvRepUI();
   if(RACE.done){ const r=document.querySelector('#ctrl .res'); if(r&&!r.querySelector('.tv-hl')&&tvBest().length) r.querySelector('button.primary')?.insertAdjacentHTML('beforebegin',`<button class="tv-hl" onclick="tvHighlights()">Se höjdpunkterna</button>`); } }; })(drawRace);
-if(window.speechSynthesis) speechSynthesis.getVoices();

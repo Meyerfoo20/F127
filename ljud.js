@@ -50,7 +50,7 @@ const ljSatt=(x,v,tc=.08)=>x&&x.g.gain.setTargetAtTime(v,TV.ctx.currentTime,tc);
 function tvEngine(dt){
   const c=TV.ctx; if(!c||!LJ.klar) return; const s=tvSet(), R=RACE, T0=c.currentTime; if(LJ.demo) return;
   const duk=document.querySelector('.h24'), aktiv=R&&s.on&&!document.hidden&&duk&&(R.tickMs>0||REPLAY||R.hold); TV.master.gain.setTargetAtTime(aktiv?1:0,T0,aktiv?.08:.12); if(!aktiv){ ljTyst(); LJ.vilar=(LJ.vilar||0)+dt; if(LJ.vilar>4&&c.state==='running'&&!duk) c.suspend(); return; } LJ.vilar=0; if(c.state==='suspended') c.resume();
-  const tal=window.speechSynthesis&&speechSynthesis.speaking; LJ.mot.gain.setTargetAtTime(s.eng*2.7*(tal?.55:1),T0,.15); LJ.fx.gain.setTargetAtTime(tal?.75:1,T0,.15);
+  LJ.mot.gain.setTargetAtTime(s.eng*2.7,T0,.15); LJ.fx.gain.setTargetAtTime(1,T0,.15);
   if(REPLAY&&REPLAY.r3){ ljRepris(dt); return; }
   ljSatt(LJ.skrik,0); ljSatt(LJ.grus,0);
   if(R.hold){ // startplattan: fältet varvar upp
