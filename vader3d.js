@@ -60,7 +60,7 @@ r3Sky=function(M){
       k=mix(k,gr*mix(.92,.72,rn),rd*smoothstep(.3,.02,D.y)*(.45+.5*rn));
       k+=vec3(.62,.74,1.)*bl*(.25+.9*tk*sk)*(nt<.5?.55:.4);
       k=mix(k,dm,dk*(1.-smoothstep(-.01,.11,D.y)));gl_FragColor=vec4(k,1.);}`});
-  const s=new THREE.Mesh(new THREE.SphereGeometry(100,32,20),m); s.frustumCulled=false; s.renderOrder=50; /* himlen ritas sist, bara där inget annat täcker */ s.userData.sd=sd; return s;
+  const s=new THREE.Mesh(new THREE.SphereGeometry(100,32,20),m); s.frustumCulled=false; s.renderOrder=-100; s.userData.sd=sd; return s;
 };
 // ---------------------------------------------------------------- fallande regn runt kameran
 function vdDroppar(){

@@ -109,7 +109,12 @@ function h24PitW(f){ const s=h24PitS(f); if(s==null) return 0; const r=0.02, sm=
 function h24PitAt(C,f){ const off=ff=>{ const q=h24At(C,ff), w=h24PitW(ff)*C.hw*2.7*C.side; return [q.x+q.n[0]*w, q.y+q.n[1]*w, q]; };
   const a=off(f), b=off(f+0.002); return {...a[2], x:a[0], y:a[1], dx:b[0]-a[0], dy:b[1]-a[1]}; }
 
-function h24Bana(ctx,W,H,C,P,wet,warn,opt){ // allt som står still: marken, banan, kerbs, depåfilen och sektorerna
+function h24Scene(cv, opt){
+  const {ctx,W,H}=h24Size(cv); if(W<50||H<50) return null;
+  const area=opt.area||[0,0,W,H];
+  let fol=null; if(opt.follow){ const fc=(opt.cars||[]).find(c=>c.id===opt.follow); if(fc){ const G=h24Geo(); fol=fc.pit?h24PitAt(G,fc.f):h24At(G,fc.f); } }
+  const C=h24Cam(W,H,area,fol), P=C.P, wet=opt.wet||0, warn=opt.warn;
+  const now=performance.now();
   ctx.clearRect(0,0,W,H);
   // himmel/mark
   const tc=opt.tc||'#e10600';
@@ -158,19 +163,6 @@ function h24Bana(ctx,W,H,C,P,wet,warn,opt){ // allt som står still: marken, ban
     ctx.strokeStyle=col; ctx.lineWidth=2; ctx.lineCap='butt'; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.lineCap='round';
     const t=P(q.x-q.n[0]*C.hw*3.2,q.y-q.n[1]*C.hw*3.2); ctx.font='800 10px Archivo,sans-serif'; ctx.textAlign='center'; ctx.fillStyle=col; ctx.fillText('S'+(k+1),t[0],t[1]); });
 
-  // vinjett
-  g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75); g.addColorStop(0,'transparent'); g.addColorStop(1,'rgba(0,0,0,.55)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-}
-function h24Scene(cv, opt){
-  const {ctx,W,H}=h24Size(cv); if(W<50||H<50) return null;
-  const area=opt.area||[0,0,W,H];
-  let fol=null; if(opt.follow){ const fc=(opt.cars||[]).find(c=>c.id===opt.follow); if(fc){ const G=h24Geo(); fol=fc.pit?h24PitAt(G,fc.f):h24At(G,fc.f); } }
-  const C=h24Cam(W,H,area,fol), P=C.P, wet=opt.wet||0, warn=opt.warn;
-  const now=performance.now(), dpr=cv.width/W;
-  const nyckel=C.fol?null:[C.key,C.yaw,dpr,warn?1:0,wet>0.2?1:0,(opt.sectors||[]).join(),h24KerbCol().join()].join('|'); let B=H24.bg; const duk=ctx;
-  if(!nyckel||!B||B.k!==nyckel) h24Bana(nyckel?(B=H24.bg=H24.bg&&H24.bg.cv?H24.bg:{cv:document.createElement('canvas')},B.cv.width=cv.width,B.cv.height=cv.height,B.k=nyckel,B.x=B.cv.getContext('2d'),B.x.setTransform(dpr,0,0,dpr,0,0),B.x):ctx,W,H,C,P,wet,warn,opt);
-  if(nyckel){ duk.save(); duk.setTransform(1,0,0,1,0,0); duk.globalCompositeOperation='copy'; duk.drawImage(B.cv,0,0); duk.restore(); }
-
   // bilar
   const cars=(opt.cars||[]).map(c=>{ const q=c.pit?h24PitAt(C,c.f):h24At(C,c.f); const p=P(q.x,q.y); return {...c,q,p,mine:c.mine||c.id===opt.follow}; }).sort((a,b)=>a.p[1]-b.p[1]);
   H24.hits=cars.map(c=>({id:c.id,x:c.p[0],y:c.p[1]-6}));
@@ -203,8 +195,10 @@ function h24Scene(cv, opt){
   });
   ctx.textBaseline='alphabetic';
   // regn
-  if(wet>0.05){ ctx.strokeStyle=`rgba(160,195,255,${0.12+wet*0.3})`; ctx.lineWidth=1; const t=now/8; ctx.beginPath(); for(let i=0;i<wet*220;i++){ const x=(i*97.3+t*0.5)%W, y=(i*53.7+t*2.2)%H; ctx.moveTo(x,y); ctx.lineTo(x-4,y+13); } ctx.stroke(); }
+  if(wet>0.05){ ctx.strokeStyle=`rgba(160,195,255,${0.12+wet*0.3})`; ctx.lineWidth=1; const t=now/8; for(let i=0;i<wet*220;i++){ const x=(i*97.3+t*0.5)%W, y=(i*53.7+t*2.2)%H; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-4,y+13); ctx.stroke(); } }
   if(opt.red){ ctx.fillStyle='rgba(225,6,0,.10)'; ctx.fillRect(0,0,W,H); }
+  // vinjett
+  g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75); g.addColorStop(0,'transparent'); g.addColorStop(1,'rgba(0,0,0,.55)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   return C;
 }
 
@@ -316,8 +310,6 @@ function h24TyreCar(c,col){
     <text x="45" y="94" text-anchor="middle" class="h24-carpct">${Math.round(wl)}%</text></svg>`;
 }
 
-function h24Rader(el,L){ // byter bara de rader i tornet som har ändrats
-  if(el.children.length!==L.length||el._src==null){ el.innerHTML=L.join(''); el._src=L; return; } L.forEach((h,i)=>{ if(el._src[i]!==h||!el.children[i]){ const t=document.createElement('template'); t.innerHTML=h; el.children[i].replaceWith(t.content.firstElementChild); } }); el._src=L; }
 drawRace = function(){
   if(!RACE || !$('#lbt')) return;
   const tr=track(); const w=S.weekend.weather.rain;
@@ -327,7 +319,7 @@ drawRace = function(){
   const ord=[...RACE.cars].sort((a,b)=>(a.out?1:0)-(b.out?1:0)||a.t-b.t); const lead=ord[0];
   RACE.prevPos=RACE.prevPos||{}; RACE.chg=RACE.chg||{}; const tnow=performance.now(), changed={};
   ord.forEach((c,i)=>{ const p=RACE.prevPos[c.id]; if(p!=null && p!==i && RACE.lap>0) RACE.chg[c.id]={d:p>i?'gain':'loss',at:tnow}; RACE.prevPos[c.id]=i; const g=RACE.chg[c.id]; if(g && tnow-g.at<2600) changed[c.id]=g.d; });
-  h24Rader($('#lbt'),ord.map((c,i)=>{ const d=D(c.id); const gap=c.t-lead.t; const int=i?c.t-ord[i-1].t:0; const mine=d.team===S.teamId;
+  $('#lbt').innerHTML=ord.map((c,i)=>{ const d=D(c.id); const gap=c.t-lead.t; const int=i?c.t-ord[i-1].t:0; const mine=d.team===S.teamId;
     let g; if(c.out) g='<span class="out">DNF</span>'; else if(i===0) g='<span class="lead">LEDARE</span>';
     else { const v=GAPMODE==='int'?int:gap, fr=GAPMODE==='int'?ord[i-1]:lead, vt=clamp(fr.last||tr.base,tr.base,tr.base*1.6); /* varvad räknas mot den bil som kolumnen gäller */ g = v>=vt?`+${Math.floor(v/vt)} V`:(GAPMODE==='int'&&int<1?`<b class="drs">+${v.toFixed(1)}</b>`:'+'+v.toFixed(1)); }
     const mv=c.gridPos-i;
@@ -336,7 +328,7 @@ drawRace = function(){
       <span class="tw-name"><b>${code3(d)}</b>${c.ersMode===3&&!c.out&&!RACE.sc&&!RACE.vsc?'<em class="ot">OT</em>':''}${RACE.fastest.id===c.id?'<em class="fl">FL</em>':''}${c.pitNext?'<em class="pitn">PIT</em>':''}${c.penT>0&&!c.out?`<em class="penb" title="Straff – avtjänas vid nästa depåstopp eller läggs på sluttiden">+${c.penT}s</em>`:''}</span>
       <span class="tw-mv ${mv>0?'up':mv<0?'down':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):''}</span>
       <span class="tw-gap">${g}</span>
-      <span class="tw-ty"><i class="tyre sm" style="--cc:${COMPOUNDS[c.tyre].c}">${c.tyre}</i><small>${c.out?'':c.age}</small></span></div>`; }));
+      <span class="tw-ty"><i class="tyre sm" style="--cc:${COMPOUNDS[c.tyre].c}">${c.tyre}</i><small>${c.out?'':c.age}</small></span></div>`; }).join('');
   const fl=RACE.fastest.id?D(RACE.fastest.id):null;
   const fp=RACE.fastPit; const op=document.getElementById('ovpit');
   if(op) op.innerHTML = fp?`<div class="ovcard pitc" style="--tc:${teamColor(D(fp.id).team)}"><small>Snabbaste depåstopp</small><div>${helmetSVG(D(fp.id),26)}<b>${code3(D(fp.id))}</b><span>${fp.stat.toFixed(2)} s</span></div></div>`:'';

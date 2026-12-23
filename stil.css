@@ -273,3 +273,12 @@ tr.me td{background:var(--egen)}
 .toast{border-radius:8px}
 .pr-a button b{color:var(--mut);filter:none;font-size:13px}.pr-a button:hover{background:#39414e;border-color:transparent;transform:none}
 .h24:not(.l3stor) #l3mina{display:none!important}
+
+/* inga skrollbalkar: det går att skrolla med hjul, pekplatta, finger och tangentbord ändå */
+*,html,body{scrollbar-width:none!important;-ms-overflow-style:none}
+::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html,body:not(.racemode){overflow-x:clip}
+main.page{padding-bottom:22px}
+@media (max-height:800px){main.page{padding:14px 24px 14px}}
+@media (max-width:1500px){main.page table.rm{min-width:0}}
+@media (max-width:1290px){body:not(.racemode) main.page{zoom:.82}main.page table.tl :is(th,td){padding-inline:6px}main.page table.rm td span{width:26px}main.page table.rm .rm-drv{min-width:126px}main.page table.rm :is(th,td){padding-inline:0}main.page table.rm .rm-cd{font-size:11px}}

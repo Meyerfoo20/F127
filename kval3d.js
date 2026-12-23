@@ -157,7 +157,7 @@ function kvTick(now){
   // spökbilen räknas på bilen i bild
   if(live){ const b=L3.meta&&L3.C.cars.find(x=>x.id===L3.meta.id), o=b&&KV.st[b.id]; if(o&&o.k==='fly'){ if(KV.refN!==b.ok){ KV.refN=b.ok; KV.ref=kvRef(b.id); } else if(L3.clk-o.t0<2) KV.ref=kvRef(b.id); } else if(!b||!o) KV.refN=null; KV.v=kvVarv(b,o); if(R3.cars&&b) kvSpok(b,KV.v); else if(KV.sp) KV.sp.visible=false; } else if(KV.sp) KV.sp.visible=false;
   l3Bild(dtR,X||1); kvHud(now); if(now-(L3.minaT||0)>250){ L3.minaT=now; kvMina(); kvKnappar(); } kvLjud(dtR,X);
-  grMat(dtR*1000);
+  L3.fn=(L3.fn||0)+1; if(L3.fn>12){ R3.ms=R3.ms*.95+dtR*1000*.05; if(L3.fn>60&&R3.ms>30&&R3.q>.5&&!document.hidden){ R3.q=R3.q>.8?.72:.5; R3.ms=16; L3.fn=0; } }
 }
 function kvYta(W,H){ const h=document.querySelector('.h24q'); if(h&&h.classList.contains('l3stor')) return [W>1100?220:0,0,W,H-40]; try{ return h24Area(W,H); }catch(e){ return [0,0,W,H]; } }
 function kvLjud(dt,X){ const c=TV.ctx; if(!c||!TV.master) return; const s=tvSet(), pa=s.on&&X&&X<1.6&&!document.hidden&&LJ.klar&&L3.meta; TV.master.gain.setTargetAtTime(pa?1:0,c.currentTime,.12); if(!pa) return; if(c.state==='suspended') c.resume(); L3.C.shots=[{sp:1,cam:{k:L3.meta.k==='onb'?'onb':'tv',id:L3.meta.id}}]; if(L3.ljSh!==L3.sh){ L3.ljSh=L3.sh; LJ.skott=null; } LJ.mot.gain.setTargetAtTime(s.eng*2.7,c.currentTime,.15); LJ.fx.gain.setTargetAtTime(1,c.currentTime,.15); const r=REPLAY; REPLAY={r3:{C:L3.C,i:0,t:L3.clk}}; try{ ljRepris(Math.min(dt,.05)); } finally{ REPLAY=r; } }

@@ -185,7 +185,7 @@ function g3Init(){
   if(G3.ren) return true;
   try{
     if(THREE.ColorManagement){ THREE.ColorManagement.enabled=true; THREE.ColorManagement.legacyMode=false; }
-    const cv=document.createElement('canvas'); cv.className='g3-cv'; cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y'; const ren=G3.ren=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:true,powerPreference:'high-performance'}); ren.outputEncoding=THREE.sRGBEncoding; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.08; ren.debug.checkShaderErrors=false; ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
+    const cv=document.createElement('canvas'); cv.className='g3-cv'; cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y'; const ren=G3.ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'}); ren.outputEncoding=THREE.sRGBEncoding; ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.08; ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
     G3.cv=cv; const sc=G3.scene=new THREE.Scene(); G3.cam=new THREE.PerspectiveCamera(30,1.6,.1,60);
     // ljusstudio för reflektionerna
     const es=new THREE.Scene(), box=(x,y,z,w,h,d,c,i)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i)})); m.position.set(x,y,z); es.add(m); }; es.add(new THREE.Mesh(new THREE.SphereGeometry(20,16,12),new THREE.MeshBasicMaterial({color:'#0a0b10',side:THREE.BackSide})));
@@ -240,7 +240,7 @@ function g3Labels(force){
 }
 function g3Frame(now){
   const el=G3.el; if(!el||!el.isConnected){ G3.run=0; return; } G3.run=requestAnimationFrame(g3Frame); if(document.hidden) return;
-  const dt=Math.min(.05,(now-(G3.last||now))/1000); G3.last=now; G3.t+=dt; const w=el.clientWidth,h=el.clientHeight; if(!w||!h) return; const dpr=Math.max(1.75,Math.min(2,window.devicePixelRatio||1))*G3.q; if(G3.w!==w||G3.h!==h||G3.d!==dpr){ G3.w=w; G3.h=h; G3.d=dpr; G3.ren.setPixelRatio(dpr); G3.ren.setSize(w,h,false); G3.cam.aspect=w/h; }
+  const dt=Math.min(.05,(now-(G3.last||now))/1000); G3.last=now; G3.t+=dt; const w=el.clientWidth,h=el.clientHeight; if(!w||!h) return; const dpr=Math.min(2,window.devicePixelRatio||1)*G3.q; if(G3.w!==w||G3.h!==h||G3.d!==dpr){ G3.w=w; G3.h=h; G3.d=dpr; G3.ren.setPixelRatio(dpr); G3.ren.setSize(w,h,false); G3.cam.aspect=w/h; }
   // sänk upplösningen på svaga datorer
   G3.ms=(G3.ms||16)*.95+dt*50; if(G3.t>4&&!G3.lowDone&&G3.ms>34){ G3.lowDone=1; G3.q=.7; G3.mir.visible=false; }
   const k=1-Math.exp(-dt*5); if(G3.goal){ const g=G3.goal; let dy=g.yaw-G3.yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); G3.yaw+=dy*k; G3.pit+=(g.pit-G3.pit)*k; G3.dist+=(g.dist-G3.dist)*k; G3.tx+=(g.t[0]-G3.tx)*k; G3.ty+=(g.t[1]-G3.ty)*k; G3.tz+=(g.t[2]-G3.tz)*k; if(Math.abs(dy)<.004&&Math.abs(g.dist-G3.dist)<.01) G3.goal=null; } else if(G3.spin&&!G3.sel) G3.yaw-=dt*.09;
