@@ -175,7 +175,7 @@ function forsok(c,b,j,tr,zone,wet){
   c.fskNu=nu+5; R.forsok=(R.forsok||0)+1; const p=passProb(c,b,tr,zone,wet)*(1-gap*.55); c.fsk={b:b.id,t0:c.t-4.5,t1:c.t+3.5};
   if(Math.random()<contactProb(c,b,zone,wet)){ contact(c,b); return true; }
   if(Math.random()<p){ const m=b.t+gap*.45; c.t=m-.05; b.t=Math.max(b.t,m+rnd(.12,.25)); syncWp(c); syncWp(b); c.stuck=0; b.stuck=0; return true; }
-  const da=D(c.id), db=D(b.id), mitt=da.team===S.teamId||db.team===S.teamId, vid=Math.random()<.24; c.stuck=(c.stuck||0)+2;
+  const da=D(c.id), db=D(b.id), mitt=da.team===S.teamId||db.team===S.teamId, vid=Math.random()<.24; c.fsk.vid=vid; c.stuck=(c.stuck||0)+2;
   if(vid){ c.t+=rnd(.3,.8); syncWp(c); } else { c.t=Math.max(c.t-.4,b.t+rnd(.15,.32)); syncWp(c); if(Math.random()<.35){ b.t+=.05; syncWp(b); } }
   if((mitt||c.rank<4&&Math.random()<.5)&&(c.fskL??-9)<=R.lap-2){ c.fskL=R.lap; rlog(vid?`${da.name} bromsar för sent i ett försök på ${db.name} och tappar tid.`:pick([`${da.name} försöker på ${db.name} men kommer inte förbi.`,`${db.name} stänger dörren för ${da.name}.`,`${da.name} sticker in nosen bredvid ${db.name} men får backa ur.`])); raceEvent('forsok',{a:c.id,b:b.id,pos:c.rank,t:c.t,vid}); }
   return true; }

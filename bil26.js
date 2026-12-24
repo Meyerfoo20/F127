@@ -59,9 +59,7 @@ const L26 = {
   vec3 w=#dfe1e2, k=#09090b; float R=step(0.,p.z); vec3 A=mix(w,k,R), B=mix(k,w,R); if(pt==1||pt==8) return A; if(pt==2) return k; if(pt==3||pt==4) return A; if(pt==5) return k; if(pt==6||pt==7) return A;
   vec3 c=A; float ch=abs(fract((p.x+az*1.4)*5.)-.5)*2.; c=mix(c,B,st(sm(.16,-.02,p.z*(R*2.-1.))*1.0-.05-ch)*st(p.x-.6)*st(n.y-.35)); float f=.49-.10*sm(.4,-1.2,p.x); if(p.x<.6){ c=mix(c,B,st(f-p.y)*st(az-.15)*st(.16+p.x*.0-abs(p.x+p.y*.0-.0)*.0)*R*0.); c=mix(c,k,(1.-R)*st(f-p.y)); float z=fract((p.x-abs(p.y-.55)*.9)*9.); c=mix(c,B,st(sm(-.75,-1.75,p.x)*.98-.06-z)*st(p.y-f)); } return c;`,
   dec:[['num',-1.52,.752,.098,'@'],['logo',-.66,.8,.13,'@'],['name',-.32,.505,.075,'@'],['s1',.9,.52,.055,'@'],['rw',.075,'@']],top:[['logo',2.4,.15,'#8d9296'],['num',1.98,.17,'#8d9296']]},
- eget:{code:`
-  vec3 a=uA, b=uB, k=#0b0c10; if(pt==1) return k; if(pt==8) return b; if(pt==2) return k; if(pt==3) return a; if(pt==4) return mix(a,b,st(p.y-.2-(2.4-p.x)*.1)); if(pt==5) return k; if(pt==6) return a; if(pt==7) return mix(a,b,band(p.y-.70-(p.x+2.1)*.35,.03));
-  vec3 c=a; c=mix(c,b,band(p.y-nl(p.x)-.05,.012+.02*sm(2.5,.7,p.x))*st(p.x-.6)); c=mix(c,b,st(p.x-2.35+az*.8)); if(p.x<.6){ float f=.56-.30*sm(.6,-1.1,p.x); c=mix(c,k,st(f-.05-p.y)*st(az-.15)); c=mix(c,b,band(p.y-f,.028)*st(az-.12)); float d=p.x+1.12-(p.y-.6)*.9; c=mix(c,b,st(.1-abs(d))*st(p.y-f)); c=mix(c,b,st(.02-abs(d-.18))*st(p.y-f)); } return c;`,
+ eget:{code:`LACK_EGET`,
   dec:[['num',-1.52,.752,.098,'@'],['logo',-.62,.80,.10,'@'],['name',-.3,.475,.07,'@'],['s1',.9,.54,.05,'@'],['rw',.075,'@']],top:[['logo',2.42,.11,'@b'],['num',2.0,.17,'@']]}
 };
 
@@ -73,27 +71,30 @@ const g26Lin = h => { const f=i=>{ const v=parseInt(h.slice(i,i+2),16)/255; retu
 const g26Hex = s => s.replace(/#[0-9a-fA-F]{6}\b/g,g26Lin);
 // gemensam GLSL: hjälpfunktioner, lagets lackering, kolfiber under, dekaler
 function g26Code(id){ return g26Hex(`
-  uniform int pt; uniform vec3 uA,uB; uniform sampler2D dS,dT; varying vec3 vP26,vN26;
+  uniform int pt; uniform vec3 uA,uB,uD,uXc; uniform vec3 uC[9]; uniform vec4 uZ[13]; uniform vec4 uF; uniform vec2 uMp; uniform int uM,uX; uniform sampler2D dS,dT; varying vec3 vP26,vN26;
   float st(float d){ return clamp(.5+d/max(fwidth(d),1e-5),0.,1.); }
   float band(float d,float w){ return st(w-abs(d)); }
   float sm(float a,float b,float x){ return b>a?smoothstep(a,b,x):1.-smoothstep(b,a,x); }
   float hs(vec2 p){ return fract(sin(dot(p,vec2(12.99,78.23)))*43758.55); }
   float nl(float x){ return x>.6? mix(.185,.44,pow(clamp((2.76-x)/1.7,0.,1.),.82))-.05*(1.-smoothstep(.6,1.1,x)) : mix(.17,.39,smoothstep(-1.3,.6,x)); }
-  vec3 liv(vec3 p,vec3 n,float az){ ${L26[id].code} }
-  vec4 paint26(vec3 p,vec3 n){ float az=abs(p.z), carb=0.; vec3 c=liv(p,n,az);
+  ${lackGLSL}
+  vec3 liv(vec3 p,vec3 n,float az){ ${lackKod(id)} }
+  vec4 paint26(vec3 p,vec3 n){ float az=abs(p.z), carb=0.; vec3 c=liv(p,n,az); if(pt==0&&uX>0) c=extra(c,p,n,az); { vec4 z=uZ[zon(p,az)]; c=mix(c,z.rgb,z.a); }
     if(pt==0){ carb=max(st(nl(p.x)-p.y),p.x<.62?st(-n.y-.55)*st(.5-p.y):0.); c=mix(c,#0c0d10,carb);
-      float L=5.6; vec2 s=vec2(p.z>0.?(p.x+2.7)/L:(2.9-p.x)/L,p.y/1.2); vec4 d=texture2D(dS,vec2(s.x,p.z>0.?.5+.5*s.y:.5*s.y)); c=mix(c,d.rgb,d.a*smoothstep(.22,.4,abs(n.z)));
+      float L=5.6; vec2 s=vec2(p.z>0.?(p.x+2.7)/L:(2.9-p.x)/L,p.y/1.2); vec4 d=texture2D(dS,vec2(s.x,p.z>0.?.5+.5*s.y:.5*s.y)); c=mix(c,d.rgb,d.a*smoothstep(.22,.4,n.z*sign(p.z)));
       vec4 t=texture2D(dT,vec2((.9-p.z)/1.8,(2.9-p.x)/L)); c=mix(c,t.rgb,t.a*smoothstep(.55,.75,n.y)*step(.6,p.x)); }
+    else if(pt==5||pt==6){ vec2 s=vec2(n.x<0.?p.z:-p.z,(p.y-.74)*.8-(p.x+1.95)*.62); vec4 t=texture2D(dT,vec2((.9+s.x)/1.8,(s.y+4.9)/5.6)); c=mix(c,t.rgb,t.a*step(n.x,-.05)*step(0.,s.y)*step(s.y,.7)*step(p.x,-1.9)); }
     else if(pt==7){ float o=n.z*sign(p.z); vec2 s=vec2(p.z>0.?(p.x+2.7)/5.6:(2.9-p.x)/5.6,p.y/1.2); vec4 d=texture2D(dS,vec2(s.x,p.z>0.?.5+.5*s.y:.5*s.y)); c=mix(c,d.rgb,d.a*step(.5,o)); }
     float lu=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(lu),c,1.12))*mix(.66,.8,smoothstep(.5,.9,min(c.r,min(c.g,c.b)))); return vec4(c,carb); }`); }
 
 // dekaler: egna loggfiler, nummer, lagnamn och spelets sponsor som ren text
 function g26Decals(o,id){
+  if(o.look&&o.look.dek) return lackDekaler(o);
   const L=L26[id], F='Titillium Web,Inter,Arial,sans-serif', dq=o.dq||1, W=4096*dq,H=2048*dq,PX=W/5.6, PY=(H/2)/1.2, im=G26.logo[id], ink=g3Ink(o.c1);
   const tint=(im,col)=>{ const c=document.createElement('canvas'), N=1024; c.width=c.height=N; const x=c.getContext('2d'); x.imageSmoothingQuality='high'; if(!col){ x.drawImage(im,0,0,N,N); return c; }
     if(!im._m){ const fin=id==='astonmartin'||id==='cadillac', k=document.createElement('canvas'); k.width=k.height=N; const y=k.getContext('2d'); y.imageSmoothingQuality='high'; y.filter=fin?'blur(1.5px)':'blur(3px)'; y.drawImage(im,0,0,N,N); const d=y.getImageData(0,0,N,N), a=d.data; for(let i=3;i<a.length;i+=4) a[i]=clamp((a[i]-(fin?60:112))*(fin?1.5:3.4)+(fin?70:112),0,255); y.putImageData(d,0,0); im._m=k; }   // skarpa kanter av de små loggfilerna
     x.drawImage(im._m,0,0); x.globalCompositeOperation='source-in'; x.fillStyle=col; x.fillRect(0,0,N,N); return c; };
-  const col=(c,s)=>c==='@'?(id==='cadillac'?(s>0?'#e6e8e9':'#0b0b0d'):ink):c==='@b'?g3Ink(o.c2):c;
+  const col=(c,s)=>c&&c[0]==='#'?lackByt(id,o.look,c):c==='@'?(id==='cadillac'?(s>0?'#e6e8e9':'#0b0b0d'):ink):c==='@b'?g3Ink(o.c2):c;
   const txt=(x,t,cx,cy,h,c,mx)=>{ if(!t) return; t=String(t).toUpperCase(); x.font=`900 italic ${h*1.36}px ${F}`; const m=x.measureText(t).width; if(mx&&m>mx) x.font=`900 italic ${h*1.36*mx/m}px ${F}`; x.fillStyle=c; x.textAlign='center'; x.textBaseline='middle'; x.fillText(t,cx,cy+h*.06); };
   if(im&&!im._b){ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.drawImage(im,0,0,128,128); const d=x.getImageData(0,0,128,128).data; let a=128,b=128,e=0,f=0; for(let i=0;i<16384;i++) if(d[i*4+3]>60){ const u=i%128,v=i>>7; a=Math.min(a,u); e=Math.max(e,u+1); b=Math.min(b,v); f=Math.max(f,v+1); } im._b=[a,b,e-a,f-b]; }
   const mark=(x,cx,cy,h,c)=>{ if(im){ const [a,b,w,v]=im._b, k=Math.min(h*1.3/Math.sqrt(w*v),h*1.25/v), q=tint(im,c); x.imageSmoothingQuality='high'; x.drawImage(q,a*8,b*8,w*8,v*8,cx-w*k/2,cy-v*k/2,w*k,v*k); } else txt(x,o.short||o.name.slice(0,3),cx,cy,h*.8,c||'#fff'); };
@@ -105,9 +106,9 @@ function g26Decals(o,id){
 }
 function g26Paint(o,id,D,pt){
   const ma=new THREE.MeshPhysicalMaterial({color:'#ffffff',metalness:.18,roughness:.33,clearcoat:1,clearcoatRoughness:.06,envMap:G3.env,envMapIntensity:1.1,side:THREE.DoubleSide});
-  const lin=c=>new THREE.Color(c), U={pt:{value:pt},uA:{value:lin(o.c1)},uB:{value:lin(o.c2)},dS:{value:D[0]},dT:{value:D[1]}}, code=g26Code(id);
+  const U={pt:{value:pt},...lackU(o,id,D)}, code=g26Code(id); lackYta(ma,o.look);
   const hook=sh=>{ Object.assign(sh.uniforms,U); sh.vertexShader='varying vec3 vP26,vN26;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vP26=position; vN26=normal;');
-    sh.fragmentShader=code+'\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n vec4 q26=paint26(vP26,normalize(vN26)); diffuseColor.rgb*=q26.rgb;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.55,q26.a);').replace('#include <clearcoat_normal_fragment_begin>','#include <clearcoat_normal_fragment_begin>'); };
+    sh.fragmentShader=code+'\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n vec4 q26=paint26(vP26,normalize(vN26)); '+LACK_FLIP+' diffuseColor.rgb*=q26.rgb;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.55,q26.a);').replace('#include <clearcoat_normal_fragment_begin>','#include <clearcoat_normal_fragment_begin>'); };
   const wire=m=>{ m.onBeforeCompile=hook; m.customProgramCacheKey=()=>'b26'+id; m.clone=function(){ return wire(new THREE.MeshPhysicalMaterial().copy(this)); }; m._u26=U; return m; };
   return wire(ma);
 }
@@ -115,7 +116,7 @@ g3Mats=(function(orig){ return function(o){
   const id=o.id&&L26[o.id]&&o.id!=='eget'?o.id:'eget', L=L26[id], D=g26Decals(o,id), keep=g3Livery; g3Livery=()=>({nose:null,cover:null,pod:null}); let m; try{ m=orig(o); }finally{ g3Livery=keep; }
   ['nose','cover','pod'].forEach(k=>{ m[k].dispose(); delete m[k]; }); m._id=id; Object.defineProperty(m,'_id',{enumerable:false}); Object.defineProperty(m,'_D',{value:D,enumerable:false});
   ['body','halo','fwm','fwf','fwe','rwm','rwf','rwe','mir'].forEach((k,i)=>m[k]=g26Paint(o,id,D,i)); m.body.addEventListener('dispose',()=>D.forEach(t=>t.dispose()));
-  m.golv=m.carb.clone(); m.golv.color.set('#6a6d76'); m.golv.roughness=.72; m.golv.clearcoat=0; m.golv.envMapIntensity=.32; m.hot2=m.met.clone(); m.hot2.color.set('#5a4a44'); m.hot2.roughness=.45; m.red.color.set('#200'); m.red.emissive.set('#d40000'); m.red.emissiveIntensity=.85; m.c2.color.set(L.rim||o.c2); m.helm=m.c1.clone(); m.helm.color.set(L.hj||o.c2); m.band.color.set('#f2c200'); m.band.emissiveIntensity=.1; return m;
+  m.golv=m.carb.clone(); m.golv.color.set('#6a6d76'); m.golv.roughness=.72; m.golv.clearcoat=0; m.golv.envMapIntensity=.32; m.hot2=m.met.clone(); m.hot2.color.set('#5a4a44'); m.hot2.roughness=.45; m.red.color.set('#200'); m.red.emissive.set('#d40000'); m.red.emissiveIntensity=.85; m.c2.color.set(lackFalg(o,L)); m.helm=m.c1.clone(); m.helm.color.set(lackHjalm(o,L)); m.band.color.set('#f2c200'); m.band.emissiveIntensity=.1; return m;
 }; })(g3Mats);
 
 // ---------------------------------------------------------------- yta av tvärsnitt: st=[{x,p:[[z,y],...]}], samma antal punkter i varje snitt
@@ -144,12 +145,12 @@ g3Tube=(f=>(p,r,n=40)=>G26Q===1?f(p,r,n):new THREE.TubeGeometry(new THREE.Catmul
 g3Rod=(f=>(a,b,r,fl=1)=>{ if(G26Q===1) return f(a,b,r,fl); const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),g=new THREE.CylinderGeometry(r,r,d.length(),5,1,true); g.scale(fl,1,1); g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize()))); g.translate(A.x+d.x/2,A.y+d.y/2,A.z+d.z/2); return g; })(g3Rod);
 
 g3Build=function(o){
-  const m=g3Mats(o), car=new THREE.Group(), P={}, V=o.v||{}, con=G3CON[o.con]?o.con:'downwash', lw=o.reg>=2?-.03:0;
+  const m=g3Mats(o), car=new THREE.Group(), P={}, V=o.v||{}, con=G3CON[o.con]?o.con:'downwash', lw=o.reg>=2?-.03:0, F=(o.look&&o.look.f)||{};
   const part=k=>P[k]||(P[k]=(()=>{ const g=new THREE.Group(); g.userData.k=k; car.add(g); return g; })());
   const add=(k,g,mat,side=0,name)=>{ const q=new THREE.Mesh(g,mat); q.castShadow=true; q.receiveShadow=true; q.userData={k,side}; q._mat=mat; if(name) q.name=name; part(k).add(q); return q; };
   const FX=1.7, RX=-1.7, mv=(g,x,y,z)=>{ g.translate(x,y,z); return g; };
   // ---- nos och chassi: låg spets, jämn båge upp mot sittbrunnen
-  add('chas',g3Loft([{x:2.765,y:.2,w:.03,u:.014,l:.014,n:2.2},{x:2.745,y:.202,w:.072,u:.034,l:.03,n:2.3},{x:2.66,y:.214,w:.108,u:.052,l:.045,n:2.5},{x:2.4,y:.268,w:.132,u:.072,l:.062,n:2.7},{x:2.0,y:.355,w:.155,u:.1,l:.09,n:2.9},{x:1.6,y:.425,w:.18,u:.128,l:.13,n:3.1},{x:1.2,y:.47,w:.21,u:.148,l:.17,n:3.2},{x:.85,y:.485,w:.245,u:.163,l:.205,n:3.3},{x:.5,y:.475,w:.285,u:.172,l:.24,n:3.3},{x:.1,y:.45,w:.305,u:.185,l:.27,n:3.2},{x:-.3,y:.44,w:.3,u:.19,l:.28,n:3},{x:-.6,y:.42,w:.26,u:.18,l:.27,n:2.8}],{seg:56,sub:9}),m.body);
+  add('chas',g3Loft([{x:2.765,y:.2,w:.03,u:.014,l:.014,n:2.2},{x:2.745,y:.202,w:.072,u:.034,l:.03,n:2.3},{x:2.66,y:.214,w:.108,u:.052,l:.045,n:2.5},{x:2.4,y:.268,w:.132,u:.072,l:.062,n:2.7},{x:2.0,y:.355,w:.155,u:.1,l:.09,n:2.9},{x:1.6,y:.425,w:.18,u:.128,l:.13,n:3.1},{x:1.2,y:.47,w:.21,u:.148,l:.17,n:3.2},{x:.85,y:.485,w:.245,u:.163,l:.205,n:3.3},{x:.5,y:.475,w:.285,u:.172,l:.24,n:3.3},{x:.1,y:.45,w:.305,u:.185,l:.27,n:3.2},{x:-.3,y:.44,w:.3,u:.19,l:.28,n:3},{x:-.6,y:.42,w:.26,u:.18,l:.27,n:2.8}].map(LACK_NOS[F.nos]||(q=>q)),{seg:56,sub:9}),m.body);
   // sittbrunn: mörk öppning, höga sidor, nackstöd, ratt
   { const g=new THREE.SphereGeometry(1,36,14,0,Math.PI*2,0,Math.PI/2); g.scale(.42,.03,.185); add('chas',mv(g,.17,.632,0),m.dark);
     [1,-1].forEach(s=>add('chas',g3Loft([{x:.66,y:.61,z:.15*s,w:.03,u:.02,l:.04,n:2.2},{x:.42,y:.625,z:.205*s,w:.045,u:.035,l:.06,n:2.3},{x:.12,y:.64,z:.232*s,w:.052,u:.062,l:.07,n:2.4},{x:-.14,y:.65,z:.228*s,w:.06,u:.09,l:.08,n:2.5},{x:-.36,y:.655,z:.19*s,w:.075,u:.095,l:.09,n:2.5},{x:-.55,y:.64,z:.15*s,w:.07,u:.07,l:.09,n:2.4}],{seg:26,sub:7}),m.body,s));
@@ -173,10 +174,13 @@ g3Build=function(o){
     {x:-1.9,p:[[.14,.23],[.142,.31],[.106,.39],[.06,.445],[.03,.495],[.014,.53],[0,.537]]},
     {x:-2.12,p:[[.085,.28],[.088,.32],[.07,.37],[.045,.405],[.024,.435],[.011,.452],[0,.456]]}].map(q=>({x:q.x,p:q.p.map(([z,y])=>[z*sl,y])})),s),m.body));
   // luftintag på ben, med mellanrum mot nackstödet
-  add('sp',g3Loft([{x:-.165,y:.862,w:.085,u:.082,l:.088,n:2.5},{x:-.2,y:.862,w:.098,u:.095,l:.1,n:2.5},{x:-.3,y:.86,w:.106,u:.1,l:.108,n:2.5},{x:-.44,y:.85,w:.1,u:.095,l:.12,n:2.4}],{seg:36,sub:5,capF:false,capB:false}),m.body);
-  { const g=new THREE.CircleGeometry(1,30); g.scale(.083,.082,1); g.rotateY(Math.PI/2); add('sp',mv(g,-.185,.86,0),m.dark); add('sp',g3Rod([-.17,.775,0],[-.17,.94,0],.006,2),m.carb); [1,-1].forEach(s=>add('sp',g3Rod([-.24,.79,.06*s],[-.3,.66,.11*s],.013,2.4),m.body,s)); }
+  const iw=F.int==='bred'?1.42:F.int==='smal'?.74:1, iu=F.int==='bred'?.86:F.int==='smal'?1.16:1, im=F.int==='bred'?3.2:F.int==='smal'?1.9:2.5; add('sp',g3Loft([{x:-.165,y:.862,w:.085*iw,u:.082*iu,l:.088,n:im},{x:-.2,y:.862,w:.098*iw,u:.095*iu,l:.1,n:im},{x:-.3,y:.86,w:.106*(1+(iw-1)*.7),u:.1*(1+(iu-1)*.6),l:.108,n:im},{x:-.44,y:.85,w:.1,u:.095,l:.12,n:2.4}],{seg:36,sub:5,capF:false,capB:false}),m.body);
+  { const g=new THREE.CircleGeometry(1,30); g.scale(.083*iw,.082*iu,1); g.rotateY(Math.PI/2); add('sp',mv(g,-.185,.86,0),m.dark); add('sp',g3Rod([-.17,.775,0],[-.17,.94,0],.006,2),m.carb); [1,-1].forEach(s=>add('sp',g3Rod([-.24,.79,.06*s],[-.3,.66,.11*s],.013,2.4),m.body,s)); }
+  if(F.int==='horn') [1,-1].forEach(s=>{ add('sp',g3Wing(k=>({x:-.27-.05*(k+1)*.5,y:.905+.035*(k+1)*.5,z:s*(.085+.085*(k+1)),c:.12*(1-.22*(k+1)),a:-.12,t:.1,k:.03}),12),m.rwf,s); add('sp',g3Plate([[-.3,.925],[-.33,.972],[-.42,.972],[-.42,.925]],.006,.252*s-(s<0?.006:0)),m.rwf,s); });
   // hajfena
-  add('sp',g3Plate([[-.55,.915],[-1.2,.862,-.85,.918],[-1.80,.80,-1.5,.822],[-1.93,.50,-1.84,.7],[-1.4,.60],[-.8,.8]],.006,-.003),m.body);
+  if(F.kap==='hog') add('sp',g3Plate([[-.5,.93],[-1.0,.952,-.75,.968],[-1.86,.925,-1.45,.945],[-1.98,.50,-1.9,.75],[-1.4,.60],[-.8,.8]],.006,-.003),m.body);
+  else if(F.kap!=='lag') add('sp',g3Plate([[-.55,.915],[-1.2,.862,-.85,.918],[-1.80,.80,-1.5,.822],[-1.93,.50,-1.84,.7],[-1.4,.60],[-.8,.8]],.006,-.003),m.body);
+  if(F.kap==='kanon') [1,-1].forEach(s=>{ add('sp',g3Loft([{x:-.62,y:.6,z:.2*s,w:.03,u:.02,l:.05,n:2.3},{x:-.85,y:.585,z:.215*s,w:.075,u:.065,l:.09,n:2.4},{x:-1.25,y:.52,z:.205*s,w:.085,u:.078,l:.1,n:2.4},{x:-1.62,y:.445,z:.165*s,w:.07,u:.066,l:.075,n:2.4},{x:-1.78,y:.415,z:.145*s,w:.058,u:.056,l:.056,n:2.3}],{seg:26,sub:6,capB:false}),m.body,s); const g=new THREE.CircleGeometry(.054,20); g.rotateY(-Math.PI/2); add('sp',mv(g,-1.765,.415,.145*s),m.dark,s); });
   // T-kamera
   add('sp',g3Rod([-.36,.94,0],[-.36,1.0,0],.02,1.8),m.carb); add('sp',g3Wing(s=>({x:-.28+.02*(1-s*s),y:1.012,z:s*.15,c:.13*(1-.35*s*s),a:0,t:.26,k:0}),18),o.slot?m.band:m.carb); [1,-1].forEach(s=>{ const g=new THREE.SphereGeometry(.014,12,10); add('sp',mv(g,-.33,1.032,.035*s),m.dark,s); });
   add('sp',g3Rod([-2.06,.4,0],[-2.34,.415,0],.045),m.hot2); { const g=new THREE.CircleGeometry(.036,20); g.rotateY(-Math.PI/2); add('sp',mv(g,-2.343,.415,0),m.dark); }
@@ -190,7 +194,7 @@ g3Build=function(o){
     {x:-1.0,p:[[.2,.12],[.3,.14],[.45,.185],[.56,.28],[.51,.39],[.365,.46],[.19,.53]]},
     {x:-1.42,p:[[.12,.13],[.21,.135],[.32,.16],[.385,.215],[.35,.3],[.25,.36],[.12,.43]]},
     {x:-1.78,p:[[.06,.19],[.11,.19],[.175,.2],[.205,.235],[.185,.285],[.13,.325],[.06,.37]]}];
-    const st=S0.map(({x,p})=>({x:con==='kort'?x*.9:x,p:cf(p,x).map(([z,y],i)=>[Math.max(.02,z-(i===1||i===2?q:0)),y])})); add('sp',g26Skin(st,s,{sx:9,sp:8}),m.body,s);
+    const st=S0.map(({x,p})=>({x:con==='kort'?x*.9:x,p:cf(p,x).map(([z,y],i)=>[Math.max(.02,z-(i===1||i===2?q:0)),y])})).map(r=>LACK_SID[F.sid]?{x:r.x,p:LACK_SID[F.sid](r.p,r.x)}:r); if(F.sid==='gal') for(let i=0;i<7;i++){ const x=.12-i*.125, k=st.findIndex(r=>r.x<x), A=st[k-1],B=st[k],u=(A.x-x)/(A.x-B.x), L=j=>[0,1].map(c=>A.p[j][c]+(B.p[j][c]-A.p[j][c])*u), a=L(4), b=L(5), g=new THREE.BoxGeometry(.05,.012,Math.hypot(a[0]-b[0],a[1]-b[1])*.92); g.rotateZ(-.32); g.rotateX(s*Math.atan2(b[1]-a[1],a[0]-b[0])); add('sp',mv(g,x,(a[1]+b[1])/2+.017,s*(a[0]+b[0])/2),m.dark,s); } add('sp',g26Skin(st,s,{sx:9,sp:8}),m.body,s);
     // intagets mörka öppning
     { const f=st[0], c=f.p.reduce((a,b)=>[a[0]+b[0]/7,a[1]+b[1]/7],[0,0]), sh=new THREE.Shape(new THREE.SplineCurve([...f.p,f.p[0]].map(([z,y])=>new THREE.Vector2(c[0]+(z-c[0])*.95,c[1]+(y-c[1])*.86))).getPoints(48)), g=new THREE.ShapeGeometry(sh); g.rotateY(-Math.PI/2); if(s<0) g.scale(1,1,-1); add('sp',mv(g,f.x-.012,0,0),m.dark,s); }
     for(let i=0;i<4+cv%3;i++) add('sp',g3Plate([[-.62-i*.06,.0],[-.60-i*.06,.10],[-.613-i*.06,.10],[-.633-i*.06,.0]],.004,0).applyMatrix4(new THREE.Matrix4().makeRotationX(s*.95)).translate(0,.60-i*.012,.265*s),m.dark,s); });
@@ -207,21 +211,22 @@ g3Build=function(o){
   { const w=.5, n=12, pos=[], ix=[], uv=[]; for(let i=0;i<=n;i++){ const u=i/n,x=-1.42-u*.68,y=.045+.2*Math.pow(u,1.35); [-w,-w*.5,0,w*.5,w].forEach(z=>{ pos.push(x,y,z); uv.push(u,z); }); } for(let i=0;i<n;i++) for(let k=0;k<4;k++){ const a=i*5+k; ix.push(a,a+1,a+5,a+1,a+6,a+5); } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(ix); g.computeVertexNormals(); add('floor',g,m.golv); [-w,-w*.42,w*.42,w].forEach(z=>add('floor',g3Plate([[-1.45,.045],[-1.8,.11],[-2.1,.25],[-2.13,.15],[-2.06,.05]],.006,z),m.carb,Math.sign(z))); }
   // ---- framvinge: tre element, höga utåtböjda ändplattor med fotplatta
   const wv=V.fw||0, sp=.865+lw, fx=2.7, tw=(wv%4)*.03, un=a=>Math.exp(-a*a*26);
-  const el=(e,mt)=>add('fw',g3Wing(k=>{ const a=Math.abs(k), out=sstep(.6,1,a), wave=.022*Math.sin(clamp((a-.15)/.85,0,1)*Math.PI*1.1); return [
+  const el=(e,mt)=>add('fw',g3Wing(k=>{ const a=Math.abs(k), out=sstep(.6,1,a), wave=.022*(F.fv==='rak'?0:F.fv==='mas'?2.5:1)*Math.sin(clamp((a-.15)/.85,0,1)*Math.PI*1.1)-(F.fv==='utat'?.03*sstep(.5,1,a)*e*.5:0), uc=F.fv==='utat'&&e?1-.42*sstep(.45,1,a):F.fv==='rak'?1.08:1; return [
       {x:fx-.02-a*.22,y:.082+.05*un(a)+wave*.6,z:k*sp,c:.21-.02*out,a:.1+tw*.4,t:.075,k:.05},
-      {x:fx-.185-a*.23+.01*out,y:.118+.012*un(a)+wave+.004*out,z:k*sp,c:.15*(a<.16?.55+a*2.8:1),a:.38+tw-.1*out,t:.075,k:.07},
-      {x:fx-.31-a*.235+.02*out,y:.182+wave*1.25+.012*out,z:k*sp,c:.13*(a<.16?.4+a*3.75:1),a:.62+tw-.18*out,t:.07,k:.07}][e]; },60),mt); el(0,m.fwm); el(1,m.fwf); el(2,m.fwf);
+      {x:fx-.185-a*.23+.01*out,y:.118+.012*un(a)+wave+.004*out,z:k*sp,c:.15*uc*(a<.16?.55+a*2.8:1),a:.38+tw-.1*out,t:.075,k:.07},
+      {x:fx-.31-a*.235+.02*out,y:.182+wave*1.25+.012*out,z:k*sp,c:.13*uc*(a<.16?.4+a*3.75:1),a:.62+tw-.18*out,t:.07,k:.07},
+      {x:fx-.405-a*.235+.02*out,y:.252+wave*1.3+.01*out,z:k*sp,c:.085*(a<.2?.3+a*3.5:1),a:.86+tw-.2*out,t:.07,k:.06}][e]; },60),mt); el(0,m.fwm); el(1,m.fwf); el(2,m.fwf); if(F.fv==='fyra') el(3,m.fwf);
   [1,-1].forEach(s=>{ const ex=fx-.2;
-    { const T=[[.045,.085],[0,.125],[-.08,.165],[-.18,.215],[-.29,.275],[-.38,.325],[-.44,.35]], kx=.1+(wv%3)*.025; [0,.007].forEach(o2=>add('fw',g26Skin(T.map(([dx,top],i)=>{ const f=Math.pow(i/6,1.6)*.05; return {x:ex+dx,p:[0,.2,.45,.7,1].map(k=>[sp-.004+o2+f+kx*Math.pow(k*(top-.055)/.3,1.7),.055+k*(top-.055)])}; }),s,{sx:5,sp:5}),m.fwe,s)); }
+    { const T=[[.045,.085],[0,.125],[-.08,.165],[-.18,.215],[-.29,.275],[-.38,.325],[-.44,.35]], kx=.1+(wv%3)*.025+(F.fv==='utat'?.11:F.fv==='rak'?-.07:0); [0,.007].forEach(o2=>add('fw',g26Skin(T.map(([dx,top],i)=>{ const f=Math.pow(i/6,1.6)*.05; return {x:ex+dx,p:[0,.2,.45,.7,1].map(k=>[sp-.004+o2+f+kx*Math.pow(k*(top-.055)/.3,1.7),.055+k*(top-.055)])}; }),s,{sx:5,sp:5}),m.fwe,s)); }
     add('fw',g3Flat([[ex+.06,(sp-.06)*s],[ex+.02,(sp+.015)*s],[ex-.42,(sp+.075)*s],[ex-.46,(sp+.06)*s],[ex-.44,(sp-.08)*s]],.05,.008,(x,z)=>.05*Math.pow(clamp((Math.abs(z)-sp)/.08,0,1),2)),m.carb,s);
     add('fw',g3Wing(k=>({x:ex-.12-.05*Math.abs(k),y:.17+.03*k*s,z:s*(sp+.055)+k*.05,c:.17,a:.42,t:.05,k:.08}),10),m.carb,s);
     add('fw',g3Plate([[2.63,.19],[2.5,.24],[2.44,.12],[2.62,.11]],.012,.055*s-(s<0?.012:0)),m.carb,s); add('fw',g3Rod([2.42,.19,.52*s],[2.33,.23,.52*s],.006,2),m.met,s); });
   // ---- bakvinge: tre element på två svanhalsar, ingen nedre vinge
-  const rv=V.rw||0, rx=-2.0, ra=.1+(rv%4)*.035, rs=.53+lw, dip=k=>.03*(1-k*k)*(1+(rv%3)*.3);
+  const rv=V.rw||0, rx=-2.0, ra=.1+(rv%4)*.035, rs=.53+lw, dk=F.bv==='rak'?0:F.bv==='sked'?3.1:1, dip=k=>.03*(1-k*k)*(1+(rv%3)*.3)*dk-(F.bv==='bage'?.05*Math.pow(Math.abs(k),3)-.012:0);
   add('rw',g3Wing(k=>({x:rx+.02,y:.79-dip(k),z:k*rs,c:.24,a:ra,t:.085,k:.07}),34),m.rwm); add('rw',g3Wing(k=>({x:rx-.2,y:.835-dip(k)*.6,z:k*rs,c:.13,a:ra+.36,t:.08,k:.07}),34),m.rwf); add('rw',g3Wing(k=>({x:rx-.305,y:.9-dip(k)*.3,z:k*rs,c:.085,a:ra+.68,t:.08,k:.06}),34),m.rwf);
-  [1,-1].forEach(s=>{ add('rw',g3Plate([[rx+.1,.74],[rx+.08,.9,rx+.12,.86],[rx-.1,.955,rx+.03,.95],[rx-.4,.965],[rx-.41,.72],[rx-.33,.6,rx-.4,.65],[rx-.12,.6],[rx+.04,.67,rx-.02,.62]],.009,rs*s-(s<0?.009:0),(x,y)=>s*(y-.9)*.12),m.rwe,s);
+  [1,-1].forEach(s=>{ add('rw',g3Plate(F.bv==='bage'?[[rx+.13,.78],[rx+.02,.985,rx+.13,.96],[rx-.3,1.03,rx-.12,1.02],[rx-.43,.9,rx-.42,1.02],[rx-.3,.66,rx-.42,.76],[rx-.12,.6],[rx+.06,.69,rx+.0,.62]]:F.bv==='rak'?[[rx+.13,.7],[rx+.13,.955],[rx-.41,.955],[rx-.41,.6],[rx+.02,.6]]:[[rx+.1,.74],[rx+.08,.9,rx+.12,.86],[rx-.1,.955,rx+.03,.95],[rx-.4,.965],[rx-.41,.72],[rx-.33,.6,rx-.4,.65],[rx-.12,.6],[rx+.04,.67,rx-.02,.62]],.009,rs*s-(s<0?.009:0),(x,y)=>s*(y-.9)*.12),m.rwe,s);
     add('rw',g3Plate([[rx-.12,.61],[rx-.32,.61],[rx-.26,.3,rx-.32,.45],[rx-.16,.2],[rx-.08,.2],[rx-.13,.4,rx-.16,.3]],.007,(rs-.05)*s-(s<0?.007:0),(x,y)=>-s*Math.pow(clamp((.61-y)/.41,0,1),1.4)*.05),m.carb,s); { const g=new THREE.BoxGeometry(.012,.14,.012); add('rw',mv(g,rx-.41,.84,rs*s),m.red,s); }
-    add('rw',g3Tube([[rx+.0,.42,.05*s],[rx+.13,.6,.055*s],[rx+.11,.78,.06*s],[rx+.0,.845,.06*s],[rx-.06,.80,.06*s]],.012,30),m.carb,s); });
+    { const h=dip(0)-.03; add('rw',g3Tube([[rx+.0,.42,.05*s],[rx+.13,.6,.055*s],[rx+.11,.78-h*.7,.06*s],[rx+.0,.845-h,.06*s],[rx-.06,.80-h,.06*s]],.012,30),m.carb,s); } });
   { const g=new THREE.BoxGeometry(.03,.07,.09); add('rw',mv(g,-2.36,.33,0),m.red); add('rw',g3Loft([{x:-1.95,y:.33,w:.09,u:.07,l:.07,n:3},{x:-2.35,y:.33,w:.05,u:.045,l:.045,n:3}]),m.carb); add('rw',g3Loft([{x:rx-.16,y:.925,w:.02,u:.02,l:.03,n:2.2},{x:rx-.3,y:.95,w:.028,u:.024,l:.03,n:2.2},{x:rx-.38,y:.95,w:.018,u:.016,l:.02,n:2.2}],{seg:18}),m.carb); }
   // ---- hjul: smalare däck, släta navkapslar
   const rimT=g3Rim(o), wheel=(x,z,wd,R)=>{ const s=Math.sign(z), g=new THREE.Group(), h=wd/2; g.position.set(x,R,z); g.userData={side:s,x0:x,z0:z};
@@ -245,22 +250,8 @@ g3Build=function(o){
     [1,-1].forEach(s=>{ const z=(con==='slim'?.38:.46)*s; const g=new THREE.BoxGeometry(.05,.26,.24); g.rotateZ(-.85); add('rel',mv(g,.12,.45,z),m.rad,s,'inre'); add('rel',mv(new THREE.BoxGeometry(.16,.07,.13),-.32,.42,z*.93),m.met,s,'inre'); add('rel',g3Tube([[.02,.42,z*.9],[-.3,.38,z*.7],[-.62,.38,.18*s]],.016,20),m.c2,s,'inre'); }); }
   car._P=P; car._m=m; return car;
 };
-g3Rim=function(o){ const L=L26[o.id]||L26.eget, c=L.rim||o.c2, vit=L.vit; return g3Tex(512,512,(x,w)=>{ x.fillStyle=vit?'#e9ebef':'#141518'; x.fillRect(0,0,w,w); x.translate(w/2,w/2); const ring=(r,b,s)=>{ x.strokeStyle=s; x.lineWidth=b; x.beginPath(); x.arc(0,0,r,0,7); x.stroke(); }; ring(238,16,vit?'#b9bdc6':'#1f2126'); ring(214,2.5,vit?'#c5c9d1':'#2a2c33'); ring(70,26,c); ring(52,3,'#000'); x.fillStyle='#0c0d10'; x.beginPath(); x.arc(0,0,50,0,7); x.fill(); x.fillStyle=vit?'#9da2ad':'#050506'; for(let i=0;i<9;i++){ const a=i/9*Math.PI*2; x.beginPath(); x.arc(Math.cos(a)*168,Math.sin(a)*168,6,0,7); x.fill(); } }); };
+g3Rim=function(o){ const L=L26[o.id]||L26.eget, c=lackFalg(o,L), vit=L.vit; return g3Tex(512,512,(x,w)=>{ x.fillStyle=vit?'#e9ebef':'#141518'; x.fillRect(0,0,w,w); x.translate(w/2,w/2); const ring=(r,b,s)=>{ x.strokeStyle=s; x.lineWidth=b; x.beginPath(); x.arc(0,0,r,0,7); x.stroke(); }; ring(238,16,vit?'#b9bdc6':'#1f2126'); ring(214,2.5,vit?'#c5c9d1':'#2a2c33'); ring(70,26,c); ring(52,3,'#000'); x.fillStyle='#0c0d10'; x.beginPath(); x.arc(0,0,50,0,7); x.fill(); x.fillStyle=vit?'#9da2ad':'#050506'; for(let i=0;i<9;i++){ const a=i/9*Math.PI*2; x.beginPath(); x.arc(Math.cos(a)*168,Math.sin(a)*168,6,0,7); x.fill(); } }); };
 g3Spec=(function(orig){ return function(){ const o=orig(); if(typeof OWN!=='undefined'&&OWN&&!S) return {...o,id:'eget',short:OWN.short,slot:0}; const t=G3.team&&S.teams[G3.team]?T(G3.team):myTeam(); const d=D(t.drivers[G3.slot||0]); return {...o,id:t.id,short:t.short,slot:G3.slot||0,forare:d?d.name.split(' ').slice(1).join(' ')||d.name:''}; }; })(g3Spec);
 g3Update=(function(orig){ return function(){ G26.ready.then(()=>orig()); }; })(g3Update);
 g3Rebuild=(function(orig){ return function(){ orig(); if(G3.rim1) G3.rim1.color.lerp(new THREE.Color('#ffffff'),.7); }; })(g3Rebuild);
 
-// ---------------------------------------------------------------- eget stall: 3D-bilen fotas i egna färger och används som bilbild överallt
-const G26S={}; // nyckel → {sida,snett}
-function g26Foto(t){
-  const o={c1:t.color,c2:t.color2||CAR2.eget||'#ffd23d',name:t.name,spons:t.name,spons2:t.short,num:27,con:t.con||'downwash',v:{fw:1,rw:1,floor:2,sp:1},reg:0,id:'eget',short:t.short,slot:0,forare:''};
-  const car=g3Build(o); car.traverse(x=>{ if(x.name==='inre') x.visible=false; x.receiveShadow=false; }); const sc=new THREE.Scene(); sc.add(car); sc.add(new THREE.HemisphereLight('#dfe6ff','#1a1a22',.5)); const L=(x,y,z,i)=>{ const l=new THREE.DirectionalLight('#ffffff',i); l.position.set(x,y,z); sc.add(l); }; L(1,6,-3,1.7); L(2,2,-6,.5); L(-5,3,3,.6);
-  const ut={}, ren=G3.ren, pr=ren.getPixelRatio(), sz=ren.getSize(new THREE.Vector2()); ren.setPixelRatio(1); [['sida',1800,423,11,4.5,26,[.2,.475,0],157],['snett',1500,700,47,15,13,[.33,.4,0],89]].forEach(([k,w,h,az,el,d,tg,le])=>{ const cam=new THREE.PerspectiveCamera(2*Math.atan(18/le*h/w)*180/Math.PI,w/h,1,60), a=az*Math.PI/180, e=el*Math.PI/180; cam.position.set(tg[0]+Math.sin(a)*Math.cos(e)*d,tg[1]+Math.sin(e)*d,-Math.cos(a)*Math.cos(e)*d); cam.lookAt(...tg); ren.setSize(w,h,false); ren.setClearColor(0,0); ren.render(sc,cam); ut[k]=ren.domElement.toDataURL('image/png'); });
-  ren.setPixelRatio(pr); ren.setSize(sz.x,sz.y,false); G3.w=0; car.traverse(x=>x.geometry&&x.geometry.dispose()); Object.values(car._m).forEach(m=>{ if(m.map&&m.map!==G3.carb) m.map.dispose(); m.dispose(); }); return ut;
-}
-carSVG=(function(orig){ return function(t,w=260,opts={}){
-  if(!t||t.id!=='eget'||G3.ok===false) return orig(t,w,opts); const k=[t.color,t.color2||CAR2.eget,t.name,t.short,t.con].join('|'), f=G26S[k];
-  if(f&&f.sida) return `<img class="carimg${opts.vy==='34'?' car34':''}" src="${opts.vy==='34'?f.snett:f.sida}" alt="" style="width:${w}px;height:auto" draggable="false">`;
-  if(!f&&S){ G26S[k]={}; Promise.all([g3Load(),G26.ready]).then(()=>{ if(!g3Init()) return; Object.assign(G26S[k],g26Foto({...t})); render(); }).catch(e=>console.warn('foto',e)); }
-  return orig(t,w,opts);
-}; })(carSVG);
