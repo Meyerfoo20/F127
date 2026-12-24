@@ -24,7 +24,7 @@ function h24AutoYaw(pts,W,H){
 }
 // kerbfärger per bana, kontrollerade mot luftbilder och bilder från banorna. Rött/vitt är vanligast; bara undantagen står här.
 const KERB_COLORS = {
-  default:  ['#b30d15','#ececec'],           // Shanghai, Suzuka, Bahrain, Montréal, Monaco, Barcelona, Spielberg, Budapest, Zandvoort, Monza, Baku, Singapore, Austin, Mexico City, Las Vegas, Abu Dhabi
+  default:  ['#b30d15','#ececec'],           // Shanghai, Suzuka, Bahrain, Montréal, Monaco, Barcelona, Spielberg, Budapest, Zandvoort, Monza, Baku, Singapore, Austin, Mexico City, Las Vegas, Abu Dhabi, Portimão
   australia:['#17803c','#dba400'],           // Albert Park: grönt/gult
   saudi:    ['#0c4a38','#ececec'],           // Jeddah: mörkgrönt/vitt
   miami:    ['#b8480c','#ececec'],           // Miami: orange/vitt
@@ -32,10 +32,13 @@ const KERB_COLORS = {
   belgium:  ['#a81219','#db9f00'],           // Spa: rött/gult
   madrid:   ['#b30d15','#dba000','#ececec'], // Madring: rött/gult/vitt
   brazil:   ['#137233','#dba400'],           // Interlagos: grönt/gult
+  sweden:   ['#0a4aa6','#e0a800'],           // Anderstorp: blått/gult
+  malaysia: ['#027d79','#ececec'],           // Sepang: turkost/vitt
+  france:   ['#980f2b','#ececec'],           // Paul Ricard: mörkrött/vitt
   qatar:    ['#4a1521','#ececec'],           // Lusail: vinrött/vitt
 };
 // målad remsa bakom kerbsen, och avvikande färg mitt på de inre kerbsen
-const KERB_BAND = {china:'#0c6a48',austria:'#0b7a50',italy:'#0f6238',spain:'#0f8038',usa:'#b3301c',miami:'#4fb4c6',qatar:'#26348c',abudhabi:'#1f62a8',madrid:['#dba000','#a30f18']};
+const KERB_BAND = {china:'#0c6a48',austria:'#0b7a50',italy:'#0f6238',spain:'#0f8038',usa:'#b3301c',miami:'#4fb4c6',qatar:'#26348c',abudhabi:'#1f62a8',portugal:'#0d9160',france:'#3f78bd',madrid:['#dba000','#a30f18']};
 const KERB_APEX = {spain:'#dba000'};
 function h24KerbCol(){ return KERB_COLORS[track().id]||KERB_COLORS.default; }
 // hitta kurvorna i GPS-layouten och lägg kerbs där de sitter på riktiga banor

@@ -9,7 +9,7 @@ const M = v => (v<=-0.05?'−':'') + '€' + Math.abs(v).toFixed(1) + 'M';
 const fmt = t => { const m=Math.floor(t/60), s=t-m*60; return m+':'+(s<10?'0':'')+s.toFixed(3); };
 const POINTS = [25,18,15,12,10,8,6,4,2,1];
 const SPRINT_POINTS = [8,7,6,5,4,3,2,1];
-const COST_CAP = 215;
+const COST_CAP24 = 215; let COST_CAP = COST_CAP24;   // taket gäller 24 race, kortare säsonger får mindre (kalender.js)
 const SAVE_KEY = 'f127manager_save';
 const SETUP_PARAMS = ['Frontvinge','Bakvinge','Differential','Fjädring','Markfrigång'];
 
@@ -73,8 +73,8 @@ function topbar(){
   const tm=myTeam(); const tr=track();
   const pos = constructorOrder().findIndex(t=>t.id===S.teamId)+1;
   return `<header style="--tc:${tm.color}"><div class="brand"><span class="logo">F1</span> 27 MANAGER</div>
-   <div class="hstat"><b style="color:${tm.color}">${tm.name}</b><span>Säsong ${S.season}</span><span>Runda ${Math.min(S.round+1,24)}/24</span><span>P${pos} konstruktör</span><span>Kassa <b>${M(S.money)}</b></span><span>Kostnadstak ${M(S.spent)} / ${M(COST_CAP)}</span></div>
-   <div>${S.round<24?`<button class="primary" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':'Till '+tr.name}</button>`:`<button class="primary" onclick="endSeason()">Avsluta säsongen</button>`}
+   <div class="hstat"><b style="color:${tm.color}">${tm.name}</b><span>Säsong ${S.season}</span><span>Runda ${Math.min(S.round+1,TRACKS.length)}/${TRACKS.length}</span><span>P${pos} konstruktör</span><span>Kassa <b>${M(S.money)}</b></span><span>Kostnadstak ${M(S.spent)} / ${M(COST_CAP)}</span></div>
+   <div>${S.round<TRACKS.length?`<button class="primary" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':'Till '+tr.name}</button>`:`<button class="primary" onclick="endSeason()">Avsluta säsongen</button>`}
    <button class="ghost" onclick="menu()">☰</button></div></header>`;
 }
 
@@ -106,7 +106,7 @@ const screens = {
     const ds=tm.drivers.map(D);
     const rank = k => Object.values(S.teams).sort((a,b)=>b.car[k]-a.car[k]).findIndex(t=>t.id===S.teamId)+1;
     return `<div class="grid2">
-    <section class="card"><h2>Nästa race</h2>${S.round<24?`<div class="big">${tr.name}</div><p>${tr.country} · ${tr.laps} varv · ${SPRINTS.includes(tr.id)?'<b class="tag">SPRINTHELG</b>':'Ordinarie helg'}</p>
+    <section class="card"><h2>Nästa race</h2>${S.round<TRACKS.length?`<div class="big">${tr.name}</div><p>${tr.country} · ${tr.laps} varv · ${SPRINTS.includes(tr.id)?'<b class="tag">SPRINTHELG</b>':'Ordinarie helg'}</p>
       <p>Banprofil: Aero ${Math.round(tr.a*100)}% · Motor ${Math.round(tr.p*100)}% · Mekaniskt grepp ${Math.round(tr.m*100)}%</p>
       <p>Omkörningar: ${tr.ovt>0.9?'Lätt':tr.ovt>0.5?'Medel':'Svårt'} · Däckslitage: ${tr.wear>1.15?'Högt':tr.wear<0.95?'Lågt':'Medel'} · Regnrisk ${Math.round(tr.rain*100)}%</p>
       <p>Din bils prestanda här: <b>${carPerf(tm,tr).toFixed(1)}</b> (rank ${Object.values(S.teams).sort((a,b)=>carPerf(b,tr)-carPerf(a,tr)).findIndex(t=>t.id===S.teamId)+1} av ${Object.keys(S.teams).length})</p>
@@ -255,7 +255,7 @@ function extend(id){
 
 // ---------- Tävlingshelg ----------
 function openWeekend(){
-  if(S.round>=24) return endSeason();
+  if(S.round>=TRACKS.length) return endSeason();
   if(!S.weekend){
     const tr=track();
     const rainy = Math.random()<tr.rain;
@@ -505,7 +505,7 @@ function closeWeekend(){
 function endSeason(){
   const cor=constructorOrder(); const dor=driverOrder();
   const pos=cor.findIndex(t=>t.id===S.teamId)+1;
-  const prize = 28 + (11-pos)*8;
+  const prize = Math.round((28 + (11-pos)*8)*TRACKS.length/24);
   alert(`Säsongen ${S.season} är slut!\n\nVärldsmästare: ${dor[0].name} (${dor[0].points} p)\nKonstruktörsmästare: ${cor[0].name}\nDin placering: P${pos} – prispengar ${M(prize)}`);
   let penalty = S.spent>COST_CAP ? Math.round((S.spent-COST_CAP)*2) : 0;
   S.history.unshift({s:S.season,pos,pts:myTeam().points-penalty,champ:dor[0].name});

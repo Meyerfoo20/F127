@@ -142,10 +142,10 @@ function topbar(){
   const tm=myTeam(); const tr=track();
   const pos=constructorOrder().findIndex(t=>t.id===S.teamId)+1;
   return `<header style="--tc:${tm.color}"><div class="brand"><span class="logo">F1</span> 27 MANAGER</div>
-   <div class="hteam">${teamBadge(tm,38)}<div><b>${tm.name}</b><small>Säsong ${S.season} · Runda ${Math.min(S.round+1,24)}/24</small></div></div>
+   <div class="hteam">${teamBadge(tm,38)}<div><b>${tm.name}</b><small>Säsong ${S.season} · Runda ${Math.min(S.round+1,TRACKS.length)}/24</small></div></div>
    <div class="hstats"><div><small>Konstruktör</small><b>P${pos}</b></div><div><small>Poäng</small><b>${tm.points}</b></div><div><small>Kassa</small><b class="${S.money<0?'neg':''}">${M(S.money)}</b></div>
    <div><small>Kostnadstak</small><b>${Math.round(S.spent/COST_CAP*100)}%</b>${pctBar(S.spent,COST_CAP,S.spent>COST_CAP*0.9?'#e10600':tm.color)}</div></div>
-   <div class="hact">${S.round<24?`<button class="primary glow" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':tr.country+' GP'}</button>`:`<button class="primary glow" onclick="endSeason()">Avsluta säsongen</button>`}
+   <div class="hact">${S.round<TRACKS.length?`<button class="primary glow" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':tr.country+' GP'}</button>`:`<button class="primary glow" onclick="endSeason()">Avsluta säsongen</button>`}
    <button class="ghost" onclick="menu()">☰</button></div></header>`;
 }
 
@@ -154,7 +154,7 @@ const _overview = screens.overview;
 screens.overview = function(){
   const tm=myTeam(); const tr=track();
   const ds=tm.drivers.map(D);
-  const hero = S.round<24 ? `<section class="hero" style="--tc:${tm.color}">
+  const hero = S.round<TRACKS.length ? `<section class="hero" style="--tc:${tm.color}">
     <div class="hero-txt"><small>Nästa race · Runda ${S.round+1}</small><h1>${tr.country} Grand Prix</h1><p>${tr.name} · ${tr.laps} varv ${SPRINTS.includes(tr.id)?'<span class="tag">SPRINT</span>':''}</p>
     <div class="hero-pills"><span>🌀 Aero ${Math.round(tr.a*100)}%</span><span>⚡ Motor ${Math.round(tr.p*100)}%</span><span>⚙️ Grepp ${Math.round(tr.m*100)}%</span><span>🌧 ${Math.round(tr.rain*100)}%</span></div>
     <button class="primary big glow" onclick="openWeekend()">Starta tävlingshelgen</button></div>

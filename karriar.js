@@ -69,7 +69,7 @@ function takeTeam(id,why){
   ot.cash=+Math.max(5,S.money).toFixed(1); ot.crew=S.staff.pit.r; ot.boss={n:personFor(old+'ny'+S.season+S.round),tr:60}; ot.sponsor=ot.sponsor||3.5;
   if(S.reserve&&S.drivers[S.reserve]) S.drivers[S.reserve].reserveOf=null; S.reserve=null; S.academy=null; Object.values(S.drivers).forEach(d=>{ if(d.inAcademy===old) d.inAcademy=null; });
   S.bids=[]; S.vacancy=null; S.press=null; S.weekend=null; RACE=null;
-  const t=T(id); S.teamId=id; t.boss=null; S.money=+(t.cash??40).toFixed(1); S.spent=+(COST_CAP*.78*S.round/24).toFixed(1);
+  const t=T(id); S.teamId=id; t.boss=null; S.money=+(t.cash??40).toFixed(1); S.spent=+(COST_CAP*.78*S.round/TRACKS.length).toFixed(1);
   const b=62+t.fac.design*6; S.staff={td:genStaff('Teknisk chef',b),aero:genStaff('Aerochef',b),eng:genStaff('Tävlingsingenjör',b),pit:genStaff('Pitcrew-chef',b)}; S.staff.pit.r=t.crew||S.staff.pit.r;
   switchSetup(old,why);
 }

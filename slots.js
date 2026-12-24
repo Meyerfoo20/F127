@@ -12,7 +12,7 @@ const DIFFS = [
 const slotKey = n => 'f127manager_slot_'+n;
 function slotMeta(){ try{ return JSON.parse(localStorage.getItem(SLOT_META))||{active:1,slots:{}}; }catch(e){ return {active:1,slots:{}}; } }
 function slotMetaSave(m){ try{ localStorage.setItem(SLOT_META, JSON.stringify(m)); }catch(e){} }
-function slotSummary(s){ return { team:s.teamId, season:s.season, round:s.round, diff:s.diff??1, ts:Date.now() }; }
+function slotSummary(s){ return { team:s.teamId, season:s.season, round:s.round, diff:s.diff??1, n:s.kal?s.kal.length:24, ts:Date.now() }; }
 function slotFilled(n){ const m=slotMeta(); return n===m.active ? !!localStorage.getItem(SAVE_KEY) : !!localStorage.getItem(slotKey(n)); }
 let START_SLOT=null, START_DIFF=1;
 
@@ -36,14 +36,14 @@ function slotPlay(n){ if(slotActivate(n)===false) return; S=null; RACE=null; cle
 function slotPick(n){ START_SLOT=n; render(); }
 function slotDelete(n){
   const m=slotMeta(), s=m.slots[n], t=s&&TEAMS.find(x=>x.id===s.team);
-  uiModal({icon:'⚠️',sub:'SPARPLATS '+n,title:'Radera karriären?',html:`${t?t.name+' · säsong '+s.season+', runda '+Math.min(24,s.round+1)+'. ':''}Det går inte att ångra.`,buttons:[{t:'Radera',cls:'danger',fn:()=>{
+  uiModal({icon:'⚠️',sub:'SPARPLATS '+n,title:'Radera karriären?',html:`${t?t.name+' · säsong '+s.season+', runda '+Math.min(s.n||24,s.round+1)+'. ':''}Det går inte att ångra.`,buttons:[{t:'Radera',cls:'danger',fn:()=>{
     if(n===m.active) localStorage.removeItem(SAVE_KEY); else localStorage.removeItem(slotKey(n));
     const mm=slotMeta(); delete mm.slots[n]; slotMetaSave(mm); if(n===mm.active){ S=null; RACE=null; clearInterval(TIMER); } START_SLOT=n; render(); }},{t:'Avbryt'}]});
 }
 function slotsHTML(){
   const m=slotMeta(); if(START_SLOT==null || slotFilled(START_SLOT)){ const e=[...Array(SLOT_N)].map((_,i)=>i+1).find(n=>!slotFilled(n)); START_SLOT=e??null; }
   return `<div class="sl">${[...Array(SLOT_N)].map((_,i)=>{ const n=i+1, f=slotFilled(n), s=m.slots[n], t=s&&TEAMS.find(x=>x.id===s.team);
-    if(f && s && t) return `<div class="sl-c full" style="--rc:${t.color}"><small>Plats ${n}${n===m.active?' · senast':''}</small>${teamBadge(t,30)}<div class="sl-i"><b>${t.name}</b><span>${s.season} · runda ${Math.min(24,s.round+1)}/24 · ${DIFFS[s.diff??1].n}</span></div>
+    if(f && s && t) return `<div class="sl-c full" style="--rc:${t.color}"><small>Plats ${n}${n===m.active?' · senast':''}</small>${teamBadge(t,30)}<div class="sl-i"><b>${t.name}</b><span>${s.season} · runda ${Math.min(s.n||24,s.round+1)}/${s.n||24} · ${DIFFS[s.diff??1].n}</span></div>
       <div class="sl-b"><button class="sl-go" onclick="slotPlay(${n})">Fortsätt ${icon('play')}</button><button class="sl-x" title="Radera" onclick="slotDelete(${n})">✕</button></div></div>`;
     if(f) return `<div class="sl-c full"><small>Plats ${n}</small><div class="sl-i"><b>Sparad karriär</b></div><div class="sl-b"><button class="sl-go" onclick="slotPlay(${n})">Fortsätt</button><button class="sl-x" onclick="slotDelete(${n})">✕</button></div></div>`;
     return `<button class="sl-c empty ${START_SLOT===n?'on':''}" onclick="slotPick(${n})"><small>Plats ${n}</small><b>Tom plats</b><span>${START_SLOT===n?'Ny karriär sparas här':'Välj för ny karriär'}</span></button>`; }).join('')}</div>`;

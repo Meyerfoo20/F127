@@ -1,7 +1,7 @@
 // ================= F1 27 Manager – väderprognos & depåstrategi =================
 
 // ---------- VÄDER ----------
-const TRACK_TEMP = {australia:22,china:20,japan:21,bahrain:29,saudi:28,miami:30,canada:22,monaco:23,spain:26,austria:24,britain:19,belgium:18,hungary:30,netherlands:19,italy:27,madrid:29,azerbaijan:25,singapore:31,usa:27,mexico:21,brazil:24,lasvegas:14,qatar:30,abudhabi:28};
+const TRACK_TEMP = {australia:22,china:20,japan:21,bahrain:29,saudi:28,miami:30,canada:22,monaco:23,spain:26,austria:24,britain:19,belgium:18,hungary:30,netherlands:19,italy:27,madrid:29,azerbaijan:25,singapore:31,usa:27,mexico:21,brazil:24,lasvegas:14,qatar:30,abudhabi:28,sweden:18,malaysia:32,france:26,portugal:22};
 function genForecast(){
   const tr=track(), L=tr.laps;
   const race=new Array(L+1).fill(0); let fp=0, q=0;
@@ -192,7 +192,7 @@ drawRace = (function(orig){ return function(){
 
 // Prognos på HQ, i träning och kval
 screens.overview = (function(orig){ return function(){
-  let h=orig(); if(S.round<24) h=h.replace('<section class="card"><h2>Kommande race</h2>',`<section class="card fc-card">${forecastWidget(true)}</section><section class="card"><h2>Kommande race</h2>`); return h; }; })(screens.overview);
+  let h=orig(); if(S.round<TRACKS.length) h=h.replace('<section class="card"><h2>Kommande race</h2>',`<section class="card fc-card">${forecastWidget(true)}</section><section class="card"><h2>Kommande race</h2>`); return h; }; })(screens.overview);
 practiceScreen = (function(orig){ return function(){ return orig().replace('<section class="pinfo card">',`<section class="pinfo card">${forecastWidget(true)}<hr class="sep">`); }; })(practiceScreen);
 qualiScreen = (function(orig){ return function(){ const f=getFC(); return orig().replace('<div class="qtabs">',`<div class="qwx">${wxIcon(f.q.prob)} <b>${f.q.temp}°</b> · Regnrisk kval ${f.q.prob}% · Race ${f.raceS.prob}%</div><div class="qtabs">`); }; })(qualiScreen);
 

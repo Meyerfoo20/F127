@@ -25,7 +25,11 @@ const TYRE_DATA = {
   brazil:     {c:[3,4,5], k:118, stops:2, deg:'Hög',       note:'Oftast två stopp'},
   lasvegas:   {c:[3,4,5], k:90,  stops:1, deg:'Låg',       note:'Kallt – risk för grening, ett stopp'},
   qatar:      {c:[1,2,3], k:128, stops:2, deg:'Mycket hög', note:'Regel: max 25 varv per däckset – minst två stopp', maxStint:25},
-  abudhabi:   {c:[3,4,5], k:86,  stops:1, deg:'Låg',       note:'Ett stopp till säsongsfinalen'}
+  abudhabi:   {c:[3,4,5], k:86,  stops:1, deg:'Låg',       note:'Ett stopp till säsongsfinalen'},
+  sweden:     {c:[2,3,4], k:104, stops:1, deg:'Medel–hög', note:'Långa doserade kurvor sliter på vänster framdäck'},
+  malaysia:   {c:[2,3,4], k:122, stops:2, deg:'Hög',       note:'Hetta och grov asfalt – oftast två stopp'},
+  france:     {c:[2,3,4], k:96,  stops:1, deg:'Medel',     note:'Slät asfalt, ett stopp brukar räcka'},
+  portugal:   {c:[1,2,3], k:98,  stops:1, deg:'Medel',     note:'Hal och slät asfalt – svårt att få värme i däcken'}
 };
 TRACKS.forEach(t=>{ const d=TYRE_DATA[t.id]; if(!d) return; t.tyre=d; t.wear=+(d.k/t.laps).toFixed(3); if(d.maxStint) t.maxStint=d.maxStint; });
 const degTxt = tr => (tr.tyre ? tr.tyre.deg : (tr.wear>1.15?'Högt':tr.wear<0.95?'Lågt':'Medel'));

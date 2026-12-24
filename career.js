@@ -75,7 +75,7 @@ function jrRelease(id){ const A=S.academy, j=A.jr.find(x=>x.id===id);
   uiModal({icon:'👋',sub:'JUNIORAKADEMI',title:`Släpp ${j.name}?`,html:'Föraren lämnar akademin och kan inte värvas tillbaka.',buttons:[{t:'Släpp',cls:'danger',fn:()=>{ A.jr=A.jr.filter(x=>x.id!==id); if(S.drivers[id]) S.drivers[id].inAcademy=null; news(`${j.name} lämnar juniorakademin.`); save(); render(); }},{t:'Avbryt'}]}); }
 function jrUp(id){ const j=S.academy.jr.find(x=>x.id===id); j.series='F2'; j.cost=+(j.cost+0.3).toFixed(2); news(`⬆️ ${j.name} flyttas upp till F2.`); save(); render(); }
 function acUpgrade(){ const A=S.academy, c=[0,3,6][A.lvl]; if(A.lvl>=3) return; if(S.money<c) return toast('Inte tillräckligt med pengar.');
-  uiModal({icon:'🏗️',sub:'JUNIORAKADEMI',title:`Uppgradera till nivå ${A.lvl+1}?`,html:`Snabbare utveckling för alla juniorer (+15 %). Kostar ${M(c)} plus ${M(0.05*24)}/säsong i drift.`,buttons:[{t:'Uppgradera',cls:'primary',fn:()=>{ S.money-=c; S.spent+=c; A.lvl++; save(); render(); }},{t:'Avbryt'}]}); }
+  uiModal({icon:'🏗️',sub:'JUNIORAKADEMI',title:`Uppgradera till nivå ${A.lvl+1}?`,html:`Snabbare utveckling för alla juniorer (+15 %). Kostar ${M(c)} plus ${M(0.05*TRACKS.length)}/säsong i drift.`,buttons:[{t:'Uppgradera',cls:'primary',fn:()=>{ S.money-=c; S.spent+=c; A.lvl++; save(); render(); }},{t:'Avbryt'}]}); }
 function jrPromote(id){
   const j=S.academy.jr.find(x=>x.id===id), tm=myTeam(), mine=tm.drivers.map(D);
   uiModal({icon:'🏎️',sub:'BEFORDRAN TILL F1',title:`${j.name} till Formel 1`,html:`Vem ska lämna plats? Den som lämnar blir fri agent och får avgångsvederlag.<div class="hs" style="margin-top:12px">${mine.map(m=>`<div class="hs-c"><small>${m.name}</small><b>Betyg ${overall(m)}</b><em>Vederlag ${M(severance(m))}</em></div>`).join('')}</div>`,
@@ -166,7 +166,7 @@ closeWeekend = (function(orig){ return function(){
   orig();
   S.money+=fansBonus;
   try{ devAfterRace(); academyAfterRace(); }catch(e){ console.warn(e); }
-  if(ctx && ctx.q.length && S.round<=24) S.press=ctx;
+  if(ctx && ctx.q.length && S.round<=TRACKS.length) S.press=ctx;
   save(); render();
 }; })(closeWeekend);
 
@@ -174,7 +174,7 @@ closeWeekend = (function(orig){ return function(){
 sprintFinish = (function(orig){ return function(){ orig(); try{ const r=S.weekend.sprintRes; r.order.forEach((id,i)=>{ const d=D(id); d.sres=d.sres||[]; d.sres[S.round]=i<r.fin?i+1:99; }); save(); }catch(e){} }; })(sprintFinish);
 function resultMatrix(){
   const dor=driverOrder(), done=S.round, tm=myTeam();
-  const code=t=>({australia:'AUS',china:'CHN',japan:'JPN',bahrain:'BHR',saudi:'KSA',miami:'MIA',imola:'EMI',monaco:'MON',spain:'ESP',canada:'CAN',austria:'AUT',britain:'GBR',belgium:'BEL',hungary:'HUN',netherlands:'NED',italy:'ITA',baku:'AZE',azerbaijan:'AZE',singapore:'SIN',usa:'USA',austin:'USA',mexico:'MEX',brazil:'BRA',vegas:'LVG',lasvegas:'LVG',qatar:'QAT',abudhabi:'ABU',madrid:'MAD'}[t.id]||t.id.slice(0,3).toUpperCase());
+  const code=t=>({australia:'AUS',china:'CHN',japan:'JPN',bahrain:'BHR',saudi:'KSA',miami:'MIA',imola:'EMI',monaco:'MON',spain:'ESP',canada:'CAN',austria:'AUT',britain:'GBR',belgium:'BEL',hungary:'HUN',netherlands:'NED',italy:'ITA',baku:'AZE',azerbaijan:'AZE',singapore:'SIN',usa:'USA',austin:'USA',mexico:'MEX',brazil:'BRA',vegas:'LVG',lasvegas:'LVG',qatar:'QAT',abudhabi:'ABU',madrid:'MAD',sweden:'SWE',malaysia:'MAS',france:'FRA',portugal:'POR'}[t.id]||t.id.slice(0,3).toUpperCase());
   const cell=(d,i)=>{ if(i>=done) return `<td class="rm-f"></td>`; const p=d.results[i], s=(d.sres||[])[i];
     if(!p) return `<td class="rm-n">–</td>`;
     const cls=p>=90?'dnf':p===1?'g':p===2?'s':p===3?'b':p<=10?'pt':'np';

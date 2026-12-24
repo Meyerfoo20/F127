@@ -29,7 +29,7 @@ function buildReview(){
     rookies[0]?{ic:'🌱',t:'Bästa unga förare',d:rookies[0],v:`${rookies[0].points} poäng`}:null,
     {ic:'💥',t:'Otursfågeln',d:[...dor].sort((a,b)=>dnf(b)-dnf(a))[0],v:`${dnf([...dor].sort((a,b)=>dnf(b)-dnf(a))[0])} avbrott`}
   ].filter(Boolean);
-  const prize = 28 + (11-pos)*8;
+  const prize = Math.round((28 + (11-pos)*8)*TRACKS.length/24);
   const income=(S.incomeHist||[]).filter(h=>h.s===S.season).reduce((s,h)=>s+h.v,0);
   // jobberbjudanden: bättre resultat → bättre stall hör av sig
   const champ = dor[0].team===S.teamId || cor[0].id===S.teamId;

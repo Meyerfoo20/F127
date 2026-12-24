@@ -3,7 +3,7 @@
 // fartprofil och bromspunkter fram. Kerbs, avåkningszoner, räcken, läktare, träd och hus placeras sedan automatiskt
 // efter banans miljötyp (R3M). Allt är i meter: x = öster, z = söder, y = uppåt. Sidoläge: + = höger i färdriktningen.
 
-const R3LEN={australia:5278,china:5451,japan:5807,bahrain:5412,saudi:6174,miami:5412,canada:4361,monaco:3337,spain:4657,austria:4326,britain:5891,belgium:7004,hungary:4381,netherlands:4259,italy:5793,madrid:5416,azerbaijan:6003,singapore:4927,usa:5513,mexico:4304,brazil:4309,lasvegas:6201,qatar:5419,abudhabi:5281};
+const R3LEN={australia:5278,china:5451,japan:5807,bahrain:5412,saudi:6174,miami:5412,canada:4361,monaco:3337,spain:4657,austria:4326,britain:5891,belgium:7004,hungary:4381,netherlands:4259,italy:5793,madrid:5416,azerbaijan:6003,singapore:4927,usa:5513,mexico:4304,brazil:4309,lasvegas:6201,qatar:5419,abudhabi:5281,sweden:4025,malaysia:5543,france:5842,portugal:4653};
 // miljö: gata = murar nära banan · natt · mark (gräs/sand/stad) · av = avåkning (grus/asfalt) · träd · hus · berg · sol [höjd, riktning]
 const R3M={
   _dag:{mark:'#5d7d3a',mark2:'#4c6b2f',av:'grus',tr:'lov',td:1,sky:['#2a66b8','#8dbbe2','#d3e2ec'],sol:[42,130],sc:'#fff3dd',si:2.35,amb:1.35,dim:'#c3d5e4'},
@@ -30,7 +30,11 @@ const R3M={
   brazil:{mark:'#4f7f35',tr:'lov',td:.7,av:'asfalt',stad:.7,hus:[18,70],berg:50,sol:[50,250]},
   lasvegas:{natt:1,gata:1,mark:'#4a4540',mark2:'#3f3b37',tr:'palm',td:.6,av:'asfalt',stad:1,hus:[30,170],neon:1,klot:1},
   qatar:{natt:1,mark:'#94815f',mark2:'#836f50',tr:'palm',td:.15,av:'grus'},
-  abudhabi:{kvall:1,mark:'#8f7f62',mark2:'#7d6e54',tr:'palm',td:.6,av:'asfalt',stad:.3,hus:[12,60],vatten:1}
+  abudhabi:{kvall:1,mark:'#8f7f62',mark2:'#7d6e54',tr:'palm',td:.6,av:'asfalt',stad:.3,hus:[12,60],vatten:1},
+  sweden:{mark:'#4d7436',mark2:'#3e602b',tr:'barr',td:2.2,av:'grus',sky:['#3f7ab8','#a9cbe2','#dfe8ea'],dim:'#c3d2d8',sol:[40,195],si:2.3},
+  malaysia:{mark:'#55803a',mark2:'#466c2f',tr:'palm',td:1,av:'grus',berg:60,sky:['#5c8fbe','#bdd0da','#e0e2dc'],dim:'#cfd7d6',sol:[58,160]},
+  france:{mark:'#8a8750',mark2:'#747444',tr:'lov',td:.9,av:'asfalt',berg:200,sky:['#1f6fd0','#8fc6ee','#e8eee8'],sol:[56,200]},
+  portugal:{mark:'#7f8347',mark2:'#6c713b',tr:'lov',td:.6,av:'grus',berg:140,sky:['#2470cc','#9ccaec','#ecece2'],sol:[52,215]}
 };
 const R3NATT={sky:['#03050c','#0c1324','#2b3142'],sol:[58,150],sc:'#fff8ee',si:2.1,amb:.45,dim:'#10141f'};
 const R3KVALL={sky:['#1d2f63','#8d6f95','#f0ae78'],sol:[24,265],sc:'#ffd6ae',si:2.6,amb:1.5,dim:'#9b8087'};

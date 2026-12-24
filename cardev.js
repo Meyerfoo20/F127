@@ -102,7 +102,8 @@ const TRKW = {}; Object.entries({
   australia:[2,3,2,2,2,2], china:[3,2,2,3,2,2], japan:[1,3,5,2,1,1], bahrain:[3,1,1,3,3,3], saudi:[1,2,4,4,1,1], miami:[3,2,2,3,2,2],
   canada:[3,1,0,4,3,4], monaco:[7,2,0,0,3,2], spain:[2,3,4,2,2,1], austria:[2,2,2,3,3,2], britain:[1,3,5,2,1,1], belgium:[2,2,3,4,2,1],
   hungary:[5,3,1,1,2,2], netherlands:[2,4,3,1,2,1], italy:[2,1,1,6,2,3], madrid:[3,3,2,2,2,2], azerbaijan:[4,.5,.5,5,3,3], singapore:[6,2,0,1,3,3],
-  usa:[2,3,3,2,2,2], mexico:[3,2,1,4,2,2], brazil:[3,3,1,3,3,1], lasvegas:[3,1,0,6,2,3], qatar:[1,3,6,1,1,.5], abudhabi:[3,2,1,3,3,2]
+  usa:[2,3,3,2,2,2], mexico:[3,2,1,4,2,2], brazil:[3,3,1,3,3,1], lasvegas:[3,1,0,6,2,3], qatar:[1,3,6,1,1,.5], abudhabi:[3,2,1,3,3,2],
+  sweden:[3,4,1,3,2,2], malaysia:[2,3,3,3,2,2], france:[2,2,3,4,2,1], portugal:[2,4,3,2,2,2]
 }).forEach(([id,w])=>{ const s=w.reduce((a,b)=>a+b,0); TRKW[id]=Object.fromEntries(ATP.map((a,i)=>[a,w[i]/s])); });
 const AVGW = Object.fromEntries(ATP.map(a=>[a, Object.values(TRKW).reduce((s,t)=>s+t[a],0)/Object.keys(TRKW).length]));
 

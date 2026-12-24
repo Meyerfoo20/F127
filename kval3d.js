@@ -92,7 +92,7 @@ function kvFokus(){
   const b=A.filter(x=>x.lage!=='kras').sort((a,c)=>p(c)-p(a))[0]; if(!b) return null; if(!cur||b!==cur) L3.byt=1; KV.fok={id:b.id,till:nu+9000}; return b;
 }
 function kvTom(dtR){ // ingen bil ute: lugn helikopterbild över depån
-  const T=L3.T, cam=R3.cam, V=THREE.Vector3; KV.vink=(KV.vink||0)+dtR*.05; const x=(T.pit[0]+T.pit[1])/2*T.ds, c=T.at(x,T.pits*8), y=c.y||0, i0=((Math.round(x/T.ds)%T.N)+T.N)%T.N, a=Math.atan2(-T.tx[i0]*T.pits,T.tz[i0]*T.pits)+Math.sin(KV.vink)*.95, P=new V(c.x+Math.cos(a)*150,y+52,c.z+Math.sin(a)*150), tg=new V(c.x,y+2,c.z); if(T.ny) P.y=Math.max(P.y,T.H(P.x,P.z)+26);
+  const T=L3.T, cam=R3.cam, V=THREE.Vector3; KV.vink=(KV.vink||0)+dtR*.05; const x=(T.pit[0]+T.pit[1])/2*T.ds, c=T.at(x,T.pits*8), y=c.y||0, i0=((Math.round(x/T.ds)%T.N)+T.N)%T.N, a=Math.atan2(-T.tx[i0]*T.pits,T.tz[i0]*T.pits)+Math.sin(KV.vink)*.95, P=new V(c.x+Math.cos(a)*150,y+(R3M[T.id].kvh||52),c.z+Math.sin(a)*150), tg=new V(c.x,y+2,c.z); if(T.ny) P.y=Math.max(P.y,T.H(P.x,P.z)+26);
   L3.kP=null; L3.klipp=1; L3.sh=null; L3.meta=null; cam.position.copy(P); cam.up.set(0,1,0); cam.lookAt(tg); cam.near=.4; l3Vy(cam,0); cam.fov=clamp(2*Math.atan(Math.tan(36*Math.PI/360)*L3.zoomK)*180/Math.PI,3,75); cam.aspect=R3.asp; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); R3.tg=tg; R3.P=P.clone(); R3.fov=36; L3.skugga={x:c.x,y,z:c.z,r:4.2};
 }
 l3Kamera=(function(orig){ return function(dtR,X){ if(L3.kv&&!kvFokus()) return kvTom(dtR); return orig(dtR,X); }; })(l3Kamera);

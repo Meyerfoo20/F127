@@ -30,9 +30,9 @@ const initials = n => n.split(' ').map(x=>x[0]).join('').slice(0,2);
 // ---------- Ny ram: sidomeny ----------
 function sidenav(){
   const tm=myTeam(); const tr=track();
-  return `<div class="sn-team" style="--tc:${tm.color}">${teamBadge(tm,46)}<div><b>${tm.name}</b><small>${S.season} · Runda ${Math.min(S.round+1,24)}</small></div></div>
+  return `<div class="sn-team" style="--tc:${tm.color}">${teamBadge(tm,46)}<div><b>${tm.name}</b><small>${S.season} · Runda ${Math.min(S.round+1,TRACKS.length)}</small></div></div>
   <div class="sn-links">${NAV.map(([k,n])=>`<button class="${TAB===k?'on':''}" onclick="go('${k}')">${ico(k)}<span>${n}</span></button>`).join('')}</div>
-  ${S.round<24?`<div class="sn-next" style="--tc:${tm.color}" onclick="openWeekend()"><small>NÄSTA RACE</small>${trackSVG(tr.id,70,tm.color)}<b>${tr.country} GP</b><span>${tr.name}</span><div class="sn-go">${S.weekend?'Fortsätt helgen':'Starta helgen'} ▶</div></div>`:''}`;
+  ${S.round<TRACKS.length?`<div class="sn-next" style="--tc:${tm.color}" onclick="openWeekend()"><small>NÄSTA RACE</small>${trackSVG(tr.id,70,tm.color)}<b>${tr.country} GP</b><span>${tr.name}</span><div class="sn-go">${S.weekend?'Fortsätt helgen':'Starta helgen'} ▶</div></div>`:''}`;
 }
 render = function(){
   const app=$('#app');
@@ -50,8 +50,8 @@ screens.overview = function(){
   const trRank=tr?Object.values(S.teams).sort((a,b)=>carPerf(b,tr)-carPerf(a,tr)).findIndex(t=>t.id===S.teamId)+1:0;
   const icon = t => /krasch|bryter|⚠|negativ/i.test(t)?'⚠️':/levererad|uppgrader/i.test(t)?'🔧':/vann|pole|GP:/i.test(t)?'🏁':/klar för|förläng|anställd/i.test(t)?'✍️':'📰';
   return `<div class="dash">
-   ${S.round<24?`<section class="hq-hero" style="--tc:${tm.color}">
-     <div class="hq-info"><small>Runda ${S.round+1} av 24 · Nästa race</small><h1>${tr.country}<br>Grand Prix</h1><p>${tr.name} · ${tr.laps} varv${SPRINTS.includes(tr.id)?' · <span class="tag">SPRINT</span>':''}</p>
+   ${S.round<TRACKS.length?`<section class="hq-hero" style="--tc:${tm.color}">
+     <div class="hq-info"><small>Runda ${S.round+1} av ${TRACKS.length} · Nästa race</small><h1>${tr.country}<br>Grand Prix</h1><p>${tr.name} · ${tr.laps} varv${SPRINTS.includes(tr.id)?' · <span class="tag">SPRINT</span>':''}</p>
        <div class="hq-chips"><span><i>Aero</i>${Math.round(tr.a*100)}%</span><span><i>Motor</i>${Math.round(tr.p*100)}%</span><span><i>Grepp</i>${Math.round(tr.m*100)}%</span><span class="ovchip"><i>Omkörning</i>${ovtMeter(tr.ovt)}</span><span><i>Slitage</i>${degTxt(tr)}</span><span><i>Regn</i>${Math.round(tr.rain*100)}%</span></div>
        ${tyreInfoHTML(tr)}<button class="primary big glow" onclick="openWeekend()">${S.weekend?'Fortsätt helgen':'Starta tävlingshelgen'}</button></div>
      <div class="hq-map">${trackSVG(tr.id,260,tm.color)}<div class="hq-rank">Din bil här: <b>#${trRank}</b> av ${Object.keys(S.teams).length}</div></div>
@@ -141,7 +141,7 @@ screens.finance = function(){
 // ---------- Kalender ----------
 screens.calendar = function(){
   const tm=myTeam();
-  return `<div class="pagehead"><h1>Kalender ${S.season}</h1><p class="sub">${S.round} av 24 race körda · ${SPRINTS.length} sprinthelger</p></div>
+  return `<div class="pagehead"><h1>Kalender ${S.season}</h1><p class="sub">${S.round} av ${TRACKS.length} race körda · ${SPRINTS.length} sprinthelger</p></div>
   <div class="calgrid2">${TRACKS.map((t,i)=>{const r=S.results[i]; const w=r?D(r.order[0]):null; const my=r?r.order.findIndex(id=>D(id).team===S.teamId)+1:0;
    return `<div class="cal2 ${i===S.round?'cur':''} ${r?'done':''} ${i>S.round?'fut':''}" style="--tc:${tm.color}"><div class="c2-n">${String(i+1).padStart(2,'0')}</div>
     <div class="c2-map">${trackSVG(t.id,110,i===S.round?tm.color:r?'#888':'#ddd')}</div>

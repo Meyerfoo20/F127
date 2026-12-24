@@ -88,8 +88,13 @@ const TRACKS = [
   ['brazil','Interlagos','Brasilien',71,71.5,.35,.35,.30,0.95,.35,1.0,21],
   ['lasvegas','Las Vegas','USA',50,94.5,.20,.60,.20,1.0,.02,.8,20],
   ['qatar','Lusail','Qatar',57,83.5,.45,.25,.30,0.6,.02,1.4,26],
-  ['abudhabi','Yas Marina','Förenade Arabemiraten',58,85.5,.35,.35,.30,0.7,.01,.9,22]
+  ['abudhabi','Yas Marina','Förenade Arabemiraten',58,85.5,.35,.35,.30,0.7,.01,.9,22],
+  ['sweden','Anderstorp','Sverige',76,70.5,.35,.35,.30,0.75,.25,1.0,20],
+  ['malaysia','Sepang','Malaysia',56,93.5,.45,.30,.25,0.9,.4,1.2,22],
+  ['france','Paul Ricard','Frankrike',53,92.5,.40,.40,.20,0.6,.05,1.0,24],
+  ['portugal','Portimão','Portugal',66,79.5,.45,.25,.30,0.7,.12,1.0,23]
 ].map(a=>({id:a[0],name:a[1],country:a[2],laps:a[3],base:a[4],a:a[5],p:a[6],m:a[7],ovt:a[8],rain:a[9],wear:a[10],pit:a[11]}));
+const ALLA_BANOR = TRACKS.slice();   // alla banor i spelet. TRACKS är säsongens kalender (kalender.js)
 const SPRINTS = ['china','miami','canada','britain','netherlands','singapore'];
 
 const PARTS = [

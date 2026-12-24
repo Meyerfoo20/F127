@@ -26,7 +26,11 @@ const RIB={
   brazil:{gp:'São Paulos',stad:'São Paulo',dron:[180,840,'Senna-S'],mark:['s',1640,60,3,300,120,'Interlagos']},
   lasvegas:{gp:'Las Vegas',stad:'Las Vegas',dron:[4030,4760,'Las Vegas Boulevard'],mark:['p','sph',0,34,250,85,'Las Vegas']},
   qatar:{gp:'Qatars',stad:'Lusail',dron:[3640,4330,'Kurva 12 till 14'],mark:['s',820,0,4,270,100,'Lusail']},
-  abudhabi:{gp:'Abu Dhabis',stad:'Abu Dhabi',dron:[4330,4690,'Under hotellet',5.6],mark:['p','hB',0,22,300,85,'Yas Marina']}
+  abudhabi:{gp:'Abu Dhabis',stad:'Abu Dhabi',dron:[4330,4690,'Under hotellet',5.6],mark:['p','hB',0,22,300,85,'Yas Marina']},
+  sweden:{gp:'Sveriges',stad:'Anderstorp',dron:[2380,3060,'Flygrakan'],mark:['s',2100,-20,6,280,100,'Scandinavian Raceway']},
+  malaysia:{gp:'Malaysias',stad:'Sepang',dron:[4430,5080,'Bakrakan längs läktaren'],mark:['p','torn',0,16,270,100,'Sepang International Circuit']},
+  france:{gp:'Frankrikes',stad:'Le Castellet',dron:[3580,4300,'Signes och Double Droite du Beausset'],mark:['p','torn',0,10,300,110,'Circuit Paul Ricard']},
+  portugal:{gp:'Portugals',stad:'Portimão',dron:[1880,2560,'Kurva 8 till 10'],mark:['p','rund',0,8,300,110,'Autódromo Internacional do Algarve']}
 };
 let riInst=()=>tvSet().intro||"hel"; const riPa=()=>riInst()!=='av'&&typeof r3Ok==='function'&&r3Ok()&&typeof BD!=='undefined'&&!!BD[track().id]&&!!RIB[track().id];
 const riSteg=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }, riMix=(a,b,t)=>a+(b-a)*t, riTid=t=>{ if(!t||t>900) return ''; const m=Math.floor(t/60), s=t-m*60; return (m?m+':':'')+(m&&s<10?'0':'')+s.toFixed(3); };

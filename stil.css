@@ -144,7 +144,7 @@ main.page{padding:22px 24px 40px;max-width:1560px;width:100%}
 .card.tight{padding:4px 10px 6px}.card.tight h2{padding:14px 10px 4px;margin:0}
 
 /* kalender */
-.k2{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;grid-auto-flow:column;grid-template-rows:repeat(12,auto)}
+.k2{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;grid-auto-flow:column;grid-template-rows:repeat(var(--kr,12),auto)}
 .kr{display:grid;grid-template-columns:28px 48px minmax(0,1fr) 92px minmax(112px,auto);gap:12px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line);min-height:58px}
 .kr>b{color:var(--mut);font-weight:600;text-align:right}.kr h3{margin:0;font-size:16px;font-weight:650;line-height:1.2}.kr small{color:var(--mut);font-size:13.5px}
 .kr .w{display:flex;align-items:center;gap:8px;font-size:14.5px}.kr .ovtm{font-size:13px}.kr .ov1{font-size:13.5px;color:var(--mut)}
