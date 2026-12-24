@@ -320,13 +320,13 @@ function h24TyreCar(c,col){
 }
 
 function h24Rader(el,L){ // byter bara de rader i tornet som har ändrats
-  if(el.children.length!==L.length||el._src==null){ el.innerHTML=L.join(''); el._src=L; return; } L.forEach((h,i)=>{ if(el._src[i]!==h||!el.children[i]){ const t=document.createElement('template'); t.innerHTML=h; el.children[i].replaceWith(t.content.firstElementChild); } }); el._src=L; }
+  if(el.children.length!==L.length||el._src==null){ el.innerHTML=L.join(''); el._src=L; el._tr=[]; return; } L.forEach((h,i)=>{ if(el._src[i]===h&&el.children[i]) return; const t=document.createElement('template'); t.innerHTML=h; const ny=t.content.firstElementChild, g=el._tr[i]; if(g&&g.live===el.children[i]&&g.src.getAttribute('data-id')===ny.getAttribute('data-id')){ snSkilj(g.src,ny); g.src=ny; } else { const lv=snKopia(ny); el.children[i].replaceWith(lv); el._tr[i]={src:ny,live:lv}; } }); el._src=L; }
 drawRace = function(){
   if(!RACE || !$('#lbt')) return;
   const tr=track(); const w=S.weekend.weather.rain;
   $('#lapno').textContent=`${Math.min(RACE.lap,RACE.laps)}/${RACE.laps}`;
-  $('#flag').innerHTML=RACE.sc?'<span class="flag y">SAFETY CAR</span>':RACE.vsc?'<span class="flag y">VIRTUELL SC</span>':RACE.done?'<span class="flag c">MÅLGÅNG</span>':'<span class="flag g">GRÖN FLAGG</span>';
-  $('#wx').innerHTML=`${typeof wxIcon==='function'?wxIcon(w*100):''} ${weatherTxt(w)} · ${Math.round(w*100)}%`+(S.weekend.weather.trend>0.008?' <b class="up-w">↑ regn</b>':S.weekend.weather.trend<-0.008?' <b class="dn-w">↓ torkar</b>':'');
+  snSatt($('#flag'),RACE.sc?'<span class="flag y">SAFETY CAR</span>':RACE.vsc?'<span class="flag y">VIRTUELL SC</span>':RACE.done?'<span class="flag c">MÅLGÅNG</span>':'<span class="flag g">GRÖN FLAGG</span>');
+  snSatt($('#wx'),`${typeof wxIcon==='function'?wxIcon(w*100):''} ${weatherTxt(w)} · ${Math.round(w*100)}%`+(S.weekend.weather.trend>0.008?' <b class="up-w">↑ regn</b>':S.weekend.weather.trend<-0.008?' <b class="dn-w">↓ torkar</b>':''));
   const ord=[...RACE.cars].sort((a,b)=>(a.out?1:0)-(b.out?1:0)||a.t-b.t); const lead=ord[0];
   RACE.prevPos=RACE.prevPos||{}; RACE.chg=RACE.chg||{}; const tnow=performance.now(), changed={};
   ord.forEach((c,i)=>{ const p=RACE.prevPos[c.id]; if(p!=null && p!==i && RACE.lap>0) RACE.chg[c.id]={d:p>i?'gain':'loss',at:tnow}; RACE.prevPos[c.id]=i; const g=RACE.chg[c.id]; if(g && tnow-g.at<2600) changed[c.id]=g.d; });
@@ -342,16 +342,17 @@ drawRace = function(){
       <span class="tw-ty"><i class="tyre sm" style="--cc:${COMPOUNDS[c.tyre].c}">${c.tyre}</i><small>${c.out?'':c.age}</small></span></div>`; }));
   const fl=RACE.fastest.id?D(RACE.fastest.id):null;
   const fp=RACE.fastPit; const op=document.getElementById('ovpit');
-  if(op) op.innerHTML = fp?`<div class="ovcard pitc" style="--tc:${teamColor(D(fp.id).team)}"><small>Snabbaste depåstopp</small><div>${helmetSVG(D(fp.id),26)}<b>${code3(D(fp.id))}</b><span>${fp.stat.toFixed(2)} s</span></div></div>`:'';
+  if(op) snSatt(op,fp?`<div class="ovcard pitc" style="--tc:${teamColor(D(fp.id).team)}"><small>Snabbaste depåstopp</small><div>${helmetSVG(D(fp.id),26)}<b>${code3(D(fp.id))}</b><span>${fp.stat.toFixed(2)} s</span></div></div>`:'');
   h24PitCard(); h24CamUI();
-  $('#ovfast').innerHTML = fl?`<div class="ovcard" style="--tc:${teamColor(fl.team)}"><small>Snabbaste varv</small><div>${helmetSVG(fl,26)}<b>${code3(fl)}</b><span>${fmt(RACE.fastest.t)}</span></div></div>`:'';
+  snSatt($('#ovfast'),fl?`<div class="ovcard" style="--tc:${teamColor(fl.team)}"><small>Snabbaste varv</small><div>${helmetSVG(fl,26)}<b>${code3(fl)}</b><span>${fmt(RACE.fastest.t)}</span></div></div>`:'');
   const battles=[]; for(let i=1;i<ord.length;i++){ const a=ord[i-1],b=ord[i]; if(!a.out&&!b.out&&b.t-a.t<0.6) battles.push([i,a,b]); }
   const bt=battles.find(([i,a,b])=>D(a.id).team===S.teamId||D(b.id).team===S.teamId)||battles[0];
-  $('#ovbattle').innerHTML = bt&&!RACE.done&&!RACE.sc?`<div class="ovcard battle"><small>Kamp om P${bt[0]}</small><div>${helmetSVG(D(bt[1].id),26)}<b>${code3(D(bt[1].id))}</b><span class="vs">${(bt[2].t-bt[1].t).toFixed(2)}s</span><b>${code3(D(bt[2].id))}</b>${helmetSVG(D(bt[2].id),26)}</div></div>`:'';
-  $('#ticker').innerHTML = RACE.log[0]?`<span class="tk-l">Racekontroll</span><span class="tk-t">${RACE.log[0].replace(/<\/?li>/g,'')}</span>`:'';
-  $('#log').innerHTML=RACE.log.slice(0,30).join('');
+  snSatt($('#ovbattle'),bt&&!RACE.done&&!RACE.sc?`<div class="ovcard battle"><small>Kamp om P${bt[0]}</small><div>${helmetSVG(D(bt[1].id),26)}<b>${code3(D(bt[1].id))}</b><span class="vs">${(bt[2].t-bt[1].t).toFixed(2)}s</span><b>${code3(D(bt[2].id))}</b>${helmetSVG(D(bt[2].id),26)}</div></div>`:'');
+  snSatt($('#ticker'),RACE.log[0]?`<span class="tk-l">Racekontroll</span><span class="tk-t">${RACE.log[0].replace(/<\/?li>/g,'')}</span>`:'');
+  snSatt($('#log'),RACE.log.slice(0,30).join(''));
   if(RACE.done){ $('#ctrl').innerHTML=`<div class="res"><h3>Resultat</h3><div class="res-row">${myTeam().drivers.map(id=>`<div class="rescard" style="--tc:${teamColor(D(id).team)}">${helmetSVG(D(id),64)}<div><b>${D(id).name}</b><span class="bigpos">${RACE.result.indexOf(id)<RACE.finishers?'P'+(RACE.result.indexOf(id)+1):'DNF'}</span><small>+${RACE.pts[id]||0} poäng</small></div></div>`).join('')}</div><button class="primary big glow" onclick="closeWeekend()">Fortsätt</button></div>`; showPodium(); return; }
-  $('#ctrl').innerHTML=myTeam().drivers.map((id,k)=>{const c=RACE.cars.find(x=>x.id===id);const d=D(id);const pos=ord.indexOf(c)+1; const col=teamColor(d.team);
+  if(snDolda()){ const q=$('#ctrl'); if(q.firstChild) q.textContent=''; q._tr=null; return; }   // panelerna är undanfällda: inget att rita
+  snRita($('#ctrl'),myTeam().drivers.map((id,k)=>{const c=RACE.cars.find(x=>x.id===id);const d=D(id);const pos=ord.indexOf(c)+1; const col=teamColor(d.team);
    if(c.out) return `<div class="pw out h24-pw${k}" style="--tc:${col}"><div class="pw-h">${helmetSVG(d,46)}<div class="pw-id"><b>${d.name}</b><small>Utgått – ${c.out}</small></div></div></div>`;
    const ahead=ord[pos-2], behind=ord[pos]; const wl=Math.round(100-c.wear);
    const tb=(H24.tab||{})[id]||0;
@@ -368,7 +369,7 @@ drawRace = function(){
     <div class="seg full pitrow"><span>BOX</span>${Object.keys(COMPOUNDS).map(k=>`<button class="${c.pitNext===k?'on':''}" title="${COMPOUNDS[k].n}" onclick="pitOrder('${id}','${k}')"><i class="tyre" style="--cc:${COMPOUNDS[k].c}">${k}</i></button>`).join('')}</div>
     <label class="auto"><input type="checkbox" ${autoPlayer[id]?'checked':''} onchange="autoPlayer['${id}']=this.checked"> Strategen sköter stoppen</label>
     ${h24Energy(c)}</div>`}).join('')
-   + `<button class="sm order" onclick="teamOrder()">Stallorder: byt plats</button>`;
+   + `<button class="sm order" onclick="teamOrder()">Stallorder: byt plats</button>`);
 };
 
 // ERS & bränsle-fliken

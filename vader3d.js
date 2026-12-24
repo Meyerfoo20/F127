@@ -56,8 +56,8 @@ r3Sky=function(M){
       float tk=smoothstep(.56-lm*.34,.78-lm*.22,f)*hz; float sk=smoothstep(.36,.72,f2);
       vec3 ljus=mix(mix(c,vec3(1.),.6),g1*1.18,lm), mork=mix(mix(b,c,.45)*.72,g2*.82,lm); vec3 mc=mix(ljus,mork,clamp(sk*.8+(f-.5)*.9+lm*.1,0.,1.)); if(nt<.5)mc+=sc*pow(s,7.)*.22*(1.-lm);
       if(nt<.5)k=mix(k,mc,tk*mix(.72,.88,lm));else k=mix(k,k*1.6+.008,tk*.6);
-      float az=atan(D.z,D.x), rn=texture2D(nT,vec2(az*.9+tid*.002,.3)).r*.6+texture2D(nT,vec2(az*3.1,.7+D.y*.2)).r*.4, rd=max(front*smoothstep(.15,.9,e),regn*.55);
-      k=mix(k,gr*mix(.92,.72,rn),rd*smoothstep(.3,.02,D.y)*(.45+.5*rn));
+      if(front+regn>.0005){ float az=atan(D.z,D.x), rn=texture2D(nT,vec2(az*.9+tid*.002,.3)).r*.6+texture2D(nT,vec2(az*3.1,.7+D.y*.2)).r*.4, rd=max(front*smoothstep(.15,.9,e),regn*.55);
+      k=mix(k,gr*mix(.92,.72,rn),rd*smoothstep(.3,.02,D.y)*(.45+.5*rn)); }
       k+=vec3(.62,.74,1.)*bl*(.25+.9*tk*sk)*(nt<.5?.55:.4);
       k=mix(k,dm,dk*(1.-smoothstep(-.01,.11,D.y)));gl_FragColor=vec4(k,1.);}`});
   const s=new THREE.Mesh(new THREE.SphereGeometry(100,32,20),m); s.frustumCulled=false; s.renderOrder=50; s.userData.sd=sd; return s;

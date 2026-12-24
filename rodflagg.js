@@ -58,7 +58,7 @@ l3Steg=(function(orig){ return function(){ if(RACE&&L3.R===RACE&&RACE.rod==='sto
 l3Visa=(function(orig){ return function(){ L3.omN=RACE.omN||0; const r=orig(); if(RACE.rod==='stopp') rodKo(); return r; }; })(l3Visa);
 l3Gom=(function(orig){ return function(){ rodFolkBort(); return orig(); }; })(l3Gom);
 simToEnd=(function(orig){ return function(){ document.getElementById('rodflagg')?.remove(); return orig(); }; })(simToEnd);
-drawRace=(function(orig){ return function(){ const r=orig.apply(this,arguments), R=RACE; if(R&&R.rod){ const f=document.getElementById('flag'); if(f) f.innerHTML='<span class="flag rod">RÖD FLAGG</span>'; } if(R&&R.rod==='stopp'&&R.hold&&!document.getElementById('rodflagg')) rodRuta(); return r; }; })(drawRace);
+drawRace=(function(orig){ return function(){ const r=orig.apply(this,arguments), R=RACE; if(R&&R.rod){ const f=document.getElementById('flag'); if(f&&f._h!=='rod'){ f._h='rod'; f.innerHTML='<span class="flag rod">RÖD FLAGG</span>'; } } if(R&&R.rod==='stopp'&&R.hold&&!document.getElementById('rodflagg')) rodRuta(); return r; }; })(drawRace);
 raceSpeed=(function(orig){ return function(ms){ if(ms>0&&RACE&&RACE.rod==='stopp'){ RACE.rodMs=ms; return; } return orig(ms); }; })(raceSpeed);
 startRace=(function(orig){ return function(){ L3.omN=0; document.getElementById('rodflagg')?.remove(); return orig.apply(this,arguments); }; })(startRace);
 // valet att få frågor under racet ligger bland TV-inställningarna

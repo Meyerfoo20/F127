@@ -177,16 +177,16 @@ drawRace = (function(orig){ return function(){
   const cards=document.querySelectorAll('#ctrl .pw'); const ids=myTeam().drivers;
   cards.forEach((el,i)=>{ const id=ids[i]; const p=S.weekend.plan[id]; if(!p||el.classList.contains('out')) return;
     const n=p.stops.find(s=>!s.done);
-    const box=document.createElement('div'); box.className='pw-plan';
-    box.innerHTML=`${stintBar(actualPlan(id),RACE.lap)}<div class="pw-next">${autoPlayer[id]?(n?`🧠 Nästa stopp: <b>varv ${n.lap}</b> → <i class="tyre sm" style="--cc:${COMPOUNDS[n.c].c}">${n.c}</i> <small>(om ${Math.max(0,n.lap-RACE.lap)} varv)</small>`:'🧠 Inga fler planerade stopp'):'🖐 Manuell strategi – du sköter stoppen'}</div>`;
-    const w=el.querySelector('.pw-wear'); if(w) w.after(box);
-    const lab=el.querySelector('.auto'); if(lab) lab.lastChild.textContent=' Strategen följer planen (auto)';
+    let box=el.querySelector('.pw-plan'); const fanns=!!box; if(!box){ box=document.createElement('div'); box.className='pw-plan'; }
+    const bh=`${stintBar(actualPlan(id),RACE.lap)}<div class="pw-next">${autoPlayer[id]?(n?`🧠 Nästa stopp: <b>varv ${n.lap}</b> → <i class="tyre sm" style="--cc:${COMPOUNDS[n.c].c}">${n.c}</i> <small>(om ${Math.max(0,n.lap-RACE.lap)} varv)</small>`:'🧠 Inga fler planerade stopp'):'🖐 Manuell strategi – du sköter stoppen'}</div>`; if(box._h!==bh){ box._h=bh; box.innerHTML=bh; }
+    const w=el.querySelector('.pw-wear'); if(w&&(!fanns||box.previousElementSibling!==w)) w.after(box);
+    const lab=el.querySelector('.auto'); if(lab&&lab.lastChild.textContent!==' Strategen följer planen (auto)') lab.lastChild.textContent=' Strategen följer planen (auto)';
   });
   // radar för kommande varv
   const tl=document.querySelector('.ov-tl'); if(tl && S.fc){
     let r=document.getElementById('radar'); if(!r){ r=document.createElement('div'); r.id='radar'; r.className='radar'; tl.appendChild(r); }
     const arr=[]; for(let k=0;k<12;k++){ const v=raceWeatherAt(RACE.lap+k)||0; arr.push(v); }
-    r.innerHTML=`<small>🛰 Väderradar – kommande 12 varv</small><div class="rbars">${arr.map((v,k)=>`<i title="Varv ${RACE.lap+k}" style="height:${Math.max(6,v*100)}%;background:${v>0.65?'#2f7bff':v>0.2?'#36a3ff':v>0.05?'#7fc7ff':'rgba(255,255,255,.15)'}"></i>`).join('')}</div>`;
+    const rh=`<small>🛰 Väderradar – kommande 12 varv</small><div class="rbars">${arr.map((v,k)=>`<i title="Varv ${RACE.lap+k}" style="height:${Math.max(6,v*100)}%;background:${v>0.65?'#2f7bff':v>0.2?'#36a3ff':v>0.05?'#7fc7ff':'rgba(255,255,255,.15)'}"></i>`).join('')}</div>`; if(r._h!==rh){ r._h=rh; r.innerHTML=rh; }
   }
 }; })(drawRace);
 

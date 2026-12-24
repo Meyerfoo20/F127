@@ -45,7 +45,7 @@ plannerCard = (function(orig){ return function(id){ return orig(id).replace('<di
 drawRace = (function(orig){ return function(){
   orig(); if(!RACE||!S.weekend.alloc) return;
   const ids=myTeam().drivers; document.querySelectorAll('#ctrl .pw').forEach((el,i)=>{ const id=ids[i]; const a=S.weekend.alloc[id], u=S.weekend.usedSets[id]; if(!a) return;
-    el.querySelectorAll('.pitrow button').forEach(b=>{ const k=(b.textContent||'').trim(); if(!a[k]&&a[k]!==0) return; const n=a[k], used=(u[k]||[]).length;
-      b.insertAdjacentHTML('beforeend',`<sup class="setn ${n?'':used?'u':'x'}">${n?n:used?'B':'0'}</sup>`); b.title=`${COMPOUNDS[k].n}: ${n} nya${used?`, ${used} begagnade`:''}`; }); });
+    el.querySelectorAll('.pitrow button').forEach(b=>{ const sup=b.querySelector('.setn'), k=(b.textContent||'').trim()[0]; if(!a[k]&&a[k]!==0) return; const n=a[k], used=(u[k]||[]).length;
+      const sh=`<sup class="setn ${n?'':used?'u':'x'}">${n?n:used?'B':'0'}</sup>`; if(!sup||sup._h!==sh){ sup&&sup.remove(); b.insertAdjacentHTML('beforeend',sh); b.lastElementChild._h=sh; } b.title=`${COMPOUNDS[k].n}: ${n} nya${used?`, ${used} begagnade`:''}`; }); });
 }; })(drawRace);
 qualiScreen = (function(orig){ return function(){ allocInit(); return orig(); }; })(qualiScreen);
