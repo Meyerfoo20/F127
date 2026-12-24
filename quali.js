@@ -41,7 +41,7 @@ function qLap(d, tyreKey, risk, minuteGlobal){
   base += [0.12,0,-0.12][r] + gauss()*[0.11,0.16,0.21][r];
   const weights=[tr.p*(100-t.car.power), tr.a*(100-t.car.aero), tr.m*(100-t.car.mech)], wsum=weights.reduce((a,b)=>a+b,0.001);
   const fr=[0.31,0.36,0.33]; const sec=fr.map((f,i)=>tr.base*f + (base-tr.base)*(0.5*f+0.5*weights[i]/wsum) + gauss()*0.04);
-  let mistake=null; const fel=COMPOUNDS[QTYRE[tyreKey].c].dry?Math.max(0,w-.1)*16:QTYRE[tyreKey].c==='I'?Math.max(0,w-.55)*8:0, mP=Math.min(.75,[0.02,0.04,0.09][r]*(1+w*3)*(1+fel)), crashP=Math.min(.14,[0.0025,0.005,0.012][r]*(1+w*4)*(1+fel*.8));   // slicks på blöt bana är nästan okörbart
+  let mistake=null; const fel=COMPOUNDS[QTYRE[tyreKey].c].dry?Math.max(0,w-.1)*16:QTYRE[tyreKey].c==='I'?Math.max(0,w-.55)*8:0, mP=Math.min(.75,[0.03,0.06,0.12][r]*(1+w*3)*(1+fel)), crashP=Math.min(.14,[0.0025,0.005,0.012][r]*(1+w*4)*(1+fel*.8));   // slicks på blöt bana är nästan okörbart
   if(Math.random()<crashP) mistake={type:'crash',sector:ri(0,2)};
   else if(Math.random()<mP){ const s=ri(0,2); const loss=rnd(0.3,1.4); sec[s]+=loss; mistake={type:'off',sector:s,loss}; }
   return {sec, total:sec.reduce((a,b)=>a+b,0), mistake};

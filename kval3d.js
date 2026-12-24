@@ -32,7 +32,7 @@ const kvIn0=()=>(L3.T.pit[0]-L3.T.pl[0]-8)*L3.T.ds;
 function kvBoxUt(b,t){ const T=L3.T, x=L3.box(b.id); const m=L3.C.cars.find(c=>c!==b&&c.lage==='depa'&&L3.box(c.id)===x&&Math.abs(l3Mod(c.ps-x,T.LEN))<16), g=m?20.2:16.6; b.ps=x; b.pl=T.pits*(T.Ws(x)+g); b.v=0; b.lage='depa'; b.pit3={L:0,fas:2,tu:t,ut:1,g}; b.fas=T.time(x); b.o=0; b.vo=0; kvFyll(b); }
 function kvPlan(b,f1,t,t1,slut){ const f0=b.fas, Td=Math.max(4,t1-t), e=slut?Math.min(13,(f1-f0)*.3,Td*.4):0; b.plan={f0,f1,t0:t,t1:t+Td,e,r:(f1-f0-e)/Math.max(1,Td-e)}; b.fly=null; }
 function kvOrder(b,o,t){ // ny order till bilen
-  const T=L3.T, n=o.k+o.t0; if(o.k==='gar'){ b.ok=n; return; } if(b.ok===n){ if(b.k!=='fly'&&b.plan&&o.t1&&Math.abs(o.t1-(b.t1||0))>.5&&b.lage==='kor'){ b.t1=o.t1; kvMal(b,o,t); } return; } b.ok=n; b.k=o.k; b.t1=o.t1; b.vid=o.vid; b.snurr=o.snurr; if(o.k!=='gar'&&o.tyre&&b.rc.tyre!==kvDack(o.tyre)){ b.rc.tyre=kvDack(o.tyre); l3DackFarg(b); }
+  const T=L3.T, n=o.k+o.t0; if(o.k==='gar'){ b.ok=n; return; } if(b.ok===n){ if(o.k==='fly'){ if(o.vid!=null) b.vid=o.vid; if(o.snurr!=null) b.snurr=o.snurr; } if(b.k!=='fly'&&b.plan&&o.t1&&Math.abs(o.t1-(b.t1||0))>.5&&b.lage==='kor'){ b.t1=o.t1; kvMal(b,o,t); } return; } b.ok=n; b.k=o.k; b.t1=o.t1; b.vid=o.vid; b.snurr=o.snurr; if(o.k!=='gar'&&o.tyre&&b.rc.tyre!==kvDack(o.tyre)){ b.rc.tyre=kvDack(o.tyre); l3DackFarg(b); }
   if(o.k==='ut'){ kvBoxUt(b,t); return; } if(o.k==='kras'){ if(b.lage==='kor') l3Kras(b,t); return; }
   if(b.lage==='depa'){ if(o.k==='in'&&b.pit3.ut){ b.pit3.vand=1; } if(o.k!=='in'&&!b.pit3.ut) return; if(o.k==='fly'){ b.lage='kor'; b.pit3=null; b.o=b.pl-T.f(T.lin,b.ps); } else return; }
   kvMal(b,o,t);
@@ -65,13 +65,18 @@ function kvSteg(){
     if(b.lage==='depa'){ kvDepa(b,t); b.S[n&L3M]=b.ps; b.L[n&L3M]=b.pl; continue; }
     const vp=T.f(T.v,b.ps), W=b.w-1.12; let F,mal; if(b.fly){ F=b.fly.F0+(t-b.fly.t0)*rl; mal=rl; } else { const p=b.plan; if(!p){ F=b.fas; mal=.7; } else if(t>p.t1-p.e){ F=p.f1-(p.t1-t); mal=1; } else { F=p.f0+p.r*(t-p.t0); mal=p.r; } if(t>(p?p.t1:0)+1&&b.k!=='in'){ F=b.fas+.2; mal=.98; } }
     b.rho+=(clamp(mal,.4,1.12)-b.rho)*dt/.5; const e=F-b.fas; b.fel=e; let vd=vp*clamp(b.rho+clamp(e*(b.fly?.55:.3),-.22,b.fly?.24:.14),.34,1.26);
+    if(b.fly&&b.vid!=null&&t>b.vid-.2&&t<b.vid+16&&b.avv!==b.vid&&b.snurr==null){ // missar kurvan och fortsätter ut i avåkningszonen
+      let hit=null; for(const x of avTab()) for(const u of [0,LEN]){ const k=T.cor[x.ki]; if(!k) continue; const bas=Math.floor(b.ps/LEN)*LEN+u, d=(k.b>k.i?k.b-T.N:k.b)*T.ds+bas-b.ps; if(d>-4&&d<900&&(!hit||d<hit.d)) hit={d,k,bas}; }
+      if(!hit){ b.avv=b.vid; b.vb=t; } else if(hit.d<4){ b.avv=b.vid; const V=avVag(T,hit.k,4.5+b.r1*7,.12+b.r2*.2); if(V) avStart(b,V,hit.bas,{loss:1.2},t); else b.vb=t; } }
+    if(b.av){ avLive(b,A,t); if(!b.fly) b.av=null; } if(b.avS&&!b.av&&Math.abs(b.pl)<b.w-.8) b.avS=0;
     // snurr: bilen tappar nästan all fart, misstag: den går brett
     let bred=0; if(b.fly&&b.snurr!=null&&t>b.snurr&&t<b.snurr+7){ const u=t-b.snurr; vd=Math.min(vd,u<2.6?Math.max(3,vp*(1-u*.42)):16+u*6); bred=r3sm(0,1.4,u)*(1-r3sm(3.6,6.6,u))*3.4; if(!b.snu){ b.snu=1; b.hit=t; b.wob=6.5; b.lock=[t,t+1.5]; } } else if(b.snu){ b.snu=0; b.hit=null; b.wob=0; b.lock=null; }
-    if(b.fly&&b.vid!=null&&t>b.vid&&t<b.vid+3.2){ const u=t-b.vid; bred=Math.max(bred,r3sm(0,.8,u)*(1-r3sm(1.5,3,u))*1.9); vd*=.96; if(!b.lk){ b.lk=1; b.lock=[t,t+.7]; } } else if(b.lk&&t>b.vid+3.2){ b.lk=0; b.lock=null; }
-    vd=Math.max(0,Math.min(vd,b.vf)); b.v=Math.max(0,b.v+clamp(vd-b.v,-56*dt,Math.min(15,880/Math.max(1,b.v))*dt)); b.ps+=b.v*dt; b.fas=T.time(b.ps);
+    if(b.fly&&b.vb!=null&&t>b.vb&&t<b.vb+3.2){ const u=t-b.vb; bred=Math.max(bred,r3sm(0,.8,u)*(1-r3sm(1.5,3,u))*1.9); vd*=.96; if(!b.lk){ b.lk=1; b.lock=[t,t+.7]; } } else if(b.lk&&t>b.vb+3.2){ b.lk=0; b.vb=null; b.lock=null; }
+    vd=Math.max(0,Math.min(vd,b.vf)); b.v=b.av?avFart(b,vp):Math.max(0,b.v+clamp(vd-b.v,-56*dt,Math.min(15,880/Math.max(1,b.v))*dt)); b.ps+=b.v*dt; b.fas=T.time(b.ps);
     let L=b.lin; const sg=T.f(T.lin,b.ps+60)>0?1:-1; if(!b.fly){ L=b.lin*.55; const rak=1-r3sm(.0015,.005,Math.abs(T.f(T.ks,b.ps+b.v*.5))); if(b.vaj>t) L=-sg*W; else if((b.k==='ut'||b.k==='kyl')&&b.v>24&&rak>.1&&b.plan&&t<b.plan.t1-13) L+=Math.sin(t*2.1+b.r1*6)*1.7*rak; }
     else if(bred){ const ut=T.f(T.ks,b.ps)>0?-1:1; L=ut*(W+bred); } if(b.und) L=b.und>0?Math.max(L,b.undl+3.1):Math.min(L,b.undl-3.1);
-    const G=W+bred; L=clamp(L,-G,G); const lin2=T.f(T.lin,b.ps), od=L-lin2, wn=b.fly?2.3:1.9, am=9*Math.min(1,b.v/14), acc=clamp((od-b.o)*wn*wn-2*wn*b.vo,-am,am), vm=Math.min(5,.17*b.v); b.vo=clamp(b.vo+acc*dt,-vm,vm); b.o+=b.vo*dt; b.pl=lin2+b.o; const Wx=b.w-.95+bred; if(b.k!=='in'&&Math.abs(b.pl)>Wx+.6){ b.pl=clamp(b.pl,-Wx-.6,Wx+.6); b.o=b.pl-lin2; }
+    const G=W+bred; L=clamp(L,-G,G); const lin2=T.f(T.lin,b.ps), od=L-lin2, wn=b.fly?2.3:1.9, am=9*Math.min(1,b.v/14), acc=clamp((od-b.o)*wn*wn-2*wn*b.vo,-am,am), vm=Math.min(5,.17*b.v); b.vo=clamp(b.vo+acc*dt,-vm,vm); b.o+=b.vo*dt; b.pl=lin2+b.o; const Wx=b.w-.95+bred; if(b.k!=='in'&&!b.av&&!b.avS&&Math.abs(b.pl)>Wx+.6){ b.pl=clamp(b.pl,-Wx-.6,Wx+.6); b.o=b.pl-lin2; }
+    if(b.av){ b.Ld=avSida(b,b.lin); omStyr(b,lin2,dt); } 
     if(b.k==='in'&&b.pv!=null&&b.ps>=b.pv*LEN+kvIn0()){ b.lage='depa'; b.pit3={L:b.pv,fas:0,o0:b.pl-lin2}; b.plan=null; b.hit=null; b.lock=null; }
     b.S[n&L3M]=b.ps; b.L[n&L3M]=b.pl; }
 }

@@ -75,6 +75,7 @@ function lapBegin(){
     // öden på varvet: krasch eller tekniskt fel
     const crashP=.0007*(1+w.rain*4)*[1.6,1,.7][c.mode]*(c.wear>90?3:1)*(1.3-d.race/100*.6)*(forstaV()?4:1)*(typeof hasTrait==='function'&&hasTrait(d,'rut')?.75:1)*(typeof foNerv==='function'?foNerv(d):1), mechP=(100-tm.car.rel)*.00006*(mine?diffRelMul():1)*(c.ersMode===3?1.15:1);
     c.fate = !R.sc&&Math.random()<crashP ? {j:ri(0,NSEG-1),k:'crash'} : Math.random()<mechP ? {j:ri(0,NSEG-1),k:'mech'} : null;
+    avLapp(c,idx,run);
   });
 }
 
@@ -108,7 +109,7 @@ function advance(j){
       const ah=i>0?run[i-1]:null, gap=ah&&!ah.out?t0.get(c)-t0.get(ah):9;
       if(gap<1.4&&!ah.pitSeg){ const k=1-gap/1.4; if(ty==='S'){ s-=(.045+.05*clamp((ah.ren??ah.lapT)-(c.ren??c.lapT),0,1.2)*Math.min(1,tr.ovt+.35))*k; } else { s+=(.016+(1.1-tr.ovt)*.026)*k; c.wear+=(.08+(1.1-tr.ovt)*.2)/NSEG*k; } }
       autoTac(c,run[i-1],run[i+1],j,t0,wet); if(c.tac&&c.tac.till>=R.lap*NSEG+j){ if(c.tac.k==='wait') s+=.012; if(c.tac.k==='def') s+=.02; } else c.tac=null;
-      t=c.t+s;
+      t=avMotor(c,j,s,run,t0);
     }
     c.mw+=[1.35,1,.7][c.mode]*(R.sc?.3:1)/NSEG;
     if(c.pitOut!=null&&j===0){ t+=c.pitOut; c.pitOut=null; c.pitSeg=2; }
@@ -148,6 +149,7 @@ function resolve(prev,j,tr,I,neutral,wet){
     while(pos>0&&c.t<res[pos-1].t+(neutral?0:.12)){
       const b=res[pos-1];
       if(b.pitSeg||c.pitSeg){ if(c.t<b.t){ pos--; continue; } break; }                    // bilen framför är i depån
+      if(avNu(b,j)){ if(c.t<b.t){ pos--; continue; } break; }                              // eller ute i avåkningszonen
       const ahead=c.t<b.t+.12; if(!ahead) break;
       const hold=()=>{ c.t=b.t+(neutral?.35:rnd(.14,.3)); syncWp(c); };
       if(neutral){ hold(); break; }
@@ -170,7 +172,7 @@ function resolve(prev,j,tr,I,neutral,wet){
 // inom 0,8 sekunder får föraren ett läge att försöka. Det lyckas långt ifrån alltid: annars stannar han bakom, och ibland bromsar han för sent
 const FORSOK=.8;
 function forsok(c,b,j,tr,zone,wet){
-  const R=RACE, gap=c.t-b.t, nu=R.lap*NSEG+j; if(gap<.12||gap>FORSOK||c.pitSeg||b.pitSeg||b.out||c.pitNext||(c.fskNu||0)>nu) return false;
+  const R=RACE, gap=c.t-b.t, nu=R.lap*NSEG+j; if(gap<.12||gap>FORSOK||c.pitSeg||b.pitSeg||b.out||c.pitNext||avNu(c,j)||avNu(b,j)||(c.fskNu||0)>nu) return false;
   const pace=(b.ren??b.lapT)-(c.ren??c.lapT), vill=clamp(.05+.42*(pace+.1),.02,.55)*(1-gap*.45)*[1.35,1,.4][c.mode]*Math.min(1,.2+tr.ovt)*Math.min(1,zone*1.5)*.85; if(Math.random()>vill) return false;
   c.fskNu=nu+5; R.forsok=(R.forsok||0)+1; const p=passProb(c,b,tr,zone,wet)*(1-gap*.55); c.fsk={b:b.id,t0:c.t-4.5,t1:c.t+3.5};
   if(Math.random()<contactProb(c,b,zone,wet)){ contact(c,b); return true; }
