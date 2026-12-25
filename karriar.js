@@ -195,7 +195,7 @@ finishSeason=(function(orig){ return function(teamId){
   Object.values(S.teams).forEach(t=>{ t.exp=expPos(t); if(t.boss) t.boss.tr=clamp(t.boss.tr*.6+26,30,90); }); newBoard(); save(); render();
 }; })(finishSeason);
 render=(function(orig){ return function(){ try{ if(S) karInit(); syncOwn(); }catch(e){ console.warn(e); } if(S&&S.fired) TAB='fired'; orig();
-  if(S&&!S.weekend&&!S.press&&TAB==='overview'&&!document.getElementById('uim')){
+  if(S&&!S.weekend&&!S.press&&TAB==='overview'&&!document.getElementById('uim')&&!document.getElementById('tidning')&&!document.getElementById('fabrik')){
     if(S.ultNew){ S.ultNew=0; const u=S.board.ult; if(u) setTimeout(()=>uiModal({sub:'STYRELSEN',title:'Ultimatum',html:`<p>${myTeam().owner}: ”Vi har inte råd med fler sådana här helger. Ta minst <b>${u.need} poäng</b> på de tre kommande racen, annars avslutar vi samarbetet.”</p>`,buttons:[{t:'Uppfattat',cls:'primary'}]}),500); }
     else if(S.headhunt){ const id=S.headhunt; S.headhunt=null; const t=T(id); if(t&&t.vac) setTimeout(()=>uiModal({sub:'HEADHUNTING',title:`${t.name} vill prata med dig`,html:`Stallchefsjobbet är ledigt och ditt rykte har nått ${t.owner}. Du kan söka det under Styrelse och karriär.`,buttons:[{t:'Visa jobbet',cls:'primary',fn:()=>go('board')},{t:'Inte nu'}]}),500); }
   } }; })(render);

@@ -10,7 +10,7 @@ function careerInit(){
   S.media=S.media||{board:62,fans:55};
   if(!S.academy){ S.academy={lvl:1,jr:[],pool:[],s:S.season}; for(let i=0;i<5;i++) S.academy.pool.push(makeJunior()); }
 }
-render = (function(orig){ return function(){ try{ careerInit(); }catch(e){ console.warn(e); } orig(); if(S && S.press && TAB!=='weekend' && !document.getElementById('press')) setTimeout(showPress,250); }; })(render);
+render = (function(orig){ return function(){ try{ careerInit(); }catch(e){ console.warn(e); } orig(); if(S && S.press && TAB!=='weekend' && !document.getElementById('press')&&!document.getElementById('tidning')&&!document.getElementById('fabrik')) setTimeout(showPress,250); }; })(render);
 if(typeof ICONS!=='undefined') ICONS.academy='<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6"/>';
 NAV.splice(NAV.findIndex(n=>n[0]==='drivers')+1,0,['academy','Akademi & utveckling']);
 
@@ -419,7 +419,7 @@ function showBid(b,msg){
       <div><span>Förarens inställning</span><b>${b.better?'Vill gärna gå – ett nej sänker moralen':'Nöjd där hen är'}</b></div></div>`,
     buttons:[{t:`Acceptera ${M(b.fee)}`,cls:'primary',fn:()=>bidAccept(b)}].concat(b.counter?[]:[{t:`Motbud ${M(b.fee*1.4)}`,fn:()=>bidCounter(b)}]).concat([{t:'Avböj',fn:()=>bidDecline(b)},{t:'Förläng kontraktet',fn:()=>{ bidDecline(b); extend(b.id); }}])});
 }
-render = (function(orig){ return function(){ orig(); if(S && S.bids && S.bids.length && !S.bids[0].seen && !S.weekend && !S.press && TAB==='overview') setTimeout(()=>{ if(!document.getElementById('uim')&&!document.getElementById('press')&&!document.getElementById('ng')&&S.bids&&S.bids[0]&&!S.bids[0].seen){ S.bids[0].seen=1; save(); showBid(S.bids[0]); } },450); }; })(render);
+render = (function(orig){ return function(){ orig(); if(S && S.bids && S.bids.length && !S.bids[0].seen && !S.weekend && !S.press && TAB==='overview') setTimeout(()=>{ if(!document.getElementById('uim')&&!document.getElementById('press')&&!document.getElementById('tidning')&&!document.getElementById('fabrik')&&!document.getElementById('ng')&&S.bids&&S.bids[0]&&!S.bids[0].seen){ S.bids[0].seen=1; save(); showBid(S.bids[0]); } },450); }; })(render);
 
 // ---------------- Sålda förare: ingen automatisk byteslösning – du måste fylla platsen själv ----------------
 bidAccept = function(b){

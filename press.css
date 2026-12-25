@@ -1,0 +1,25 @@
+/* ================= Presskonferenserna ================= */
+body.presst{overflow:hidden}
+#press.pk{position:fixed;inset:0;z-index:80;display:grid;grid-template-columns:minmax(0,1fr) clamp(430px,38vw,620px);padding:0;background:#0b0d11;color:var(--txt);text-align:left;animation:none;opacity:1}
+.pk-scen{position:relative;min-width:0;overflow:hidden;background:radial-gradient(70% 60% at 50% 40%,#2a303a,#0b0d11)}
+.pk-tva{position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:flex-end;gap:3%}.pk-scen.klar .pk-tva{display:none}.pk-scen canvas{animation:pkin .5s both}
+@keyframes pkin{from{opacity:0}}
+.pk-fr{min-height:0;overflow:auto;background:var(--bg);display:flex}
+.pk-in{margin:auto 0;width:100%;padding:36px 44px}
+.pk-h{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px}.pk-h p{margin:0;font-size:16px;color:var(--mut)}
+.pk-n{display:flex;gap:5px}.pk-n i{width:26px;height:6px;border-radius:2px;background:#39414e}.pk-n i.on{background:#fff}
+.pk h2{margin:0 0 26px;font-size:clamp(25px,2.1vw,34px);line-height:1.17;font-weight:740;color:#fff;text-wrap:balance}
+.pk-j{margin:0 0 10px;font-size:16px;color:var(--mut)}.pk-j b{color:#fff;font-weight:650}
+.pk-a{display:grid;gap:9px}.pk-a button{display:block;width:100%;padding:15px 19px 16px;border:0;border-radius:9px;background:var(--p2);color:#fff;font-size:18px;line-height:1.35;font-weight:600;text-align:left;text-wrap:pretty}.pk-a button:hover{background:var(--val)}.pk-a small{display:block;margin-bottom:3px;font-size:14.5px;font-weight:500;color:var(--mut)}.pk-a button:hover small{color:#d5dbe4}
+.pk-hopp{margin:16px 0 0;padding:8px 0;border:0;background:none!important;color:var(--mut);font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px}.pk-hopp:hover{color:#fff}
+.pk-av{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;color:var(--mut);cursor:pointer}.pk-av input{width:18px;height:18px;accent-color:#dfe3ea}
+.pk-c{display:flex;flex-wrap:wrap;gap:6px}.pk-c span{padding:4px 10px;border-radius:5px;background:#2b313c;font-size:15px;font-weight:600;color:#dfe3ea}.pk-c .upp{background:#1d3a29;color:#8fe5ab}.pk-c .ner{background:#45242a;color:#ffaba9}
+.pk-c.ny{margin:-8px 0 24px}.pk-c.ny span{animation:pkny .35s both}.pk-c.ny span:nth-child(2){animation-delay:.07s}.pk-c.ny span:nth-child(3){animation-delay:.14s}
+@keyframes pkny{from{opacity:0;transform:translateY(8px)}}
+.pk-s{list-style:none;margin:0 0 24px;padding:0}.pk-s li{padding:16px 0;border-top:1px solid var(--line)}.pk-s p{margin:0 0 9px;font-size:18px;line-height:1.35;font-weight:600;color:#fff;text-wrap:pretty}
+.pk-m{display:grid;grid-template-columns:170px 1fr 34px;align-items:center;gap:14px;margin-top:10px;font-size:15.5px;color:#cdd3dd}.pk-m i{height:9px;border-radius:2px;background:#39414e;overflow:hidden}.pk-m u{display:block;height:100%;background:#cfd5de}.pk-m b{text-align:right;color:#fff}
+.pk .primary.big{width:100%;margin-top:28px}
+@media (max-width:900px){#press.pk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(170px,32vh) minmax(0,1fr)}.pk-in{margin:0;padding:22px 20px 26px}.pk-h{margin-bottom:16px}.pk h2{margin-bottom:18px;font-size:23px}.pk-a button{font-size:16.5px;padding:12px 15px 13px}.pk-tva .ef-g{zoom:.5}}
+@media (max-height:720px) and (min-width:901px){.pk-in{padding:22px 36px}.pk-h{margin-bottom:16px}.pk h2{margin-bottom:18px;font-size:25px}.pk-a button{padding:11px 17px 12px;font-size:17px}}
+@media (prefers-reduced-motion:reduce){.pk-scen canvas,.pk-c.ny span{animation:none}}
+#press.pk:focus{outline:none}
